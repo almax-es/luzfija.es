@@ -2,11 +2,12 @@
   "_meta": {
     "schema": 1,
     "source": "https://sede.cnmc.gob.es/listado/censo/2",
-    "syncedAt": "2026-11-27",
-    "count": 954,
-    "sourceRows": 956,
+    "syncedAt": "2026-11-30",
+    "count": 956,
+    "sourceRows": 959,
     "duplicateCodes": [
       "R2-222",
+      "R2-518",
       "R2-719"
     ],
     "invalidWebsiteCodes": [
@@ -82,6 +83,7 @@
       "R2-294",
       "R2-295",
       "R2-296",
+      "R2-298",
       "R2-299",
       "R2-300",
       "R2-301",
@@ -424,6 +426,7 @@
       "R2-979",
       "R2-985",
       "R2-986",
+      "R2-988",
       "R2-989",
       "R2-991",
       "R2-993",
@@ -1650,6 +1653,10 @@
     "R2-297": {
       "name": "COMPAGNIE NATIONALE DU RHÔNE",
       "website": "http://www.cnr.tm.fr/"
+    },
+    "R2-298": {
+      "name": "DANSKE COMMODITIES A/S",
+      "website": "http://www.danskecommodities.com/"
     },
     "R2-299": {
       "name": "EDP COMERCIAL-COMERCIALIZAÇAO DE ENERGÍA S.A."
@@ -4949,6 +4956,11 @@
       "name": "EKHINEO ENERGÍA, S.L",
       "phone": "900 767 675",
       "website": "https://ekhineo.com/"
+    },
+    "R2-988": {
+      "name": "IBERMAX ENERGY Y CONSULTING S.L.",
+      "phone": "900 264 585",
+      "website": "https://www.ibermaxenergy.com/"
     },
     "R2-989": {
       "name": "INDEXA ENERGIA INTELIGENTE, S.L.",
