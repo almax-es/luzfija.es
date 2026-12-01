@@ -498,6 +498,9 @@
       esPVPC: tarifa.esPVPC || false,
       metaPvpc: tarifa.metaPvpc || null,
       pvpcCoverage: tarifa.esPVPC ? (window.pvpcLastMeta?.pvpcCoverage || null) : null,
+      // Ventana real de precios PVPC (no la cabecera nominal, que termina hoy): misma fuente que
+      // los precios medios y la cobertura de arriba.
+      pvpcRangoFechas: tarifa.esPVPC ? (window.pvpcLastMeta?.rangoFechas || null) : null,
 
       // PVPC: margen de comercialización (para cálculo en desglose)
       pvpcMargenUnitario: window.LF_CONFIG?.peajesPotenciaPVPC?.margen ?? 0.008529,  // €/kW·día (regulado)

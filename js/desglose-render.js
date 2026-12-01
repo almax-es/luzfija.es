@@ -182,7 +182,23 @@
         : 0;
 
       const pvpcCoverageHtml = (() => {
-        if (!pvpcCoverage) return '';
+        if (!pvpcCoverage) {
+          // Modo estandar (a mano, o CSV con "PVPC con precios del periodo" desmarcada): los
+          // precios son la media de los ultimos N dias cerrados hasta ayer, no los de hoy, y
+          // su rango no coincide con el periodo nominal de la cabecera (que termina hoy).
+          // Confusion real de usuarios (Nergiza, 01/12/2026).
+          const rango = datos.esPVPC ? (datos.pvpcRangoFechas || datos.metaPvpc?.rangoFechas) : null;
+          if (!rango?.inicio || !rango?.fin) return '';
+          const toUtc = (f) => {
+            const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(String(f));
+            return m ? Date.UTC(Number(m[3]), Number(m[2]) - 1, Number(m[1])) : NaN;
+          };
+          const n = (toUtc(rango.fin) - toUtc(rango.inicio)) / 86400000 + 1;
+          const ventana = n === 1
+            ? `del último día cerrado (${escapeHtml(rango.inicio)})`
+            : `de los últimos ${Number.isFinite(n) && n > 1 ? `${this.fmtNum(n, 0)} ` : ''}días cerrados (<span style="white-space:nowrap">del ${escapeHtml(rango.inicio)} al ${escapeHtml(rango.fin)}</span>)`;
+          return `<div class="desglose-ayuda desglose-ayuda--pvpc-coverage">ℹ️ <strong>Precios PVPC:</strong> media ${ventana}, tantos como días de facturación. No es el precio de hoy: con menos días verás un PVPC más reciente.</div>`;
+        }
         const hoursWithPrice = Math.max(0, safeNum(pvpcCoverage.hoursWithPrice));
         const hoursWithoutPrice = Math.max(0, safeNum(pvpcCoverage.hoursWithoutPrice));
         const totalHours = hoursWithPrice + hoursWithoutPrice;

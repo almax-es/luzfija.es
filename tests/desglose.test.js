@@ -722,4 +722,43 @@ describe('Desglose de Factura (desglose-factura.js)', () => {
     expect(body.querySelector('.desglose-linea-precio-medio .desglose-importe').textContent).toContain('0,1 €/kWh');
   });
 
+  // Modo estandar: los precios son la media de los ultimos N dias cerrados, no los de hoy, y su
+  // rango no coincide con el periodo nominal de la cabecera (Nergiza, 01/12/2026).
+  describe('Origen de los precios PVPC en modo estandar', () => {
+    const conRango = (inicio, fin) => {
+      Desglose.init();
+      const datos = pvpcDatos(null);
+      datos.pvpcRangoFechas = { inicio, fin };
+      Desglose.renderizar(Desglose.calcularDesglose(datos), datos);
+      return Desglose.modal.querySelector('.desglose-body').textContent;
+    };
+
+    it('dice que es la media de los ultimos N dias cerrados con sus fechas', () => {
+      const txt = conRango('01/12/2025', '30/11/2026');
+      expect(txt).toContain('Precios PVPC: media de los últimos 365 días cerrados (del 01/12/2025 al 30/11/2026)');
+      expect(txt).toContain('No es el precio de hoy');
+    });
+
+    it('usa el singular con un solo dia', () => {
+      expect(conRango('30/11/2026', '30/11/2026')).toContain('media del último día cerrado (30/11/2026)');
+    });
+
+    it('no anade la nota sin rango, con cobertura CSV ni en tarifas de mercado', () => {
+      Desglose.init();
+      const sinRango = pvpcDatos(null);
+      Desglose.renderizar(Desglose.calcularDesglose(sinRango), sinRango);
+      expect(Desglose.modal.querySelector('.desglose-body').textContent).not.toContain('Precios PVPC:');
+
+      const conCsv = pvpcDatos({ mode: 'exact', hoursWithPrice: 100, hoursWithoutPrice: 0 });
+      conCsv.pvpcRangoFechas = { inicio: '01/01/2023', fin: '31/12/2023' };
+      Desglose.renderizar(Desglose.calcularDesglose(conCsv), conCsv);
+      expect(Desglose.modal.querySelector('.desglose-body').textContent).not.toContain('Precios PVPC:');
+
+      const mercado = { ...pvpcDatos(null), nombreTarifa: 'Mercado libre', esPVPC: false };
+      mercado.pvpcRangoFechas = { inicio: '01/12/2025', fin: '30/11/2026' };
+      Desglose.renderizar(Desglose.calcularDesglose(mercado), mercado);
+      expect(Desglose.modal.querySelector('.desglose-body').textContent).not.toContain('Precios PVPC:');
+    });
+  });
+
 });
