@@ -739,6 +739,20 @@ describe('Desglose de Factura (desglose-factura.js)', () => {
       expect(txt).toContain('No es el precio de hoy');
     });
 
+    it('la cabecera del PVPC muestra las fechas de los precios, no el periodo nominal', () => {
+      conRango('01/12/2025', '30/11/2026');
+      expect(Desglose.modal.querySelector('.desglose-periodo').textContent).toBe('01/12/2025 - 30/11/2026 (30 días)');
+    });
+
+    it('la cabecera de otras tarifas conserva el periodo nominal y la fecha fiscal no se toca', () => {
+      Desglose.init();
+      const mercado = { ...pvpcDatos(null), nombreTarifa: 'Mercado libre', esPVPC: false, fechaInicio: '02/12/2025', fechaFin: '01/12/2026' };
+      mercado.pvpcRangoFechas = { inicio: '01/12/2025', fin: '30/11/2026' };
+      Desglose.renderizar(Desglose.calcularDesglose(mercado), mercado);
+      expect(Desglose.modal.querySelector('.desglose-periodo').textContent).toBe('02/12/2025 - 01/12/2026 (30 días)');
+      expect(mercado.fechaFin).toBe('01/12/2026');
+    });
+
     it('usa el singular con un solo dia', () => {
       expect(conRango('30/11/2026', '30/11/2026')).toContain('media del último día cerrado (30/11/2026)');
     });

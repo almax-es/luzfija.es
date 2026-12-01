@@ -48,7 +48,13 @@
       const diasDefault = ultimoDia.getDate();
 
       this.modal.querySelector('.desglose-tarifa').innerHTML = `<strong>${escapeHtml(datos.nombreTarifa || 'Tarifa')}</strong>`;
-      this.modal.querySelector('.desglose-periodo').innerHTML = `${escapeHtml(datos.fechaInicio || fechaInicioDefault)} - ${escapeHtml(datos.fechaFin || fechaFinDefault)} (${datos.dias || diasDefault} días)`;
+      // En el PVPC la cabecera muestra las fechas de los precios usados (ultimos dias cerrados hasta
+      // ayer, o las del fichero), no el periodo nominal que termina hoy: ver dos rangos desfasados un
+      // dia confundia (01/12/2026). Solo es presentacion: datos.fechaFin sigue fijando la fecha fiscal.
+      const rangoPvpc = datos.esPVPC ? datos.pvpcRangoFechas : null;
+      const periodoInicio = rangoPvpc?.inicio && rangoPvpc?.fin ? rangoPvpc.inicio : (datos.fechaInicio || fechaInicioDefault);
+      const periodoFin = rangoPvpc?.inicio && rangoPvpc?.fin ? rangoPvpc.fin : (datos.fechaFin || fechaFinDefault);
+      this.modal.querySelector('.desglose-periodo').innerHTML = `${escapeHtml(periodoInicio)} - ${escapeHtml(periodoFin)} (${datos.dias || diasDefault} días)`;
       const reqEl = this.modal.querySelector('.desglose-requisitos');
       if (reqEl) {
         if (datos.requisitos) {
