@@ -70,28 +70,6 @@
       "requiereFV": false
     },
     {
-      "nombre": "TE A tu Aire Luz Siempre 4000",
-      "cPunta": 0.1199,
-      "cLlano": 0.1199,
-      "cValle": 0.1199,
-      "p1": 0.094493,
-      "p2": 0.094493,
-      "web": "https://www.totalenergies.es/es/hogares/tarifas-luz/a-tu-aire-siempre",
-      "tipo": "1P",
-      "requisitos": "Consumo inferior a 4.000 kWh/año. Si lo superas, TotalEnergies te aplica un tramo de precio más caro: revisa el contrato antes de firmar.",
-      "incluyeServiciosAjuste": true,
-      "fv": {
-        "exc": 0.07,
-        "tipo": "SIMPLE",
-        "tope": "ENERGIA_PARCIAL",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false,
-      "maxConsumoAnual": 4000.0
-    },
-    {
       "nombre": "Lucera Luz a precio fijo",
       "cPunta": 0.125,
       "cLlano": 0.125,
@@ -303,28 +281,6 @@
         "precioBV": 0.0
       },
       "requiereFV": false
-    },
-    {
-      "nombre": "Plenitude Fácil Plus",
-      "cPunta": 0.146559,
-      "cLlano": 0.146559,
-      "cValle": 0.146559,
-      "p1": 0.112498,
-      "p2": 0.112498,
-      "web": "https://eniplenitude.es/hogar/tarifas-luz/facil/",
-      "tipo": "1P",
-      "requisitos": "Precio válido para potencia ≤ 5 kW.",
-      "incluyeServiciosAjuste": true,
-      "fv": {
-        "exc": 0.0,
-        "tipo": "NO COMPENSA",
-        "tope": "—",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false,
-      "potenciaMaxKw": 5.0
     },
     {
       "nombre": "Esluz Fija 24h",
@@ -710,6 +666,28 @@
       "potenciaMaxKw": 10.0
     },
     {
+      "nombre": "Plenitude Fácil Plus",
+      "cPunta": 0.156636,
+      "cLlano": 0.156636,
+      "cValle": 0.156636,
+      "p1": 0.112498,
+      "p2": 0.112498,
+      "web": "https://eniplenitude.es/hogar/tarifas-luz/facil/",
+      "tipo": "1P",
+      "requisitos": "Precio válido para potencia ≤ 5 kW.",
+      "incluyeServiciosAjuste": true,
+      "fv": {
+        "exc": 0.0,
+        "tipo": "NO COMPENSA",
+        "tope": "—",
+        "bv": false,
+        "reglaBV": "NO APLICA",
+        "precioBV": 0.0
+      },
+      "requiereFV": false,
+      "potenciaMaxKw": 5.0
+    },
+    {
       "nombre": "Chippio Constante",
       "cPunta": 0.159,
       "cLlano": 0.159,
@@ -792,6 +770,28 @@
       "requiereFV": false
     },
     {
+      "nombre": "TE A tu Aire Luz Siempre 4000",
+      "cPunta": 0.1599,
+      "cLlano": 0.1599,
+      "cValle": 0.1599,
+      "p1": 0.094493,
+      "p2": 0.094493,
+      "web": "https://www.totalenergies.es/es/hogares/tarifas-luz/a-tu-aire-siempre",
+      "tipo": "1P",
+      "requisitos": "Consumo inferior a 4.000 kWh/año. Si lo superas, TotalEnergies te aplica un tramo de precio más caro: revisa el contrato antes de firmar.",
+      "incluyeServiciosAjuste": true,
+      "fv": {
+        "exc": 0.07,
+        "tipo": "SIMPLE",
+        "tope": "ENERGIA_PARCIAL",
+        "bv": false,
+        "reglaBV": "NO APLICA",
+        "precioBV": 0.0
+      },
+      "requiereFV": false,
+      "maxConsumoAnual": 4000.0
+    },
+    {
       "nombre": "Iberdrola Online +10kW",
       "cPunta": 0.1619,
       "cLlano": 0.1619,
@@ -832,28 +832,6 @@
         "precioBV": 0.0
       },
       "requiereFV": false
-    },
-    {
-      "nombre": "Plenitude Fácil Plus +5kW",
-      "cPunta": 0.166887,
-      "cLlano": 0.166887,
-      "cValle": 0.166887,
-      "p1": 0.112498,
-      "p2": 0.112498,
-      "web": "https://eniplenitude.es/hogar/tarifas-luz/facil/",
-      "tipo": "1P",
-      "requisitos": "Precio válido para potencia > 5 kW.",
-      "incluyeServiciosAjuste": true,
-      "fv": {
-        "exc": 0.0,
-        "tipo": "NO COMPENSA",
-        "tope": "—",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false,
-      "potenciaMinExclusivaKw": 5.0
     },
     {
       "nombre": "Contigo Tarifa Fácil",
@@ -1000,6 +978,28 @@
       "requiereFV": false
     },
     {
+      "nombre": "Plenitude Fácil Plus +5kW",
+      "cPunta": 0.176964,
+      "cLlano": 0.176964,
+      "cValle": 0.176964,
+      "p1": 0.112498,
+      "p2": 0.112498,
+      "web": "https://eniplenitude.es/hogar/tarifas-luz/facil/",
+      "tipo": "1P",
+      "requisitos": "Precio válido para potencia > 5 kW.",
+      "incluyeServiciosAjuste": true,
+      "fv": {
+        "exc": 0.0,
+        "tipo": "NO COMPENSA",
+        "tope": "—",
+        "bv": false,
+        "reglaBV": "NO APLICA",
+        "precioBV": 0.0
+      },
+      "requiereFV": false,
+      "potenciaMinExclusivaKw": 5.0
+    },
+    {
       "nombre": "CHC Plan Ilumina Dúo Promo",
       "cPunta": 0.179,
       "cLlano": 0.179,
@@ -1139,28 +1139,6 @@
         "precioBV": 0.0
       },
       "requiereFV": false
-    },
-    {
-      "nombre": "TE A tu Aire Luz Siempre +4000",
-      "cPunta": 0.189,
-      "cLlano": 0.189,
-      "cValle": 0.189,
-      "p1": 0.078055,
-      "p2": 0.078055,
-      "web": "https://www.totalenergies.es/es/hogares/tarifas-luz/a-tu-aire-siempre",
-      "tipo": "1P",
-      "requisitos": "Consumo superior a 4.000 kWh/año. Por debajo, TotalEnergies te aplica otro tramo de precio: revisa el contrato antes de firmar.",
-      "incluyeServiciosAjuste": true,
-      "fv": {
-        "exc": 0.07,
-        "tipo": "SIMPLE",
-        "tope": "ENERGIA_PARCIAL",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false,
-      "minConsumoAnualExclusivo": 4000.0
     },
     {
       "nombre": "Bassols Hogar Solar 24 horas",
@@ -1323,6 +1301,28 @@
         "precioBV": 0.0
       },
       "requiereFV": false
+    },
+    {
+      "nombre": "TE A tu Aire Luz Siempre +4000",
+      "cPunta": 0.219,
+      "cLlano": 0.219,
+      "cValle": 0.219,
+      "p1": 0.078055,
+      "p2": 0.078055,
+      "web": "https://www.totalenergies.es/es/hogares/tarifas-luz/a-tu-aire-siempre",
+      "tipo": "1P",
+      "requisitos": "Consumo superior a 4.000 kWh/año. Por debajo, TotalEnergies te aplica otro tramo de precio: revisa el contrato antes de firmar.",
+      "incluyeServiciosAjuste": true,
+      "fv": {
+        "exc": 0.07,
+        "tipo": "SIMPLE",
+        "tope": "ENERGIA_PARCIAL",
+        "bv": false,
+        "reglaBV": "NO APLICA",
+        "precioBV": 0.0
+      },
+      "requiereFV": false,
+      "minConsumoAnualExclusivo": 4000.0
     },
     {
       "nombre": "Repsol Ahorro Potencia",
@@ -1504,28 +1504,6 @@
         "precioBV": 0.0
       },
       "requiereFV": false
-    },
-    {
-      "nombre": "TE A Tu Aire Programa Tu Ahorro 4000 3P",
-      "cPunta": 0.183572,
-      "cLlano": 0.11393,
-      "cValle": 0.086176,
-      "p1": 0.094493,
-      "p2": 0.094493,
-      "web": "https://www.totalenergies.es/es/hogares/tarifas-luz/a-tu-aire-programa-tu-ahorro",
-      "tipo": "3P",
-      "requisitos": "Consumo inferior a 4.000 kWh/año. Si lo superas, TotalEnergies te aplica un tramo de precio más caro: revisa el contrato antes de firmar.",
-      "incluyeServiciosAjuste": true,
-      "fv": {
-        "exc": 0.07,
-        "tipo": "SIMPLE",
-        "tope": "ENERGIA_PARCIAL",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false,
-      "maxConsumoAnual": 4000.0
     },
     {
       "nombre": "Imagina Noche y Findes 3P",
@@ -2011,6 +1989,28 @@
       "requiereFV": false
     },
     {
+      "nombre": "TE A Tu Aire Programa Tu Ahorro 4000 3P",
+      "cPunta": 0.223572,
+      "cLlano": 0.15393,
+      "cValle": 0.126176,
+      "p1": 0.094493,
+      "p2": 0.094493,
+      "web": "https://www.totalenergies.es/es/hogares/tarifas-luz/a-tu-aire-programa-tu-ahorro",
+      "tipo": "3P",
+      "requisitos": "Consumo inferior a 4.000 kWh/año. Si lo superas, TotalEnergies te aplica un tramo de precio más caro: revisa el contrato antes de firmar.",
+      "incluyeServiciosAjuste": true,
+      "fv": {
+        "exc": 0.07,
+        "tipo": "SIMPLE",
+        "tope": "ENERGIA_PARCIAL",
+        "bv": false,
+        "reglaBV": "NO APLICA",
+        "precioBV": 0.0
+      },
+      "requiereFV": false,
+      "maxConsumoAnual": 4000.0
+    },
+    {
       "nombre": "Fortuluz A Contraluz 3P",
       "cPunta": 0.231,
       "cLlano": 0.182,
@@ -2090,28 +2090,6 @@
         "precioBV": 0.0
       },
       "requiereFV": false
-    },
-    {
-      "nombre": "TE A Tu Aire Programa Tu Ahorro +4000 3P",
-      "cPunta": 0.252672,
-      "cLlano": 0.18303,
-      "cValle": 0.155276,
-      "p1": 0.078055,
-      "p2": 0.078055,
-      "web": "https://www.totalenergies.es/es/hogares/tarifas-luz/a-tu-aire-programa-tu-ahorro",
-      "tipo": "3P",
-      "requisitos": "Consumo superior a 4.000 kWh/año. Por debajo, TotalEnergies te aplica otro tramo de precio: revisa el contrato antes de firmar.",
-      "incluyeServiciosAjuste": true,
-      "fv": {
-        "exc": 0.07,
-        "tipo": "SIMPLE",
-        "tope": "ENERGIA_PARCIAL",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false,
-      "minConsumoAnualExclusivo": 4000.0
     },
     {
       "nombre": "Octopus Solar 3P",
@@ -2401,48 +2379,26 @@
       "requiereFV": true
     },
     {
-      "nombre": "Plenitude Plus 3P",
-      "cPunta": 0.280596,
-      "cLlano": 0.214031,
-      "cValle": 0.108853,
-      "p1": 0.099984,
-      "p2": 0.099984,
-      "web": "https://eniplenitude.es/hogar/tarifas-luz/plus-3-periodos",
+      "nombre": "TE A Tu Aire Programa Tu Ahorro +4000 3P",
+      "cPunta": 0.282672,
+      "cLlano": 0.21303,
+      "cValle": 0.185276,
+      "p1": 0.078055,
+      "p2": 0.078055,
+      "web": "https://www.totalenergies.es/es/hogares/tarifas-luz/a-tu-aire-programa-tu-ahorro",
       "tipo": "3P",
-      "requisitos": "Precio válido para potencia ≤ 5 kW.",
+      "requisitos": "Consumo superior a 4.000 kWh/año. Por debajo, TotalEnergies te aplica otro tramo de precio: revisa el contrato antes de firmar.",
       "incluyeServiciosAjuste": true,
       "fv": {
-        "exc": 0.0,
-        "tipo": "NO COMPENSA",
-        "tope": "—",
+        "exc": 0.07,
+        "tipo": "SIMPLE",
+        "tope": "ENERGIA_PARCIAL",
         "bv": false,
         "reglaBV": "NO APLICA",
         "precioBV": 0.0
       },
       "requiereFV": false,
-      "potenciaMaxKw": 5.0
-    },
-    {
-      "nombre": "Plenitude Plus +5kW 3P",
-      "cPunta": 0.287701,
-      "cLlano": 0.219106,
-      "cValle": 0.126108,
-      "p1": 0.099984,
-      "p2": 0.099984,
-      "web": "https://eniplenitude.es/hogar/tarifas-luz/plus-3-periodos",
-      "tipo": "3P",
-      "requisitos": "Precio válido para potencia > 5 kW.",
-      "incluyeServiciosAjuste": true,
-      "fv": {
-        "exc": 0.0,
-        "tipo": "NO COMPENSA",
-        "tope": "—",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false,
-      "potenciaMinExclusivaKw": 5.0
+      "minConsumoAnualExclusivo": 4000.0
     },
     {
       "nombre": "Iner Coche Eléctrico 3P",
@@ -2465,6 +2421,28 @@
       "requiereFV": false
     },
     {
+      "nombre": "Plenitude Plus 3P",
+      "cPunta": 0.291209,
+      "cLlano": 0.223568,
+      "cValle": 0.118912,
+      "p1": 0.099984,
+      "p2": 0.099984,
+      "web": "https://eniplenitude.es/hogar/tarifas-luz/plus-3-periodos",
+      "tipo": "3P",
+      "requisitos": "Precio válido para potencia ≤ 5 kW.",
+      "incluyeServiciosAjuste": true,
+      "fv": {
+        "exc": 0.0,
+        "tipo": "NO COMPENSA",
+        "tope": "—",
+        "bv": false,
+        "reglaBV": "NO APLICA",
+        "precioBV": 0.0
+      },
+      "requiereFV": false,
+      "potenciaMaxKw": 5.0
+    },
+    {
       "nombre": "Fenie Fijo 3P",
       "cPunta": 0.295984,
       "cLlano": 0.215616,
@@ -2483,6 +2461,28 @@
         "precioBV": 0.0
       },
       "requiereFV": false
+    },
+    {
+      "nombre": "Plenitude Plus +5kW 3P",
+      "cPunta": 0.298314,
+      "cLlano": 0.228643,
+      "cValle": 0.136167,
+      "p1": 0.099984,
+      "p2": 0.099984,
+      "web": "https://eniplenitude.es/hogar/tarifas-luz/plus-3-periodos",
+      "tipo": "3P",
+      "requisitos": "Precio válido para potencia > 5 kW.",
+      "incluyeServiciosAjuste": true,
+      "fv": {
+        "exc": 0.0,
+        "tipo": "NO COMPENSA",
+        "tope": "—",
+        "bv": false,
+        "reglaBV": "NO APLICA",
+        "precioBV": 0.0
+      },
+      "requiereFV": false,
+      "potenciaMinExclusivaKw": 5.0
     },
     {
       "nombre": "Nufri Universal Con Horarios 3P",
@@ -2526,9 +2526,9 @@
     },
     {
       "nombre": "Contigo Tarifa Horas 3P",
-      "cPunta": 0.357025,
-      "cLlano": 0.228958,
-      "cValle": 0.202189,
+      "cPunta": 0.353098,
+      "cLlano": 0.266995,
+      "cValle": 0.220324,
       "p1": 0.084122,
       "p2": 0.010207,
       "web": "https://contigoenergia.com/tarifas/tarifa-luz-horas/",
@@ -2565,5 +2565,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2026-11-30T19:46:59.448Z"
+  "updatedAt": "2026-12-01T08:26:58.255Z"
 }
