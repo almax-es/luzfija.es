@@ -645,11 +645,11 @@
     },
     {
       "nombre": "Iberdrola Online",
-      "cPunta": 0.1519,
-      "cLlano": 0.1519,
-      "cValle": 0.1519,
-      "p1": 0.106822,
-      "p2": 0.106822,
+      "cPunta": 0.1549,
+      "cLlano": 0.1549,
+      "cValle": 0.1549,
+      "p1": 0.108192,
+      "p2": 0.108192,
       "web": "https://www.iberdrola.es/luz/plan-online",
       "tipo": "1P",
       "requisitos": "Precio válido para potencia ≤ 10 kW.",
@@ -792,28 +792,6 @@
       "maxConsumoAnual": 4000.0
     },
     {
-      "nombre": "Iberdrola Online +10kW",
-      "cPunta": 0.1619,
-      "cLlano": 0.1619,
-      "cValle": 0.1619,
-      "p1": 0.106822,
-      "p2": 0.106822,
-      "web": "https://www.iberdrola.es/luz/plan-online",
-      "tipo": "1P",
-      "requisitos": "Precio válido para potencia > 10 kW. Permanencia de 12 meses.",
-      "incluyeServiciosAjuste": true,
-      "fv": {
-        "exc": 0.03,
-        "tipo": "SIMPLE + BV",
-        "tope": "ENERGIA",
-        "bv": true,
-        "reglaBV": "BV MES ANTERIOR",
-        "precioBV": 3.446281
-      },
-      "requiereFV": false,
-      "potenciaMinExclusivaKw": 10.0
-    },
-    {
       "nombre": "Repsol Sin Horarios",
       "cPunta": 0.1649,
       "cLlano": 0.1649,
@@ -832,6 +810,28 @@
         "precioBV": 0.0
       },
       "requiereFV": false
+    },
+    {
+      "nombre": "Iberdrola Online +10kW",
+      "cPunta": 0.1649,
+      "cLlano": 0.1649,
+      "cValle": 0.1649,
+      "p1": 0.108192,
+      "p2": 0.108192,
+      "web": "https://www.iberdrola.es/luz/plan-online",
+      "tipo": "1P",
+      "requisitos": "Precio válido para potencia > 10 kW. Permanencia de 12 meses.",
+      "incluyeServiciosAjuste": true,
+      "fv": {
+        "exc": 0.03,
+        "tipo": "SIMPLE + BV",
+        "tope": "ENERGIA",
+        "bv": true,
+        "reglaBV": "BV MES ANTERIOR",
+        "precioBV": 3.446281
+      },
+      "requiereFV": false,
+      "potenciaMinExclusivaKw": 10.0
     },
     {
       "nombre": "Contigo Tarifa Fácil",
@@ -1549,11 +1549,11 @@
     },
     {
       "nombre": "Iberdrola Online +10kW 3P",
-      "cPunta": 0.188566,
-      "cLlano": 0.162662,
-      "cValle": 0.14971,
-      "p1": 0.106822,
-      "p2": 0.106822,
+      "cPunta": 0.191986,
+      "cLlano": 0.165602,
+      "cValle": 0.15241,
+      "p1": 0.108192,
+      "p2": 0.108192,
       "web": "https://www.iberdrola.es/luz/plan-online-tres-periodos",
       "tipo": "3P",
       "requisitos": "Precio válido para potencia > 10 kW. Permanencia de 12 meses.",
@@ -2565,5 +2565,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2026-12-01T08:26:58.255Z"
+  "updatedAt": "2026-12-01T09:45:54.825Z"
 }
