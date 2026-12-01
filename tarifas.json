@@ -242,26 +242,6 @@
       "maxConsumoAnual": 7000.0
     },
     {
-      "nombre": "Fenie Fijo Energético",
-      "cPunta": 0.144926,
-      "cLlano": 0.144926,
-      "cValle": 0.144926,
-      "p1": 0.113699,
-      "p2": 0.113699,
-      "web": "https://www.fenieenergia.es/es/hogar/tarifas-de-luz/fijo-energetico-1p",
-      "tipo": "1P",
-      "incluyeServiciosAjuste": true,
-      "fv": {
-        "exc": 0.0,
-        "tipo": "NO COMPENSA",
-        "tope": "—",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false
-    },
-    {
       "nombre": "El Corte Inglés Despreocúpate",
       "cPunta": 0.145,
       "cLlano": 0.145,
@@ -664,6 +644,26 @@
       },
       "requiereFV": false,
       "potenciaMaxKw": 10.0
+    },
+    {
+      "nombre": "Fenie Fijo Energético",
+      "cPunta": 0.154926,
+      "cLlano": 0.154926,
+      "cValle": 0.154926,
+      "p1": 0.113699,
+      "p2": 0.113699,
+      "web": "https://www.fenieenergia.es/es/hogar/tarifas-de-luz/fijo-energetico-1p",
+      "tipo": "1P",
+      "incluyeServiciosAjuste": true,
+      "fv": {
+        "exc": 0.0,
+        "tipo": "NO COMPENSA",
+        "tope": "—",
+        "bv": false,
+        "reglaBV": "NO APLICA",
+        "precioBV": 0.0
+      },
+      "requiereFV": false
     },
     {
       "nombre": "Plenitude Fácil Plus",
@@ -1141,26 +1141,6 @@
       "requiereFV": false
     },
     {
-      "nombre": "Bassols Hogar Solar 24 horas",
-      "cPunta": 0.189,
-      "cLlano": 0.189,
-      "cValle": 0.189,
-      "p1": 0.127,
-      "p2": 0.127,
-      "web": "https://bassolsenergia.com/es/monedero-solar/",
-      "tipo": "1P",
-      "incluyeServiciosAjuste": true,
-      "fv": {
-        "exc": 0.064,
-        "tipo": "SIMPLE + BV",
-        "tope": "ENERGIA",
-        "bv": true,
-        "reglaBV": "BV MES ANTERIOR",
-        "precioBV": 0.0
-      },
-      "requiereFV": true
-    },
-    {
       "nombre": "Repsol Solar",
       "cPunta": 0.1899,
       "cLlano": 0.1899,
@@ -1201,6 +1181,26 @@
       },
       "requiereFV": false,
       "maxConsumoAnualPorKw": 800.0
+    },
+    {
+      "nombre": "Bassols Hogar Solar 24 horas",
+      "cPunta": 0.193,
+      "cLlano": 0.193,
+      "cValle": 0.193,
+      "p1": 0.127,
+      "p2": 0.127,
+      "web": "https://bassolsenergia.com/es/monedero-solar/",
+      "tipo": "1P",
+      "incluyeServiciosAjuste": true,
+      "fv": {
+        "exc": 0.064,
+        "tipo": "SIMPLE + BV",
+        "tope": "ENERGIA",
+        "bv": true,
+        "reglaBV": "BV MES ANTERIOR",
+        "precioBV": 0.0
+      },
+      "requiereFV": true
     },
     {
       "nombre": "Iner Tranquilidad",
@@ -1244,9 +1244,9 @@
     },
     {
       "nombre": "Bassols Hogar 24 horas",
-      "cPunta": 0.202,
-      "cLlano": 0.202,
-      "cValle": 0.202,
+      "cPunta": 0.206,
+      "cLlano": 0.206,
+      "cValle": 0.206,
       "p1": 0.099,
       "p2": 0.099,
       "web": "https://bassolsenergia.com/es/tarifas-de-luz/hogar-24-horas/",
@@ -1345,26 +1345,6 @@
       "requiereFV": false
     },
     {
-      "nombre": "Fenie Fijo Uniprecio",
-      "cPunta": 0.226926,
-      "cLlano": 0.226926,
-      "cValle": 0.226926,
-      "p1": 0.075903,
-      "p2": 0.001987,
-      "web": "https://www.fenieenergia.es/es/hogar/tarifas-de-luz/fijo-uniprecio",
-      "tipo": "1P",
-      "incluyeServiciosAjuste": true,
-      "fv": {
-        "exc": 0.0,
-        "tipo": "NO COMPENSA",
-        "tope": "—",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false
-    },
-    {
       "nombre": "CHC Plan Ahorro Solar",
       "cPunta": 0.23,
       "cLlano": 0.23,
@@ -1403,6 +1383,26 @@
         "precioBV": 0.0
       },
       "requiereFV": true
+    },
+    {
+      "nombre": "Fenie Fijo Uniprecio",
+      "cPunta": 0.236926,
+      "cLlano": 0.236926,
+      "cValle": 0.236926,
+      "p1": 0.075903,
+      "p2": 0.001987,
+      "web": "https://www.fenieenergia.es/es/hogar/tarifas-de-luz/fijo-uniprecio",
+      "tipo": "1P",
+      "incluyeServiciosAjuste": true,
+      "fv": {
+        "exc": 0.0,
+        "tipo": "NO COMPENSA",
+        "tope": "—",
+        "bv": false,
+        "reglaBV": "NO APLICA",
+        "precioBV": 0.0
+      },
+      "requiereFV": false
     },
     {
       "nombre": "Nufri Universal Sin Horarios",
@@ -1821,26 +1821,6 @@
       "requiereFV": false
     },
     {
-      "nombre": "Fenie Fijo Energético 3P",
-      "cPunta": 0.214884,
-      "cLlano": 0.133616,
-      "cValle": 0.107322,
-      "p1": 0.113699,
-      "p2": 0.113699,
-      "web": "https://www.fenieenergia.es/es/hogar/tarifas-de-luz/fijo-energetico-3p",
-      "tipo": "3P",
-      "incluyeServiciosAjuste": true,
-      "fv": {
-        "exc": 0.0,
-        "tipo": "NO COMPENSA",
-        "tope": "—",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false
-    },
-    {
       "nombre": "Niba Tres 3P",
       "cPunta": 0.217,
       "cLlano": 0.167,
@@ -2011,6 +1991,26 @@
       "maxConsumoAnual": 4000.0
     },
     {
+      "nombre": "Fenie Fijo Energético 3P",
+      "cPunta": 0.224884,
+      "cLlano": 0.143616,
+      "cValle": 0.117322,
+      "p1": 0.113699,
+      "p2": 0.113699,
+      "web": "https://www.fenieenergia.es/es/hogar/tarifas-de-luz/fijo-energetico-3p",
+      "tipo": "3P",
+      "incluyeServiciosAjuste": true,
+      "fv": {
+        "exc": 0.0,
+        "tipo": "NO COMPENSA",
+        "tope": "—",
+        "bv": false,
+        "reglaBV": "NO APLICA",
+        "precioBV": 0.0
+      },
+      "requiereFV": false
+    },
+    {
       "nombre": "Fortuluz A Contraluz 3P",
       "cPunta": 0.231,
       "cLlano": 0.182,
@@ -2153,46 +2153,6 @@
       "requiereFV": false
     },
     {
-      "nombre": "Bassols Hogar Solar 3P",
-      "cPunta": 0.259,
-      "cLlano": 0.188,
-      "cValle": 0.155,
-      "p1": 0.122,
-      "p2": 0.094,
-      "web": "https://bassolsenergia.com/es/monedero-solar/",
-      "tipo": "3P",
-      "incluyeServiciosAjuste": true,
-      "fv": {
-        "exc": 0.064,
-        "tipo": "SIMPLE + BV",
-        "tope": "ENERGIA",
-        "bv": true,
-        "reglaBV": "BV MES ANTERIOR",
-        "precioBV": 0.0
-      },
-      "requiereFV": true
-    },
-    {
-      "nombre": "Bassols Hogar Ahorro 3P",
-      "cPunta": 0.259,
-      "cLlano": 0.188,
-      "cValle": 0.155,
-      "p1": 0.122,
-      "p2": 0.094,
-      "web": "https://bassolsenergia.com/es/tarifas-de-luz/hogar-ahorro/",
-      "tipo": "3P",
-      "incluyeServiciosAjuste": true,
-      "fv": {
-        "exc": 0.0,
-        "tipo": "NO COMPENSA",
-        "tope": "—",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false
-    },
-    {
       "nombre": "Nordy 3P",
       "cPunta": 0.259,
       "cLlano": 0.239,
@@ -2254,6 +2214,46 @@
       },
       "requiereFV": false,
       "maxConsumoAnual": 7000.0
+    },
+    {
+      "nombre": "Bassols Hogar Solar 3P",
+      "cPunta": 0.263,
+      "cLlano": 0.192,
+      "cValle": 0.158,
+      "p1": 0.122,
+      "p2": 0.094,
+      "web": "https://bassolsenergia.com/es/monedero-solar/",
+      "tipo": "3P",
+      "incluyeServiciosAjuste": true,
+      "fv": {
+        "exc": 0.064,
+        "tipo": "SIMPLE + BV",
+        "tope": "ENERGIA",
+        "bv": true,
+        "reglaBV": "BV MES ANTERIOR",
+        "precioBV": 0.0
+      },
+      "requiereFV": true
+    },
+    {
+      "nombre": "Bassols Hogar Ahorro 3P",
+      "cPunta": 0.263,
+      "cLlano": 0.192,
+      "cValle": 0.158,
+      "p1": 0.122,
+      "p2": 0.094,
+      "web": "https://bassolsenergia.com/es/tarifas-de-luz/hogar-ahorro/",
+      "tipo": "3P",
+      "incluyeServiciosAjuste": true,
+      "fv": {
+        "exc": 0.0,
+        "tipo": "NO COMPENSA",
+        "tope": "—",
+        "bv": false,
+        "reglaBV": "NO APLICA",
+        "precioBV": 0.0
+      },
+      "requiereFV": false
     },
     {
       "nombre": "Iner Solar 3P",
@@ -2443,26 +2443,6 @@
       "potenciaMaxKw": 5.0
     },
     {
-      "nombre": "Fenie Fijo 3P",
-      "cPunta": 0.295984,
-      "cLlano": 0.215616,
-      "cValle": 0.189322,
-      "p1": 0.075903,
-      "p2": 0.001987,
-      "web": "https://www.fenieenergia.es/es/hogar/tarifas-de-luz/fijo-3-periodos",
-      "tipo": "3P",
-      "incluyeServiciosAjuste": true,
-      "fv": {
-        "exc": 0.0,
-        "tipo": "NO COMPENSA",
-        "tope": "—",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false
-    },
-    {
       "nombre": "Plenitude Plus +5kW 3P",
       "cPunta": 0.298314,
       "cLlano": 0.228643,
@@ -2483,6 +2463,26 @@
       },
       "requiereFV": false,
       "potenciaMinExclusivaKw": 5.0
+    },
+    {
+      "nombre": "Fenie Fijo 3P",
+      "cPunta": 0.306884,
+      "cLlano": 0.225616,
+      "cValle": 0.199322,
+      "p1": 0.075903,
+      "p2": 0.001987,
+      "web": "https://www.fenieenergia.es/es/hogar/tarifas-de-luz/fijo-3-periodos",
+      "tipo": "3P",
+      "incluyeServiciosAjuste": true,
+      "fv": {
+        "exc": 0.0,
+        "tipo": "NO COMPENSA",
+        "tope": "—",
+        "bv": false,
+        "reglaBV": "NO APLICA",
+        "precioBV": 0.0
+      },
+      "requiereFV": false
     },
     {
       "nombre": "Nufri Universal Con Horarios 3P",
@@ -2565,5 +2565,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2026-12-01T09:45:54.825Z"
+  "updatedAt": "2026-12-01T12:19:04.319Z"
 }
