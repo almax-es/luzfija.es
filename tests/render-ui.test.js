@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 
@@ -159,6 +159,8 @@ describe('Renderizado UI (lf-render.js)', () => {
     expect(document.getElementById('pvpcInfo').textContent).toContain('Cobertura horaria parcial');
     expect(document.getElementById('pvpcInfo').textContent).toContain('9 de 10 horas con precio');
     expect(document.getElementById('pvpcInfo').textContent).toContain('10,0% de la energía');
+    expect(document.getElementById('pvpcInfo').textContent)
+      .toContain('PVPC de las fechas de tu fichero, con horas estimadas: del 01/01/2026 al 31/01/2026');
   });
 
   it('Muestra en el resumen PVPC el fallback completo por cobertura insuficiente', () => {
@@ -166,6 +168,7 @@ describe('Renderizado UI (lf-render.js)', () => {
       precioPunta: 0.20,
       precioLlano: 0.10,
       precioValle: 0.05,
+      rangoFechas: { inicio: '01/01/2026', fin: '31/01/2026' },
       fechaConsulta: '2026-02-01T12:00:00.000Z',
       pvpcCoverage: {
         mode: 'average',
@@ -180,6 +183,70 @@ describe('Renderizado UI (lf-render.js)', () => {
 
     expect(document.getElementById('pvpcInfo').textContent).toContain('Sin cobertura horaria suficiente');
     expect(document.getElementById('pvpcInfo').textContent).toContain('2 de 10 horas sin precio');
+    expect(document.getElementById('pvpcInfo').textContent)
+      .toContain('PVPC medio del período de tu fichero: del 01/01/2026 al 31/01/2026');
+  });
+
+  // El rango del resumen PVPC dice de donde salen los precios: con 364 dias simulados es la media
+  // del ultimo ano, no el precio de hoy (confusion real de usuarios, 01/12/2026).
+  describe('Origen de los precios en el resumen PVPC', () => {
+    const meta = (inicio, fin) => ({
+      precioPunta: 0.2153, precioLlano: 0.1435, precioValle: 0.1303,
+      rangoFechas: { inicio, fin }, fechaConsulta: '2026-12-01T18:00:00.000Z'
+    });
+    afterEach(() => {
+      delete window.LF.pvpcPeriodoCSV;
+      delete window.LF.consumosHorarios;
+    });
+
+    it('a mano: media de los dias simulados, con su numero y fechas', () => {
+      window.pvpcLastMeta = meta('02/12/2025', '30/11/2026');
+      window.LF.renderPvpcInfo();
+      expect(document.getElementById('pvpcInfo').textContent)
+        .toContain('PVPC medio de los últimos 364 días cerrados: del 02/12/2025 al 30/11/2026');
+    });
+
+    it('cuenta los dias cruzando el cambio de hora y en singular con un dia', () => {
+      window.pvpcLastMeta = meta('01/10/2026', '30/11/2026');
+      window.LF.renderPvpcInfo();
+      expect(document.getElementById('pvpcInfo').textContent).toContain('los últimos 61 días cerrados');
+      window.pvpcLastMeta = meta('30/11/2026', '30/11/2026');
+      window.LF.renderPvpcInfo();
+      expect(document.getElementById('pvpcInfo').textContent).toContain('PVPC medio del último día cerrado: 30/11/2026');
+    });
+
+    it('CSV con huecos y casilla desmarcada: el rango es el de los días promediados', () => {
+      window.LF.consumosHorarios = [
+        { fecha: new Date(2023, 0, 1), hora: 1, kwh: 0.2 },
+        { fecha: new Date(2023, 0, 5), hora: 1, kwh: 0.2 }
+      ];
+      window.LF.pvpcPeriodoCSV = false;
+      window.pvpcLastMeta = meta('29/11/2026', '30/11/2026');
+      window.LF.renderPvpcInfo();
+      expect(document.getElementById('pvpcInfo').textContent)
+        .toContain('PVPC medio de los últimos 2 días cerrados: del 29/11/2026 al 30/11/2026');
+    });
+
+    it('conserva el origen de un resultado horario si el formulario ya descartó la curva', () => {
+      window.LF.consumosHorarios = null;
+      window.LF.pvpcPeriodoCSV = false;
+      window.pvpcLastMeta = {
+        ...meta('01/01/2023', '31/12/2023'),
+        pvpcCoverage: { mode: 'exact' }
+      };
+      window.LF.renderPvpcInfo();
+      const txt = document.getElementById('pvpcInfo').textContent;
+      expect(txt).toContain('PVPC de las fechas de tu fichero, hora a hora: del 01/01/2023 al 31/12/2023');
+      expect(txt).not.toContain('días cerrados');
+    });
+
+    it('conserva el origen de una media si el formulario ya tiene un CSV con la opción marcada', () => {
+      window.LF.consumosHorarios = [{ fecha: new Date(2023, 0, 1), hora: 1, kwh: 0.2 }];
+      window.LF.pvpcPeriodoCSV = true;
+      window.pvpcLastMeta = meta('29/11/2026', '30/11/2026');
+      window.LF.renderPvpcInfo();
+      expect(document.getElementById('pvpcInfo').textContent).toContain('PVPC medio de los últimos 2 días cerrados');
+    });
   });
 
   const mockRows = [

@@ -72,8 +72,8 @@ Published on https://luzfija.es/ and fetchable directly:
 - Supports PDF bill extraction and CSV/XLSX import.
 - Optional direct import from the user's Datadis account (up to one year of hourly consumption; contracted power can be filled from the contract). The browser talks to datadis.es directly; there is no LuzFija backend.
 - If an hourly CSV is imported, the user can choose between:
-- PVPC with prices from the imported billing period (hourly when price coverage is sufficient; residual missing coverage (within documented thresholds) is estimated, while insufficient coverage falls back to period averages; both cases are explained in the breakdown),
-- or current/recent PVPC for present-day comparison.
+- PVPC with prices from the imported dates. When coverage is sufficient, the comparator matches readings with hourly prices and estimates residual gaps. When coverage is insufficient, it uses period averages for all consumption if available. The breakdown explains both cases.
+- or PVPC averages by time band over the latest closed days, ending yesterday in the selected electricity zone. The number of days comes from the billing-days field. For an hourly import with gaps, that field counts dates with readings.
 - Includes custom "my tariff" comparison.
 
 2. https://luzfija.es/estadisticas/
@@ -164,7 +164,7 @@ Published on https://luzfija.es/ and fetchable directly:
 - Computes billing days and period totals from hourly curves.
 - Can auto-fill solar surplus fields.
 - CSV apply modal can apply only consumption or consumption+surplus.
-- Includes a toggle to compare against PVPC from the imported period instead of current/recent PVPC.
+- Includes a toggle to use PVPC prices from the imported dates. With the toggle off, the comparator averages the latest closed days using the billing-days field.
 
 ### D) PVPC observatory (`/estadisticas/`)
 

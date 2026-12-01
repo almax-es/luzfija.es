@@ -114,7 +114,7 @@ Una linea por modulo para no confundir ficheros con nombres parecidos (`config.j
   helper; no los trates como referencia ni como bug observable sin demostrar una carga parcial que
   llegue a mostrar el importe.
 - En el simulador solar, el ranking visible usa `totals.pagado` y desempata con `totals.bvFinal`. `totals.real` existe como metrica auxiliar, no como criterio principal de ordenacion actual. La UI puede mostrar `totals.pagado - totals.bvFinal` como coste neto secundario si queda saldo BV final relevante, pero no reordena el ranking.
-- Si hay importacion horaria y el usuario activa `PVPC con precios del periodo`, la home puede cruzar la curva del CSV con precios PVPC horarios reales del periodo importado. Si no, compara contra el PVPC actual/reciente.
+- Si hay importacion horaria y el usuario activa `PVPC con precios del periodo`, la home puede cruzar la curva del CSV con precios PVPC horarios reales del periodo importado. Si no, usa la media P1/P2/P3 de los ultimos N dias cerrados hasta ayer (N = dias de facturacion): con un CSV anual es la media del ultimo ano, no el precio de hoy. La UI debe decirlo asi; "precios de hoy" confundia a los usuarios (Nergiza, 01/12/2026).
 - En la home, `spanDays` (primera→ultima fecha) y `dias` (fechas con registros) son conceptos
   distintos. La importacion mantiene `dias` para el campo economico actual y, cuando
   `spanDays > dias`, el preview avisa expresamente de la discontinuidad y de que los cargos

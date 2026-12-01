@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://luzfija.goatcounter.com; connect-src 'self' https://luzfija.goatcounter.com; form-action 'self';">
 <meta name="color-scheme" content="dark light"/>
-<script src="/js/frame-guard.js?v=20261129-075259"></script>
+<script src="/js/frame-guard.js?v=20261201-192303"></script>
 <script>
     (function(){
       var key='almax_theme';
@@ -62,7 +62,7 @@
     }
   },
   "datePublished": "2026-07-16",
-  "dateModified": "2026-11-25",
+  "dateModified": "2026-12-01",
   "mainEntityOfPage": {
     "@type": "WebPage",
     "@id": "https://luzfija.es/guias/como-elegir-tarifa-de-luz-con-tu-factura-o-consumo-real.html"
@@ -491,7 +491,7 @@ html.light-mode{--accent-text:#5B21B6;--ok-text:#166534;--warn-text:#92400E;--da
 <p class="article-intro">
                 Ya sabes leer tu factura y te suenan P1, P2 y P3. Ahora viene lo importante: usar esos datos para elegir tarifa con cabeza. Aquí te cuento el paso a paso completo, desde conseguir tus datos hasta la checklist final antes de firmar el cambio.
               </p>
-<div class="article-meta"><span>Por <strong>aLMaX</strong></span><span>·</span><span>16 jul 2026</span><span>·</span><span>⏱️ 8 min</span><span>·</span><span class="updated-badge">🔄 Act. 25 nov 2026</span></div>
+<div class="article-meta"><span>Por <strong>aLMaX</strong></span><span>·</span><span>16 jul 2026</span><span>·</span><span>⏱️ 8 min</span><span>·</span><span class="updated-badge">🔄 Act. 1 dic 2026</span></div>
 </div>
 <div class="article-content">
 
@@ -515,7 +515,7 @@ html.light-mode{--accent-text:#5B21B6;--ok-text:#166534;--warn-text:#92400E;--da
 <p>Para comparar tarifas de verdad (no "a ojo") necesitas tus datos. Hay tres formas de conseguirlos, de menos a más precisa:</p>
 <ul>
 <li><strong>Tu factura en PDF</strong>: la tienes en el email o en la app de tu compañía. De ahí salen potencia contratada, consumos por periodo y días del ciclo. Es el camino rápido y suficiente para la mayoría.</li>
-<li><strong>Tu consumo horario (CSV)</strong>: la curva real de tu contador, hora a hora. Con ella el comparador cruza cada hora de tu consumo con el precio que corresponde, y el resultado afina mucho más — sobre todo con PVPC y tarifas con discriminación horaria.</li>
+<li><strong>Tu consumo horario (CSV)</strong>: la curva real de tu contador, hora a hora. El comparador puede usarla para repartir tus consumos por franjas y, con el PVPC, para cruzarlos con los precios horarios cuando hay datos suficientes.</li>
 <li><strong>A mano</strong>: si no tienes ni una cosa ni la otra, puedes introducir tu potencia y un consumo estimado. Menos fino, pero suficiente para una primera criba.</li>
 </ul>
 <div class="key-takeaway">
@@ -541,7 +541,7 @@ html.light-mode{--accent-text:#5B21B6;--ok-text:#166534;--warn-text:#92400E;--da
 <h2>Paso 3: afina con tu consumo horario (CSV)</h2>
 <p>La factura te da tres números de consumo (P1, P2, P3). El CSV te da la curva de consumo hora a hora. La diferencia práctica:</p>
 <ul>
-<li>Con <strong>PVPC</strong>, el comparador cruza tu consumo hora a hora con el precio horario publicado de cada día de tu CSV. No es una media: es tu consumo contra los precios de esas horas concretas. Esto lo controla la opción <strong>"PVPC con precios del período"</strong> al aplicar el CSV: viene marcada por defecto, y si la desactivas se usan precios recientes en su lugar.</li>
+<li>Al aplicar un CSV horario, la opción <strong>«PVPC con precios del período»</strong> viene marcada por defecto. El comparador cruza tu consumo con el precio de cada hora de esas fechas: sirve para ver cuánto te habría costado la energía entonces (la parte fija y los impuestos se calculan con los valores actuales). Si faltan precios, estima esas horas o usa medias de esas fechas para todo el consumo, y el resultado indica qué método ha usado. Si no hay datos ni para esas medias (por ejemplo, con un fichero anterior al histórico disponible), el PVPC no se calcula. Si desmarcas la opción, usa el precio medio de los últimos días cerrados hasta ayer, tantos como días con lecturas tenga tu fichero: con un año de datos es la media del último año, no el precio de hoy. Es útil si tu fichero es antiguo.</li>
 <li>Con <strong>tarifas por periodos</strong>, tus kWh caen exactamente en el periodo que les corresponde, incluyendo los fines de semana, el 6 de enero y los festivos nacionales de fecha fija no sustituibles como valle.</li>
 <li>Detectas tu <strong>patrón real</strong>: a lo mejor crees que consumes de noche y resulta que tu pico es a las 21h. Con tres números agregados eso no se ve.</li>
 </ul>
@@ -830,6 +830,6 @@ function showManualCopy(url, trigger){
   field.select();
 }
 </script>
-  <script src="/js/tracking.js?v=20261129-075259" defer></script>
+  <script src="/js/tracking.js?v=20261201-192303" defer></script>
 </body>
 </html>

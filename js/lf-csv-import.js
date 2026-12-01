@@ -807,8 +807,8 @@
         </label>
         <p style="margin: 8px 0 0 28px; font-size: 12px; color: var(--muted); line-height: 1.4;">
           ${resultado.isDatadisMonthly
-            ? 'No disponible con datos mensuales (no hay traza horaria). El PVPC se calculará con precios recientes.'
-            : 'Activado: usa los precios PVPC de cuando consumiste (impuestos y costes regulados se calculan con los valores actuales). Desactivado: usa los precios PVPC de hoy (para comparar opciones).'}
+            ? 'Solo disponible con datos horarios. Con datos mensuales, el PVPC se calcula con su precio medio de los últimos días cerrados hasta ayer, tantos como los «Días de facturación». Con un año, es la media del último año, no el precio de hoy.'
+            : '<strong>Marcada:</strong> precios PVPC de las fechas de tu fichero, hora a hora. Sirve para ver cuánto te habría costado la energía en esas fechas; la parte fija y los impuestos, con los valores actuales. Si faltan precios, se estiman esas horas o se usan medias de esas fechas para todo el consumo; el resultado indica qué método se ha usado. Si no hay datos ni para esas medias, el PVPC no se calcula.<br><strong>Desmarcada:</strong> precio medio PVPC de los últimos días cerrados hasta ayer, tantos como días con lecturas tenga tu fichero. Con un año de datos, es la media del último año, no el precio de hoy. Útil si tu fichero es antiguo.'}
         </p>
       </div>
 
@@ -942,7 +942,7 @@
             })
           : null;
 
-        // ⭐ PVPC PERIODO: Guardar si usar precios del período del CSV o precios recientes
+        // Guardar si el usuario ha elegido los precios del período importado.
         const pvpcPeriodoCheckbox = document.getElementById('csvPvpcPeriodo');
         window.LF.pvpcPeriodoCSV = importedCurve
           ? (pvpcPeriodoCheckbox ? pvpcPeriodoCheckbox.checked : true)

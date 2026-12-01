@@ -60,7 +60,8 @@ What it does:
 - supports shareable URL state
 
 Important detail:
-- if the user imports hourly data, the comparator can optionally cross that real hourly curve with PVPC prices from the imported billing period instead of current/recent PVPC (hourly when price coverage is sufficient; residual missing coverage (within documented thresholds) is estimated, while insufficient coverage falls back to period averages; both cases are explained in the breakdown)
+- for manual inputs, monthly imports, and hourly imports with period pricing turned off, it averages PVPC prices by time band over the latest closed days up to yesterday in the selected electricity zone. It uses the billing-days field, which counts dates with readings for an hourly import with gaps.
+- if the user enables period pricing for an hourly import, it matches readings with PVPC prices from the imported dates when coverage is sufficient. Residual missing prices are estimated with period averages. When hourly coverage is insufficient, it uses those averages for all consumption if available. The breakdown explains both cases.
 
 ### 2. PVPC and surplus observatory
 

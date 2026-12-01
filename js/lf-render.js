@@ -714,9 +714,37 @@
       return `${s} €/kWh`;
     };
 
-    const rango = window.pvpcLastMeta.rangoFechas ? `Periodo oficial: ${window.pvpcLastMeta.rangoFechas.inicio} - ${window.pvpcLastMeta.rangoFechas.fin}` : '';
-    const fecha = window.pvpcLastMeta.fechaConsulta ? new Date(window.pvpcLastMeta.fechaConsulta) : null;
-    const coverage = window.pvpcLastMeta.pvpcCoverage;
+    // La cobertura describe el calculo mostrado, aunque el formulario ya haya cambiado.
+    const { rangoFechas, pvpcCoverage: coverage, fechaConsulta } = window.pvpcLastMeta;
+    let rango = '';
+    if (rangoFechas) {
+      const { inicio, fin } = rangoFechas;
+      let fechas = `del ${inicio} al ${fin}`;
+      let origen;
+      if (coverage?.mode === 'exact') {
+        origen = 'PVPC de las fechas de tu fichero, hora a hora';
+      } else if (coverage?.mode === 'hybrid') {
+        origen = 'PVPC de las fechas de tu fichero, con horas estimadas';
+      } else if (coverage?.mode === 'average') {
+        origen = 'PVPC medio del período de tu fichero';
+      } else {
+        // Contar dias de calendario en UTC evita que un cambio de hora altere la duracion.
+        const toUtc = (fecha) => {
+          const partes = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(fecha);
+          return partes ? Date.UTC(Number(partes[3]), Number(partes[2]) - 1, Number(partes[1])) : NaN;
+        };
+        const dias = (toUtc(fin) - toUtc(inicio)) / 86400000 + 1;
+        origen = 'PVPC medio de los últimos días cerrados';
+        if (dias === 1) {
+          origen = 'PVPC medio del último día cerrado';
+          fechas = inicio;
+        } else if (dias > 1) {
+          origen = `PVPC medio de los últimos ${dias} días cerrados`;
+        }
+      }
+      rango = `${escapeHtml(origen)}: <span style="white-space:nowrap">${escapeHtml(fechas)}</span>`;
+    }
+    const fecha = fechaConsulta ? new Date(fechaConsulta) : null;
     const coverageWarning = coverage?.hasMissingPrices
       ? coverage.mode === 'hybrid'
         ? `Cobertura horaria parcial: ${coverage.hoursWithPrice} de ${coverage.hoursWithPrice + coverage.hoursWithoutPrice} horas con precio; el ${numComa(coverage.missingKwhShare * 100, 1)}% de la energía se ha estimado con medias P1/P2/P3.`
@@ -732,7 +760,7 @@
         <div style="display:flex; align-items:center; gap:8px; font-weight:900; color:var(--text); font-size:13px;">
           PVPC (tarifa regulada)
 	          <span class="tooltip"
-	                data-tip="Fuente: REE/ESIOS (indicador PVPC 1001). Proyecto independiente (no afiliado). El PVPC mostrado es una estimación orientativa basada en tus datos y en medias horarias por periodo; puede diferir de la CNMC por perfiles de consumo y redondeos."
+	                data-tip="Fuente: REE/ESIOS (indicador PVPC 1001). Proyecto independiente (no afiliado). Los precios que ves son medias por tramo. El coste estimado usa tus datos y el método indicado junto a las fechas. Puede diferir de la CNMC por perfiles de consumo y redondeos."
                 role="button"
                 tabindex="0"
                 aria-label="Información sobre PVPC">
@@ -756,7 +784,7 @@
         </div>
       </div>
       ${coverageWarning ? `<div role="status" style="margin-top:8px; padding:7px 9px; border-radius:8px; background:rgba(245,158,11,.1); border:1px solid rgba(245,158,11,.3); color:var(--text); font-size:11px;">${escapeHtml(coverageWarning)}</div>` : ''}
-      ${rango ? `<div style="margin-top:8px; font-size:11px; color:var(--muted2); text-align:right;">${escapeHtml(rango)}</div>` : ''}
+      ${rango ? `<div style="margin-top:8px; font-size:11px; color:var(--muted2); text-align:right;">${rango}</div>` : ''}
     `;
     
     initTooltips();
