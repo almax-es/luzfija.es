@@ -198,28 +198,6 @@
       "requiereFV": false
     },
     {
-      "nombre": "Imagina Base Sin Horas 4000",
-      "cPunta": 0.139078,
-      "cLlano": 0.139078,
-      "cValle": 0.139078,
-      "p1": 0.108533,
-      "p2": 0.055696,
-      "web": "https://imaginaenergia.com/plan-base-imagina/",
-      "tipo": "1P",
-      "requisitos": "Consumo ≤ 4.000 kWh/año.",
-      "incluyeServiciosAjuste": true,
-      "fv": {
-        "exc": 0.03,
-        "tipo": "SIMPLE + BV",
-        "tope": "ENERGIA",
-        "bv": true,
-        "reglaBV": "BV MES ANTERIOR",
-        "precioBV": 0.0
-      },
-      "requiereFV": false,
-      "maxConsumoAnual": 4000.0
-    },
-    {
       "nombre": "Visalia Fija 24h",
       "cPunta": 0.144757,
       "cLlano": 0.144757,
@@ -560,29 +538,6 @@
       "requiereFV": false
     },
     {
-      "nombre": "Imagina Base Sin Horas 8000",
-      "cPunta": 0.149228,
-      "cLlano": 0.149228,
-      "cValle": 0.149228,
-      "p1": 0.108533,
-      "p2": 0.055696,
-      "web": "https://imaginaenergia.com/plan-base-imagina/",
-      "tipo": "1P",
-      "requisitos": "Consumo >4000 y ≤ 8.000 kWh/año.",
-      "incluyeServiciosAjuste": true,
-      "fv": {
-        "exc": 0.03,
-        "tipo": "SIMPLE + BV",
-        "tope": "ENERGIA",
-        "bv": true,
-        "reglaBV": "BV MES ANTERIOR",
-        "precioBV": 0.0
-      },
-      "requiereFV": false,
-      "minConsumoAnualExclusivo": 4000.0,
-      "maxConsumoAnual": 8000.0
-    },
-    {
       "nombre": "Bonpreu Hagámoslo Fácil",
       "cPunta": 0.149937,
       "cLlano": 0.149937,
@@ -706,6 +661,28 @@
       },
       "requiereFV": false,
       "potenciaMaxKw": 5.0
+    },
+    {
+      "nombre": "Imagina Base Sin Horas 4000",
+      "cPunta": 0.157515,
+      "cLlano": 0.157515,
+      "cValle": 0.157515,
+      "p1": 0.108533,
+      "p2": 0.055696,
+      "web": "https://imaginaenergia.com/plan-base-imagina/",
+      "tipo": "1P",
+      "requisitos": "Consumo ≤ 4.000 kWh/año.",
+      "incluyeServiciosAjuste": true,
+      "fv": {
+        "exc": 0.03,
+        "tipo": "SIMPLE + BV",
+        "tope": "ENERGIA",
+        "bv": true,
+        "reglaBV": "BV MES ANTERIOR",
+        "precioBV": 0.0
+      },
+      "requiereFV": false,
+      "maxConsumoAnual": 4000.0
     },
     {
       "nombre": "Chippio Constante",
@@ -832,6 +809,29 @@
       },
       "requiereFV": false,
       "potenciaMinExclusivaKw": 10.0
+    },
+    {
+      "nombre": "Imagina Base Sin Horas 8000",
+      "cPunta": 0.166705,
+      "cLlano": 0.166705,
+      "cValle": 0.166705,
+      "p1": 0.108533,
+      "p2": 0.055696,
+      "web": "https://imaginaenergia.com/plan-base-imagina/",
+      "tipo": "1P",
+      "requisitos": "Consumo >4000 y ≤ 8.000 kWh/año.",
+      "incluyeServiciosAjuste": true,
+      "fv": {
+        "exc": 0.03,
+        "tipo": "SIMPLE + BV",
+        "tope": "ENERGIA",
+        "bv": true,
+        "reglaBV": "BV MES ANTERIOR",
+        "precioBV": 0.0
+      },
+      "requiereFV": false,
+      "minConsumoAnualExclusivo": 4000.0,
+      "maxConsumoAnual": 8000.0
     },
     {
       "nombre": "Contigo Tarifa Fácil",
@@ -1736,28 +1736,6 @@
       "requiereFV": false
     },
     {
-      "nombre": "Imagina Base Noche y Findes 4000 3P",
-      "cPunta": 0.207908,
-      "cLlano": 0.134087,
-      "cValle": 0.09969,
-      "p1": 0.108533,
-      "p2": 0.055696,
-      "web": "https://imaginaenergia.com/plan-base-imagina/",
-      "tipo": "3P",
-      "requisitos": "Consumo ≤ 4.000 kWh/año.",
-      "incluyeServiciosAjuste": true,
-      "fv": {
-        "exc": 0.03,
-        "tipo": "SIMPLE + BV",
-        "tope": "ENERGIA",
-        "bv": true,
-        "reglaBV": "BV MES ANTERIOR",
-        "precioBV": 0.0
-      },
-      "requiereFV": false,
-      "maxConsumoAnual": 4000.0
-    },
-    {
       "nombre": "El Corte Inglés Benefíciate 3P",
       "cPunta": 0.208289,
       "cLlano": 0.152992,
@@ -1885,29 +1863,6 @@
       "maxConsumoAnual": 10000.0
     },
     {
-      "nombre": "Imagina Base Noche y Findes 8000 3P",
-      "cPunta": 0.218058,
-      "cLlano": 0.144237,
-      "cValle": 0.10984,
-      "p1": 0.108533,
-      "p2": 0.055696,
-      "web": "https://imaginaenergia.com/plan-base-imagina/",
-      "tipo": "3P",
-      "requisitos": "Consumo >4000 y ≤ 8.000 kWh/año.",
-      "incluyeServiciosAjuste": true,
-      "fv": {
-        "exc": 0.03,
-        "tipo": "SIMPLE + BV",
-        "tope": "ENERGIA",
-        "bv": true,
-        "reglaBV": "BV MES ANTERIOR",
-        "precioBV": 0.0
-      },
-      "requiereFV": false,
-      "minConsumoAnualExclusivo": 4000.0,
-      "maxConsumoAnual": 8000.0
-    },
-    {
       "nombre": "Nexus Eficiente 3P",
       "cPunta": 0.2189,
       "cLlano": 0.1661,
@@ -2011,6 +1966,29 @@
       "maxConsumoAnual": 4000.0
     },
     {
+      "nombre": "Imagina Base Noche y Findes 8000 3P",
+      "cPunta": 0.223986,
+      "cLlano": 0.150165,
+      "cValle": 0.115768,
+      "p1": 0.108533,
+      "p2": 0.055696,
+      "web": "https://imaginaenergia.com/plan-base-imagina/",
+      "tipo": "3P",
+      "requisitos": "Consumo >4000 y ≤ 8.000 kWh/año.",
+      "incluyeServiciosAjuste": true,
+      "fv": {
+        "exc": 0.03,
+        "tipo": "SIMPLE + BV",
+        "tope": "ENERGIA",
+        "bv": true,
+        "reglaBV": "BV MES ANTERIOR",
+        "precioBV": 0.0
+      },
+      "requiereFV": false,
+      "minConsumoAnualExclusivo": 4000.0,
+      "maxConsumoAnual": 8000.0
+    },
+    {
       "nombre": "Fenie Fijo Energético 3P",
       "cPunta": 0.224884,
       "cLlano": 0.143616,
@@ -2029,6 +2007,28 @@
         "precioBV": 0.0
       },
       "requiereFV": false
+    },
+    {
+      "nombre": "Imagina Base Noche y Findes 4000 3P",
+      "cPunta": 0.229796,
+      "cLlano": 0.155975,
+      "cValle": 0.121578,
+      "p1": 0.108533,
+      "p2": 0.055696,
+      "web": "https://imaginaenergia.com/plan-base-imagina/",
+      "tipo": "3P",
+      "requisitos": "Consumo ≤ 4.000 kWh/año.",
+      "incluyeServiciosAjuste": true,
+      "fv": {
+        "exc": 0.03,
+        "tipo": "SIMPLE + BV",
+        "tope": "ENERGIA",
+        "bv": true,
+        "reglaBV": "BV MES ANTERIOR",
+        "precioBV": 0.0
+      },
+      "requiereFV": false,
+      "maxConsumoAnual": 4000.0
     },
     {
       "nombre": "Fortuluz A Contraluz 3P",
@@ -2565,5 +2565,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2026-12-02T09:59:59.159Z"
+  "updatedAt": "2026-12-02T11:44:30.328Z"
 }
