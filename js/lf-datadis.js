@@ -882,7 +882,7 @@
     // (la distribuidora tarda semanas), se analiza el ano que termina en lo ultimo publicado. Un
     // periodo elegido a mano no se mueve.
     const rangoPedido = o.rango ? rango : conMesAnterior(rango, MESES_MARGEN);
-    diag.periodo = `${rangoPedido.iniMes} a ${rangoPedido.finMes} (${solar ? (o.rango ? 'simulador solar · otro periodo' : 'simulador solar') : (o.rango ? 'otro periodo' : 'últimos 12 meses')})`;
+    diag.periodoElegido = `${rango.iniYmd} a ${rango.finYmd} (${o.rango ? 'otro periodo' : 'últimos 12 meses'})`;
     const nif = normalizarDocumento(o.nif);
     const fallo = errorDocumento(nif);
     if (fallo) {
@@ -978,6 +978,7 @@
 
     if (o.senal && o.senal.aborted) throw new DatadisError('cancelado');
     progreso('consumos');
+    diag.mesesConsulta = `${rangoPedido.iniMes} a ${rangoPedido.finMes}`;
     const pointType = String(suministro.pointType ?? '');
     const clave = [suministro.cups, suministro.distributorCode, pointType, rangoPedido.iniMes, rangoPedido.finMes].join('|');
     // En la cache van las filas o, mientras se descargan, la PROMESA: si el usuario cancela (la
@@ -1496,6 +1497,9 @@
     const d = diag || {};
     const r = d.respuesta;
     const dist = d.distribuidora;
+    const resumenError = err?.code === 'distribuidora'
+      ? 'Datadis no devolvió lecturas para la distribuidora consultada.'
+      : textoTecnicoLimpio(mensaje);
     const build = typeof window !== 'undefined' && typeof window.__LF_BUILD_ID === 'string' ? window.__LF_BUILD_ID : '?';
     const ahora = new Date();
     const lineas = [
@@ -1505,10 +1509,11 @@
         `${d.inicioPaso ? ` (tras ${segundos(ahora.getTime() - d.inicioPaso)})` : ''}`,
       ...(err && err.servidor ? [`Respuesta de Datadis: ${err.servidor}`] : []),
       ...(err && !(err instanceof DatadisError) ? [`Excepción: ${textoTecnicoLimpio(`${err.name || 'Error'}: ${err.message || ''}`)}${lugarExcepcion(err)}`] : []),
-      `Mensaje: ${textoTecnicoLimpio(mensaje)}`,
+      `Mensaje: ${resumenError}`,
       `Navegador: ${navegadorBasico(typeof navigator !== 'undefined' ? navigator.userAgent : '')}`,
       ...(d.tiempos && d.tiempos.length ? [`Tiempos: ${d.tiempos.join(' · ')}`] : []),
-      `Periodo pedido: ${d.periodo || '?'}`,
+      `Periodo elegido: ${d.periodoElegido || '?'}`,
+      `Meses solicitados a Datadis: ${d.mesesConsulta || '(no se llegó a consultar el consumo)'}`,
       dist ? `Distribuidora: ${dist.nombre || '?'} (código ${dist.codigo}) · tipo de punto ${dist.pointType || '?'} · suministros en la cuenta: ${dist.suministros}${dist.deBaja ? ' · elegido de baja' : ''}` : 'Distribuidora: (no se llegó a elegir suministro)',
       `Contrato: ${d.contrato || '(no se llegó a pedir)'}`
     ];
@@ -1699,8 +1704,7 @@
       case 'distribuidora': {
         const d = err.detalle || {};
         return `Datadis no ha podido obtener tus consumos de la distribuidora${d.nombre ? ` (${d.nombre})` : ''}` +
-          `${d.descripcion ? `: «${d.descripcion}»` : ''}. Es un fallo de la distribuidora, no de tu cuenta ni de tu contraseña, y suele ser temporal. ` +
-          'Prueba más tarde (si vuelve a fallar, mañana: Datadis puede contar la consulta) o usa el CSV descargado desde Datadis.';
+          `${d.descripcion ? `: «${d.descripcion}»` : ''}. El acceso a tu cuenta se completó correctamente.`;
       }
       case 'sindatos': {
         const d = err.detalle || {};
@@ -1840,7 +1844,7 @@
     const titulo = '📥 Importar desde Datadis';
     const botonCsv = solar ? '«Seleccionar archivo CSV»' : '«Importar CSV»';
 
-    function vistaFormulario(mensajeError, aviso, informe) {
+    function vistaFormulario(mensajeError, aviso, informe, errorDistribuidora = false) {
       const fallos = leerFallos();
       const agotado = fallos >= MAX_FALLOS_LOGIN;
       const bloqueado = mensajeError && /^Datadis ha bloqueado/.test(mensajeError);
@@ -1868,7 +1872,14 @@
         ${cabecera}
         <h3 id="lfDdTitulo" class="lf-dd-title">${titulo}</h3>
         <p class="lf-dd-lead">${esc(lead)}</p>
-        ${mensajeError ? `<div id="lfDdError" class="lf-dd-box lf-dd-error" role="alert" tabindex="-1">${esc(mensajeError)}</div>` : ''}
+        ${mensajeError ? `<div class="lf-dd-box lf-dd-error">
+          <div id="lfDdError" role="alert" tabindex="-1">${esc(mensajeError)}</div>
+          ${errorDistribuidora && !off ? `<p>Puedes probar ahora con otros meses. Si vuelves a pedir los mismos meses, Datadis puede pedirte que esperes 24 horas.</p>
+          <div class="lf-dd-actions">
+            <button id="lfDdOtroPeriodo" class="btn primary" type="button" aria-controls="lfDdFechas">Probar otro periodo</button>
+          </div>` : ''}
+          ${errorDistribuidora ? `<p>También puedes descargar el CSV desde tu distribuidora y usar ${botonCsv}.</p>` : ''}
+        </div>` : ''}
         ${mensajeError && informe ? `<div class="lf-dd-box lf-dd-informe">
           <strong>🛠️ ¿Me ayudas a que funcione?</strong>
           <p>Soy aLMaX y hago LuzFija yo solo. Cada distribuidora envía los datos a Datadis a su manera y no puedo probarlas todas: con este informe puedo ver qué ha pasado con la tuya y arreglarlo.</p>
@@ -1967,6 +1978,20 @@
         r.addEventListener('change', () => { if (r.checked) { estado.periodo = r.value; mostrarFechas(); } });
       });
       mostrarFechas();
+      const otroPeriodo = content.querySelector('#lfDdOtroPeriodo');
+      if (otroPeriodo) otroPeriodo.addEventListener('click', () => {
+        if (estado.periodo === 'anual') {
+          // Propone tres meses completos anteriores al último cerrado, que puede seguir sin publicar.
+          const anio = hoy.getFullYear();
+          const mes = hoy.getMonth();
+          desde.value = estado.desde = iso(new Date(anio, mes - 4, 1));
+          hasta.value = estado.hasta = iso(new Date(anio, mes - 1, 0));
+        }
+        estado.periodo = 'otro';
+        radios.find((r) => r.value === 'otro').checked = true;
+        mostrarFechas();
+        desde.focus();
+      });
 
       ver.addEventListener('change', () => { clave.type = ver.checked ? 'text' : 'password'; });
       form.addEventListener('submit', (e) => { e.preventDefault(); lanzar(); });
@@ -2004,6 +2029,8 @@
         ocupado = true;
         controlador = new AbortController();
         const diagnostico = {};
+        // Reserva la altura mientras se procesa el clic, antes de que llegue la respuesta de Datadis.
+        content.classList.add('lf-dd-consulta');
         vistaProgreso(TEXTO_PROGRESO.login);
         try {
           // Mismo objeto (no una copia): asi importar() puede soltar la contrasena de verdad.
@@ -2026,7 +2053,8 @@
           ocupado = false;
           if (cerrado || (err && err.code === 'cancelado')) return;
           const mensaje = textoError(err);
-          vistaFormulario(mensaje, null, codigoInforme(err) ? construirInforme(diagnostico, err, mensaje) : null);
+          vistaFormulario(mensaje, null, codigoInforme(err) ? construirInforme(diagnostico, err, mensaje) : null,
+            err?.code === 'distribuidora');
         }
       }
     }

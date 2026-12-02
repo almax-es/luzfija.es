@@ -4269,6 +4269,8 @@ body:has(.modal-overlay.show) .mi-tarifa-chip { display: none !important; }
 /* ===== Importar desde Datadis (js/lf-datadis.js) =====
    Solo variables del tema: vale en claro y oscuro sin reglas por tema. */
 .modal-content.lf-dd-modal{ max-width:min(520px, calc(100vw - 32px)); width:100%; padding:24px; box-sizing:border-box; }
+/* Mantiene la caja en su sitio al pasar del progreso al resultado con la red lenta. */
+.modal-content.lf-dd-modal.lf-dd-consulta{ height:48rem; }
 /* La X del modal va en la esquina superior derecha: el titulo y el parrafo no deben quedar debajo. */
 .lf-dd-title, .lf-dd-lead{ padding-right:44px; }
 .lf-dd-title{ margin:0 0 8px; font-size:18px; font-weight:900; color:var(--text); }
@@ -4281,8 +4283,11 @@ body:has(.modal-overlay.show) .mi-tarifa-chip { display: none !important; }
 .lf-dd-box li{ margin:0 0 4px; }
 .lf-dd-box a{ color:var(--accent-text); font-weight:700; }
 .lf-dd-warn{ border-color:var(--warn); background:rgba(245,158,11,.10); }
-.lf-dd-error{ border-color:var(--danger); background:rgba(220,38,38,.10); font-size:13px; }
-.lf-dd-error:focus{ outline:2px solid var(--danger); outline-offset:2px; }
+.lf-dd-error{ border-color:var(--danger); background:rgba(220,38,38,.10); font-size:13px; overflow-wrap:anywhere; }
+#lfDdError:focus{ outline:2px solid var(--danger); outline-offset:3px; border-radius:2px; }
+.lf-dd-error p{ margin:8px 0 0; }
+.lf-dd-error .lf-dd-actions{ margin-top:10px; }
+.lf-dd-error .btn{ min-height:44px; }
 .lf-dd-form{ display:grid; gap:12px; margin-top:14px; }
 .lf-dd-modal .input{ font-size:16px; }
 /* La regla global `label` es de una sola linea con elipsis y pro.css fija las casillas en
@@ -4331,8 +4336,9 @@ html.light-mode .lf-dd-modal input[type="radio"]{ color-scheme:light; }
 .btn.lf-dd-solar-btn:hover{ background:var(--card2); border-color:var(--accent); }
 .lf-dd-actions{ display:grid; gap:8px; margin-top:16px; }
 .lf-dd-actions .btn{ width:100%; justify-content:center; }
-.lf-dd-progreso{ text-align:center; padding:28px 8px 8px; }
+.lf-dd-progreso{ margin-top:auto; text-align:center; padding:28px 8px 8px; }
 .lf-dd-progreso p{ margin:14px 0 0; font-size:14px; line-height:1.5; color:var(--text); }
+.lf-dd-progreso + .lf-dd-actions{ margin-bottom:auto; }
 .lf-dd-modal .spinner{
   display:inline-block; width:32px; height:32px; border-radius:50%;
   border:3px solid var(--border2); border-top-color:var(--accent);

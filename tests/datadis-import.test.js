@@ -648,7 +648,7 @@ describe('importar (fetch simulado)', () => {
     expect(llamadas.filter((l) => l.url.includes('get-consumption-data'))).toHaveLength(1);
     const texto = D.textoError(e);
     expect(texto).toContain('distribuidora (EDISTRIBUCIÓN): «Error interno distribuidora»');
-    expect(texto).toContain('no de tu cuenta ni de tu contraseña');
+    expect(texto).toContain('El acceso a tu cuenta se completó correctamente.');
     expect(fallosGuardados()).toBe(0); // no cuenta como fallo de login
   });
 
@@ -675,7 +675,10 @@ describe('importar (fetch simulado)', () => {
     expect(texto).toContain('Distribuidora: EDISTRIBUCIÓN (código 2) · tipo de punto 5 · suministros en la cuenta: 1');
     expect(texto).toContain('autoconsumo 43 «Con excedentes y compensación Colectivo');
     expect(texto).toContain('Errores de distribuidora: 2 · EDISTRIBUCIÓN · 10 · Error interno distribuidora');
-    expect(texto).toMatch(/Periodo pedido: \d{4}\/\d{2} a \d{4}\/\d{2} \(últimos 12 meses\)/);
+    const rango = D.rangoUltimosDias(new Date());
+    expect(texto).toContain(`Periodo elegido: ${rango.iniYmd} a ${rango.finYmd} (últimos 12 meses)`);
+    expect(texto).toContain(`Meses solicitados a Datadis: ${mesAnterior(mesAnterior(rango.iniMes))} a ${rango.finMes}`);
+    expect(texto).toContain('Mensaje: Datadis no devolvió lecturas para la distribuidora consultada.');
     for (const prohibido of ['12345678Z', CLAVE, SUM.cups, 'CALLE MAYOR', 'ZARAGOZA', 'aaaa.bbbb']) expect(texto).not.toContain(prohibido);
   });
 
@@ -1721,7 +1724,92 @@ describe('importar (fetch simulado)', () => {
       const link = report.querySelector('a[href="/privacidad.html"]');
       expect(link?.textContent).toBe('política de privacidad');
       expect(link.target).toBe('_blank');
+      expect(w.document.getElementById('lfDdOtroPeriodo')).toBeNull();
+      expect(report.querySelector('textarea').value).toContain('Meses solicitados a Datadis: (no se llegó a consultar el consumo)');
     } finally {
+      w.close();
+    }
+  });
+
+  it.each([
+    ['home', 'btnImportarDatadis', 'Importar CSV', '2025/12/02 a 2026/12/01', '2025/10 a 2026/12'],
+    ['solar', 'bvImportarDatadis', 'Seleccionar archivo CSV', '2025/12/01 a 2026/11/30', '2025/10 a 2026/11']
+  ])('modal %s: ofrece otro periodo tras el error de UFD y solo consulta al enviar el formulario', async (
+    destino, boton, botonCsv, periodoAnual, mesesAnuales
+  ) => {
+    const extraSolar = destino === 'solar' ? '<button id="upload-csv-btn">CSV</button>' : '';
+    const dom = new JSDOM(`<button id="${boton}">Datadis</button>${extraSolar}`);
+    const w = dom.window;
+    const buscar = (selector) => w.document.querySelector(selector);
+    w.LF = {
+      csvUtils: global.window.LF.csvUtils,
+      procesarCSVConsumos: global.window.LF.procesarCSVConsumos,
+      mostrarPreviewCSV: vi.fn()
+    };
+    w.BVSim = { importarFichero: vi.fn(async () => true) };
+    const respuestaError = { timeCurve: [], distributorError: [{
+      distributorCode: '5', distributorName: 'UFD', errorCode: '10', errorDescription: 'Error interno distribuidora'
+    }] };
+    respuestas.supplies = () => json(200, [{ ...SUM, distributorCode: '5', distributor: 'UFD', pointType: 4 }]);
+    respuestas.consumo = () => json(200, respuestaError);
+
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 2, 12));
+    try {
+      new Function('window', 'document', sourceDatadis)(w, w.document);
+      w.LF.initDatadisImport();
+      buscar(`#${boton}`).click();
+      buscar('#lfDdNif').value = '12345678Z';
+      buscar('#lfDdClave').value = CLAVE;
+      buscar('#lfDdEnviar').click();
+      const modal = buscar('.lf-dd-modal');
+      expect(modal.classList.contains('lf-dd-consulta')).toBe(true);
+      await vi.waitFor(() => expect(buscar('#lfDdOtroPeriodo')).not.toBeNull());
+      expect(buscar('.lf-dd-modal')).toBe(modal);
+      expect(modal.classList.contains('lf-dd-consulta')).toBe(true);
+      const botonOtro = buscar('#lfDdOtroPeriodo');
+      const informe = buscar('#lfDdInforme').value;
+      const cuerpoCorreo = new URL(buscar('#lfDdInformeEnviar').href).searchParams.get('body');
+      expect(buscar('.lf-dd-error').textContent).toContain(botonCsv);
+      expect(w.document.activeElement.id).toBe('lfDdError');
+      expect(informe).toContain(`Periodo elegido: ${periodoAnual} (últimos 12 meses)`);
+      expect(informe).toContain(`Meses solicitados a Datadis: ${mesesAnuales}`);
+      expect(cuerpoCorreo).toContain('Errores de distribuidora: 5 · UFD · 10 · Error interno distribuidora');
+
+      const peticionesAntes = llamadas.length;
+      botonOtro.click();
+      const desde = buscar('#lfDdDesde');
+      const hasta = buscar('#lfDdHasta');
+      expect(buscar('#lfDdFechas').hidden).toBe(false);
+      expect(w.document.activeElement).toBe(desde);
+      expect(desde.value).toBe('2026-08-01');
+      expect(hasta.value).toBe('2026-10-31');
+      expect(buscar('#lfDdNif').value).toBe('12345678Z');
+      expect(buscar('#lfDdClave').value).toBe('');
+      desde.value = '2026-09-01';
+      botonOtro.click();
+      expect(desde.value).toBe('2026-09-01');
+      expect(llamadas).toHaveLength(peticionesAntes);
+
+      const { rango } = D.rangoPersonalizado(desde.value, hasta.value);
+      respuestas.consumo = () => json(200, { timeCurve: añoCompleto(rango, { surplus: 0.3 }) });
+      buscar('#lfDdPotencia').checked = false;
+      buscar('#lfDdClave').value = CLAVE;
+      buscar('#lfDdEnviar').click();
+      const aplicado = destino === 'solar' ? w.BVSim.importarFichero : w.LF.mostrarPreviewCSV;
+      await vi.waitFor(() => expect(aplicado).toHaveBeenCalledOnce());
+      const consultas = llamadas.filter((l) => l.url.includes('get-consumption-data'));
+      expect(consultas.map((l) => {
+        const q = new URL(l.url).searchParams;
+        return `${q.get('startDate')} a ${q.get('endDate')}`;
+      })).toEqual([mesesAnuales, '2026/09 a 2026/10']);
+      if (destino === 'solar') {
+        expect((await aplicado.mock.calls[0][0].text()).split('\r\n')[0]).toContain('Energia_vertida_kWh');
+      } else {
+        expect(aplicado.mock.calls[0][0]).toMatchObject({ ok: true, dias: 61 });
+      }
+    } finally {
+      vi.useRealTimers();
       w.close();
     }
   });

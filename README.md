@@ -39,9 +39,9 @@ Las versiones anteriores del repositorio pudieron publicarse bajo otros término
   - 26 en `guias/` (indice + 25 guias).
   - 1 en otras rutas de compatibilidad.
 - 45 modulos JavaScript en `js/` (incluye `js/bv/`).
-- 40.083 lineas JS aproximadas.
+- 40.111 lineas JS aproximadas.
 - 123 tarifas en `tarifas.json`.
-- Suite de tests Vitest con 157 archivos y 3088 casos.
+- Suite de tests Vitest con 157 archivos y 3090 casos.
 
 ## Que Incluye La Web (Inventario Completo)
 
