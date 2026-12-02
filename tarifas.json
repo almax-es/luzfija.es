@@ -242,6 +242,26 @@
       "maxConsumoAnual": 7000.0
     },
     {
+      "nombre": "BonArea Relax",
+      "cPunta": 0.145,
+      "cLlano": 0.145,
+      "cValle": 0.145,
+      "p1": 0.11,
+      "p2": 0.11,
+      "web": "https://www.bonarea-energia.com/es/Electricitat/TarifaRelaxElectricitat",
+      "tipo": "1P",
+      "incluyeServiciosAjuste": true,
+      "fv": {
+        "exc": 0.0,
+        "tipo": "NO COMPENSA",
+        "tope": "—",
+        "bv": false,
+        "reglaBV": "NO APLICA",
+        "precioBV": 0.0
+      },
+      "requiereFV": false
+    },
+    {
       "nombre": "El Corte Inglés Despreocúpate",
       "cPunta": 0.145,
       "cLlano": 0.145,
@@ -709,26 +729,6 @@
       "requiereFV": false
     },
     {
-      "nombre": "BonArea Relax",
-      "cPunta": 0.159,
-      "cLlano": 0.159,
-      "cValle": 0.159,
-      "p1": 0.117,
-      "p2": 0.117,
-      "web": "https://www.bonarea-energia.com/es/Electricitat/TarifaRelaxElectricitat",
-      "tipo": "1P",
-      "incluyeServiciosAjuste": true,
-      "fv": {
-        "exc": 0.0,
-        "tipo": "NO COMPENSA",
-        "tope": "—",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false
-    },
-    {
       "nombre": "Octopus Relax",
       "cPunta": 0.159,
       "cLlano": 0.159,
@@ -872,6 +872,26 @@
         "precioBV": 0.0
       },
       "requiereFV": false
+    },
+    {
+      "nombre": "BonArea Solar Relax",
+      "cPunta": 0.169,
+      "cLlano": 0.169,
+      "cValle": 0.169,
+      "p1": 0.12,
+      "p2": 0.12,
+      "web": "https://www.bonarea-energia.com/es/Electricitat/TarifaSolarRelaxElectricitat",
+      "tipo": "1P",
+      "incluyeServiciosAjuste": true,
+      "fv": {
+        "exc": 0.04,
+        "tipo": "SIMPLE + BV",
+        "tope": "ENERGIA",
+        "bv": true,
+        "reglaBV": "BV MES ANTERIOR",
+        "precioBV": 0.0
+      },
+      "requiereFV": true
     },
     {
       "nombre": "Bualá",
@@ -1058,26 +1078,6 @@
         "precioBV": 0.0
       },
       "requiereFV": false
-    },
-    {
-      "nombre": "BonArea Solar Relax",
-      "cPunta": 0.179,
-      "cLlano": 0.179,
-      "cValle": 0.179,
-      "p1": 0.12,
-      "p2": 0.12,
-      "web": "https://www.bonarea-energia.com/es/Electricitat/TarifaSolarRelaxElectricitat",
-      "tipo": "1P",
-      "incluyeServiciosAjuste": true,
-      "fv": {
-        "exc": 0.04,
-        "tipo": "SIMPLE + BV",
-        "tope": "ENERGIA",
-        "bv": true,
-        "reglaBV": "BV MES ANTERIOR",
-        "precioBV": 0.0
-      },
-      "requiereFV": true
     },
     {
       "nombre": "Repsol Batería Virtual",
@@ -1570,26 +1570,6 @@
       "potenciaMinExclusivaKw": 10.0
     },
     {
-      "nombre": "BonArea Triple 3P",
-      "cPunta": 0.195,
-      "cLlano": 0.143,
-      "cValle": 0.125,
-      "p1": 0.105,
-      "p2": 0.105,
-      "web": "https://www.bonarea-energia.com/es/Electricitat/TarifaTripleElectricitat",
-      "tipo": "3P",
-      "incluyeServiciosAjuste": true,
-      "fv": {
-        "exc": 0.0,
-        "tipo": "NO COMPENSA",
-        "tope": "—",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false
-    },
-    {
       "nombre": "Energya VM Fórmula Fija 3P",
       "cPunta": 0.199,
       "cLlano": 0.159,
@@ -1639,6 +1619,26 @@
       "p1": 0.095,
       "p2": 0.085,
       "web": "https://esluz.es/tarifas-electricidad-hogares/",
+      "tipo": "3P",
+      "incluyeServiciosAjuste": true,
+      "fv": {
+        "exc": 0.0,
+        "tipo": "NO COMPENSA",
+        "tope": "—",
+        "bv": false,
+        "reglaBV": "NO APLICA",
+        "precioBV": 0.0
+      },
+      "requiereFV": false
+    },
+    {
+      "nombre": "BonArea Triple 3P",
+      "cPunta": 0.2,
+      "cLlano": 0.15,
+      "cValle": 0.125,
+      "p1": 0.11,
+      "p2": 0.11,
+      "web": "https://www.bonarea-energia.com/es/Electricitat/TarifaTripleElectricitat",
       "tipo": "3P",
       "incluyeServiciosAjuste": true,
       "fv": {
@@ -1926,6 +1926,26 @@
         "precioBV": 0.0
       },
       "requiereFV": false
+    },
+    {
+      "nombre": "BonArea Solar Triple 3P",
+      "cPunta": 0.22,
+      "cLlano": 0.17,
+      "cValle": 0.145,
+      "p1": 0.12,
+      "p2": 0.12,
+      "web": "https://www.bonarea-energia.com/es/Electricitat/TarifaSolarTripleElectricitat",
+      "tipo": "3P",
+      "incluyeServiciosAjuste": true,
+      "fv": {
+        "exc": 0.04,
+        "tipo": "SIMPLE + BV",
+        "tope": "ENERGIA",
+        "bv": true,
+        "reglaBV": "BV MES ANTERIOR",
+        "precioBV": 0.0
+      },
+      "requiereFV": true
     },
     {
       "nombre": "Bonpreu Noche y Día 3P",
@@ -2359,26 +2379,6 @@
       "requiereFV": false
     },
     {
-      "nombre": "BonArea Solar Triple 3P",
-      "cPunta": 0.279,
-      "cLlano": 0.179,
-      "cValle": 0.135,
-      "p1": 0.12,
-      "p2": 0.12,
-      "web": "https://www.bonarea-energia.com/es/Electricitat/TarifaSolarTripleElectricitat",
-      "tipo": "3P",
-      "incluyeServiciosAjuste": true,
-      "fv": {
-        "exc": 0.04,
-        "tipo": "SIMPLE + BV",
-        "tope": "ENERGIA",
-        "bv": true,
-        "reglaBV": "BV MES ANTERIOR",
-        "precioBV": 0.0
-      },
-      "requiereFV": true
-    },
-    {
       "nombre": "TE A Tu Aire Programa Tu Ahorro +4000 3P",
       "cPunta": 0.282672,
       "cLlano": 0.21303,
@@ -2565,5 +2565,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2026-12-01T21:17:59.755Z"
+  "updatedAt": "2026-12-02T09:59:59.159Z"
 }
