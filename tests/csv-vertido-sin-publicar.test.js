@@ -461,12 +461,33 @@ describe('Textos de fechas', () => {
 describe('Metodo de obtencion vacio = sin indicar, no "estimada"', () => {
   it('El parser marca null la celda vacia y conserva Real/Estimada cuando vienen', () => {
     const csvUtils = window.LF.csvUtils;
-    const metodo = (fecha, h) => (h === 1 ? '"R"' : h === 2 ? '"E"' : '');
+    const metodo = (fecha, h) => ({ 1: '"R"', 2: '"E"', 4: '"No informado"' }[h] || '');
     const { rows, separator, headerRowIndex } = csvUtils.parseCSVToRows(ficheroIde({ vertido: vertidoHastaSeptiembre, metodo, fin: '2026/01/01' }));
     const { records } = csvUtils.parseEnergyTableRows(rows, { headerRowIndex, separator });
     expect(records[0].esReal).toBe(true);
     expect(records[1].esReal).toBe(false);
     expect(records[2].esReal).toBe(null);
+    expect(records[3].esReal).toBe(null);
+  });
+
+  it('Solar: el aviso solo cuenta las lecturas del tramo después de descartar el vertido pendiente', async () => {
+    const metodo = (fecha, h) => {
+      if (fecha > '2026/09/30' || (fecha === '2026/09/30' && h === 2)) return '"E"';
+      return h === 1 ? '"R"' : '';
+    };
+    const r = await window.BVSim.importFile(archivo(ficheroIde({ vertido: vertidoHastaSeptiembre, metodo })), 'Península');
+    expect(r.ok).toBe(true);
+    expect(r.meta).toMatchObject({ rows: 6551, lecturasReales: 273, lecturasEstimadas: 1 });
+    expect(r.warnings).toContain('Consumo horario: 273 lecturas reales, 1 estimada y 6277 sin indicar. La simulación incluye las estimaciones.');
+  });
+
+  it('Solar: las etiquetas desconocidas no generan un aviso de estimaciones', async () => {
+    const r = await window.BVSim.importFile(archivo(ficheroIde({
+      fin: '2026/01/03', vertido: vertidoHastaSeptiembre, metodo: (_fecha, h) => h === 1 ? '"Real"' : '"No informado"'
+    })), 'Península');
+    expect(r.ok).toBe(true);
+    expect(r.meta).toMatchObject({ rows: 72, lecturasReales: 3, lecturasEstimadas: 0 });
+    expect(r.warnings).not.toContainEqual(expect.stringContaining('Consumo horario:'));
   });
 
   it('Home: el fichero de i-DE (metodo vacio en todas las filas) no se presenta como 7319 estimadas', async () => {

@@ -300,7 +300,8 @@ limites de entrada derivan de ese ambito y estan centralizados en `js/lf-config.
   - Consumo (`evaluarCobertura`): se compara con las horas que DEBERIAN existir (dias x 24, -1 h el ultimo domingo de marzo, +1 h el de octubre), no con las que llegan. Meses vacios al PRINCIPIO (suministro dado de alta hace menos de un ano), mas un primer mes parcial, se omiten y se simulan los meses restantes avisando; el validador del simulador acepta a proposito menos de 12 meses consecutivos. Cualquier otro mes por debajo del 98 % (vacio en medio o al final, o con dias de menos) BLOQUEA nombrando mes y porcentaje; entre el 98 % y el 100 % se importa avisando de las horas que faltan.
   - Contrato (`leerAutoconsumo`, sobre el contrato VIGENTE): primero la DESCRIPCION ("con/sin excedentes", "sin autoconsumo"); despues el CODIGO de la tabla 113 de los formatos CNMC, con sus dos codificaciones oficiales en vigor (antigua: 31-33 sin excedentes, 41-43/51-58/61-64/71-74 con excedentes; nueva: 11 sin excedentes, 12 con excedentes; 00 sin autoconsumo en ambas; 0C y los tipos del regimen anterior 01/2A/2B/2G quedan como "no se sabe"); por ultimo indicios (`installedCapacityKW`, CAU). "Sin autoconsumo" exige prueba positiva (codigo 0 o descripcion); un contrato que no dice nada es "no se sabe", nunca "sin placas".
   - Decision (`decidirSolar`): excedentes en todos los meses -> importa con ellos; algun mes entero sin dato entre abril y septiembre -> BLOQUEA (con placas es muy improbable no verter nada); solo meses de octubre a marzo sin dato -> PREGUNTA (puede ser un cero no enviado); un mes entero a 0 mientras otros vierten -> PREGUNTA; contrato "con excedentes" sin un solo kWh vertido -> BLOQUEA (o PREGUNTA si llegan ceros explicitos todo el ano); "sin excedentes" o sin autoconsumo -> importa solo el consumo; no se sabe -> PREGUNTA. Todo lo importado a 0 por confirmacion se repite en los avisos.
-  - Con autoconsumo, `consumptionKWh` es la energia IMPORTADA de la red (lo que espera el simulador); `generationEnergyKWh` no es fiable y no se usa. `obtainMethod` puede llegar vacio: se trata como estimado.
+  - Con autoconsumo, `consumptionKWh` es la energia IMPORTADA de la red (lo que espera el simulador); `generationEnergyKWh` no es fiable y no se usa. Si `obtainMethod` está vacío o no se reconoce, la lectura queda con método sin indicar, igual que al cargar un fichero.
+  - El aviso de importación solar indica cuántas lecturas horarias son reales, estimadas o sin método cuando hay alguna estimada. Usa únicamente las lecturas que entran en la simulación, después de los posibles recortes. Aplica también a CSV/XLSX. Los registros sintéticos del formato mensual no se cuentan como lecturas horarias.
 - Diferencias entre distribuidoras que el modulo absorbe (una cuenta de prueba solo cubre la suya; se contrastaron con integraciones publicas consolidadas que usan la misma API con usuarios de todas las distribuidoras):
   - Fila "00:00" de mas (vacia) en dias que ya traen 01:00..24:00, sobre todo el primer dia de alta del contador (visto en i-DE): se descarta ANTES de contar las horas del dia; si no, el dia pareceria de 25 h y se desplazarian todas sus horas.
   - Horas sin lectura con el consumo vacio (""): son "sin dato", nunca 0 kWh. Numeros en texto con coma se aceptan.
@@ -613,7 +614,7 @@ limites de entrada derivan de ese ambito y estan centralizados en `js/lf-config.
 
 - Stack: HTML + CSS + Vanilla JS modular.
 - Modulos JS: 45 (`js/*.{js,mjs}` + `js/bv/*.js`).
-- Lineas JS aproximadas: 40.315.
+- Lineas JS aproximadas: 40.333.
 - Sitio estatico en GitHub Pages.
 - Datasets versionados en repo:
 - `tarifas.json` (123 tarifas).
@@ -714,7 +715,7 @@ limites de entrada derivan de ese ambito y estan centralizados en `js/lf-config.
 
 - Suite Vitest/JSDOM.
 - 157 archivos de test (`tests/*.test.js`).
-- 3109 casos `it()/test()` en la ultima ejecucion completa verificada.
+- 3111 casos `it()/test()` en la ultima ejecucion completa verificada.
 - ESLint (`eslint.config.mjs`, reglas de deteccion de bugs sin estilo) sobre `js/`; se ejecuta en CI antes de los tests.
 - Cobertura de:
 - Calculo fiscal y de energia.

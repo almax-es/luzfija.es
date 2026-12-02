@@ -637,6 +637,7 @@
     const cab = ['CUPS', 'Fecha', 'Hora', 'Consumo_kWh', 'Metodo_obtencion'];
     if (hayExcedentes) cab.push('Energia_vertida_kWh');
     const out = [cab.join(';')];
+    const clasificarMetodoLectura = window.LF.csvUtils?.clasificarMetodoLectura;
     let filasUsadas = 0;
     for (const dia of [...porDia.keys()].sort()) {
       const arr = porDia.get(dia);
@@ -645,7 +646,8 @@
         if (!tieneConsumo(f)) return;
         const hora = arr.length === 25 ? i + 1 : horaEtiqueta(f);
         if (!Number.isFinite(hora) || hora < 1 || hora > 25) return;
-        const metodo = /^real$/i.test(String(f.obtainMethod || '').trim()) ? 'Real' : 'Estimada';
+        const esReal = clasificarMetodoLectura?.(f.obtainMethod);
+        const metodo = esReal === true ? 'Real' : esReal === false ? 'Estimada' : '';
         const fila = ['CUPS', `${d}/${m}/${y}`, hora, decimalEs(numero(f.consumptionKWh)), metodo];
         const vertido = numero(f.surplusEnergyKWh);
         if (hayExcedentes) fila.push(vertido > 0 ? decimalEs(vertido) : '0');

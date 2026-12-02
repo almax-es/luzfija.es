@@ -175,11 +175,15 @@ window.BVSim = window.BVSim || {};
   function buildMeta(records, hasExcedenteColumn, hasAutoconsumoColumn, isDatadisMonthly = false) {
     let minDate = null;
     let maxDate = null;
+    let lecturasReales = 0;
+    let lecturasEstimadas = 0;
     const months = new Set();
 
     records.forEach((record) => {
       const fecha = record.fecha;
       if (!fecha) return;
+      if (record.esReal === true) lecturasReales++;
+      else if (record.esReal === false) lecturasEstimadas++;
 
       if (!minDate || fecha < minDate) minDate = fecha;
       if (!maxDate || fecha > maxDate) maxDate = fecha;
@@ -190,6 +194,8 @@ window.BVSim = window.BVSim || {};
 
     return {
       rows: records.length,
+      lecturasReales,
+      lecturasEstimadas,
       start: minDate ? ymdLocal(minDate) : '',
       end: maxDate ? ymdLocal(maxDate) : '',
       months: months.size,
@@ -375,6 +381,14 @@ window.BVSim = window.BVSim || {};
       const filteredRecords = Array.isArray(parsed.records) ? parsed.records : [];
       const meta = buildMeta(filteredRecords, parsed.hasExcedenteColumn, parsed.hasAutoconsumoColumn, parsed.isDatadisMonthly || false);
       if (stitchPlan) meta.stitch = stitchPlan;
+      if (!meta.isDatadisMonthly && meta.lecturasEstimadas > 0) {
+        const { rows, lecturasReales, lecturasEstimadas } = meta;
+        const sinIndicar = rows - lecturasReales - lecturasEstimadas;
+        const reales = lecturasReales === 1 ? '1 lectura real' : `${lecturasReales} lecturas reales`;
+        const estimadas = lecturasEstimadas === 1 ? '1 estimada' : `${lecturasEstimadas} estimadas`;
+        const resumen = sinIndicar ? `${reales}, ${estimadas} y ${sinIndicar} sin indicar` : `${reales} y ${estimadas}`;
+        warnings.push(`Consumo horario: ${resumen}. La simulación incluye las estimaciones.`);
+      }
 
       return {
         ok: true,

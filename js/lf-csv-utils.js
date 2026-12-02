@@ -2606,14 +2606,7 @@
       const kwh = mappedFallbackExportIdx !== null ? 0 : Math.max(importKwh - exportKwh, 0);
       const excedente = mappedFallbackExportIdx !== null ? exportKwh : Math.max(exportKwh - importKwh, 0);
 
-      // true = lectura real, false = estimada, null = el fichero no lo dice (sin columna o con la
-      // celda vacia: el CSV de la web de i-DE trae `metodoObtencion` vacio en todas las filas y se
-      // contaban como 7319 "estimadas", una afirmacion que el fichero no hace).
-      let esReal = null;
-      if (mapping.realEstimadoIdx !== null && !isNoDataCellValue(row[mapping.realEstimadoIdx])) {
-        const estado = String(row[mapping.realEstimadoIdx] ?? '').trim().toLowerCase();
-        esReal = estado.startsWith('real') || estado === 'r';
-      }
+      const esReal = mapping.realEstimadoIdx === null ? null : clasificarMetodoLectura(row[mapping.realEstimadoIdx]);
 
       // Si el CSV trae columna de periodo, usarla
       // Si no, calcular automáticamente para evitar divergencias aguas abajo
@@ -4132,6 +4125,14 @@
     return { ok: true, provisionalDays };
   }
 
+  // Solo las etiquetas que identifican el método cuentan como real o estimada.
+  function clasificarMetodoLectura(valor) {
+    const metodo = String(valor ?? '').trim().toLowerCase();
+    if (metodo === 'r' || /^real(?:es)?(?:$|\s)/.test(metodo)) return true;
+    if (metodo === 'e' || /^(?:estimad[oa]s?|estimats?|estimated)(?:$|\s)/.test(metodo)) return false;
+    return null;
+  }
+
   // ===== EXPORTAR API PÚBLICA =====
 
   window.LF = window.LF || {};
@@ -4168,6 +4169,7 @@
     detectCSVSeparatorFromLines,
     parseCSVToRows,
     parseEnergyTableRows,
+    clasificarMetodoLectura,
     guessEnergyHeaderRow,
     bestEnergyHeaderCandidate,
     isDatadisMonthlyFormat,

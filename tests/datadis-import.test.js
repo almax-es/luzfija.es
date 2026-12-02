@@ -177,12 +177,14 @@ describe('construirCsv', () => {
     expect(r.diasConDatos).toBe(1);
   });
 
-  it('un metodo de obtencion desconocido se marca como estimado (nada libre llega al CSV)', () => {
+  it('conserva el método declarado y deja en blanco el desconocido (nada libre llega al CSV)', () => {
     const filas = diaDatadis('2026/05/10');
     filas[0].obtainMethod = 'Real;DROP';
+    filas[1].obtainMethod = ' Estimada ';
+    filas[2].obtainMethod = null;
     const csv = D.construirCsv(filas).csv;
     expect(csv).not.toContain('DROP');
-    expect(csv.split('\r\n')[1].endsWith(';Estimada')).toBe(true);
+    expect(csv.split('\r\n').slice(1, 5).map((fila) => fila.split(';').at(-1))).toEqual(['', 'Estimada', '', 'Real']);
   });
 });
 
