@@ -668,7 +668,7 @@
       "cLlano": 0.157515,
       "cValle": 0.157515,
       "p1": 0.108533,
-      "p2": 0.055696,
+      "p2": 0.063915,
       "web": "https://imaginaenergia.com/plan-base-imagina/",
       "tipo": "1P",
       "requisitos": "Consumo ≤ 4.000 kWh/año.",
@@ -816,7 +816,7 @@
       "cLlano": 0.166705,
       "cValle": 0.166705,
       "p1": 0.108533,
-      "p2": 0.055696,
+      "p2": 0.063915,
       "web": "https://imaginaenergia.com/plan-base-imagina/",
       "tipo": "1P",
       "requisitos": "Consumo >4000 y ≤ 8.000 kWh/año.",
@@ -1971,7 +1971,7 @@
       "cLlano": 0.150165,
       "cValle": 0.115768,
       "p1": 0.108533,
-      "p2": 0.055696,
+      "p2": 0.063915,
       "web": "https://imaginaenergia.com/plan-base-imagina/",
       "tipo": "3P",
       "requisitos": "Consumo >4000 y ≤ 8.000 kWh/año.",
@@ -2014,7 +2014,7 @@
       "cLlano": 0.155975,
       "cValle": 0.121578,
       "p1": 0.108533,
-      "p2": 0.055696,
+      "p2": 0.063915,
       "web": "https://imaginaenergia.com/plan-base-imagina/",
       "tipo": "3P",
       "requisitos": "Consumo ≤ 4.000 kWh/año.",
@@ -2565,5 +2565,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2026-12-02T11:44:30.328Z"
+  "updatedAt": "2026-12-02T11:49:05.239Z"
 }
