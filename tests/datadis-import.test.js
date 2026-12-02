@@ -615,6 +615,82 @@ describe('importar (fetch simulado)', () => {
     senal: new AbortController().signal, onProgreso: () => {}, elegirSuministro: async (l) => l[0], ...extra
   });
 
+  it.each(['home', 'solar'])('reutiliza los meses recuperados al acortar el periodo en %s', async (destino) => {
+    const rango = { iniYmd: '2026/08/01', finYmd: '2026/10/31', iniMes: '2026/08', finMes: '2026/10' };
+    const corto = { ...rango, iniYmd: '2026/09/02', iniMes: '2026/09' };
+    const filas = añoCompleto(rango, { surplus: 0.3 });
+    const mesesObtenidos = new Set();
+    respuestas.consumo = (url) => {
+      const q = new URL(url).searchParams;
+      const mes = q.get('startDate');
+      if (mes !== q.get('endDate')) return json(500, { message: 'Internal Server Error' });
+      if (mes === '2026/08') return json(200, { timeCurve: [], distributorError: [{ distributorCode: '2', errorCode: '10' }] });
+      if (mesesObtenidos.has(mes)) return json(429, 'Consulta ya realizada en las últimas 24 horas');
+      mesesObtenidos.add(mes);
+      return json(200, { timeCurve: filas.filter((f) => f.date.startsWith(mes)) });
+    };
+    const primero = await ejecutar({ rango, destino }).catch((e) => e);
+    if (destino === 'solar') expect(primero.code).toBe('solar');
+    else expect(primero).toMatchObject({ ok: true, dias: 61 });
+    const diagnostico = {};
+    const segundo = await ejecutar({ rango: corto, destino, diagnostico });
+    expect(diagnostico.mesesReutilizados).toEqual(['2026/09', '2026/10']);
+    if (destino === 'solar') {
+      expect(segundo.fichero.name).toBe('datadis-2-meses.csv');
+      expect((await segundo.fichero.text()).split('\r\n')[1]).toContain('02/09/2026');
+    } else {
+      expect(segundo).toMatchObject({ ok: true, dias: 60 });
+    }
+    expect(llamadas.filter((l) => l.url.includes('get-consumption-data'))).toHaveLength(4);
+    // Una cuenta distinta puede tener otro periodo autorizado para el mismo punto.
+    respuestas.consumo = () => json(200, { timeCurve: filas.filter((f) => f.date >= corto.iniYmd) });
+    const otraCuenta = {};
+    await ejecutar({ rango: corto, destino, nif: '00000000T', diagnostico: otraCuenta });
+    expect(otraCuenta.mesesReutilizados).toBeUndefined();
+    expect(llamadas.filter((l) => l.url.includes('get-consumption-data'))).toHaveLength(5);
+  });
+
+  it.each([false, true])('503 detiene las consultas de consumo (durante el rescate: %s)', async (mensual) => {
+    const rango = { iniYmd: '2026/08/01', finYmd: '2026/10/31', iniMes: '2026/08', finMes: '2026/10' };
+    respuestas.consumo = (url) => {
+      const q = new URL(url).searchParams;
+      if (mensual && q.get('startDate') !== q.get('endDate')) return json(500, 'Internal Server Error');
+      return json(503, 'Service Unavailable');
+    };
+    const e = await ejecutar({ rango }).catch((err) => err);
+    expect(e).toMatchObject({ code: 'http', status: 503, paso: mensual ? 'consumos-mes' : 'consumos' });
+    expect(D.textoError(e)).toContain('no está disponible');
+    expect(D.textoError(e)).not.toContain('24 horas');
+    expect(llamadas.filter((l) => l.url.includes('get-consumption-data'))).toHaveLength(mensual ? 2 : 1);
+  });
+
+  it.each([
+    [true, 0.3, true],
+    [false, 0.3, true],
+    [true, undefined, false]
+  ])('solo ofrece usar los meses descargados si son aptos para solar (%s, excedentes %s)', async (aceptar, surplus, ofrece) => {
+    const rango = { iniYmd: '2026/08/01', finYmd: '2026/10/31', iniMes: '2026/08', finMes: '2026/10' };
+    const filas = añoCompleto(rango, { surplus });
+    respuestas.contract = () => json(200, { contract: [{ selfConsumptionTypeCode: '41' }] });
+    respuestas.consumo = (url) => {
+      const q = new URL(url).searchParams;
+      if (q.get('startDate') !== q.get('endDate')) return json(500, 'Internal Server Error');
+      if (q.get('startDate') === '2026/08') return json(503, 'Service Unavailable');
+      return json(200, { timeCurve: filas.filter((f) => f.date.startsWith(q.get('startDate'))) });
+    };
+    const confirmarRecuperacion = vi.fn(async () => aceptar);
+    const r = await ejecutar({ rango, destino: 'solar', confirmarRecuperacion }).catch((e) => e);
+    if (ofrece) expect(confirmarRecuperacion).toHaveBeenCalledWith(expect.stringContaining('del 01/09/2026 al 31/10/2026'));
+    else expect(confirmarRecuperacion).not.toHaveBeenCalled();
+    if (ofrece && aceptar) {
+      expect(r.fichero.name).toBe('datadis-2-meses.csv');
+      expect(r.avisos.join(' ')).toContain('Se simula solo el periodo recuperado');
+    } else {
+      expect(r).toMatchObject({ code: 'solar' });
+    }
+    expect(llamadas.filter((l) => l.url.includes('get-consumption-data'))).toHaveLength(4);
+  });
+
   it('cancelar durante la descarga y reintentar antes de que acabe: espera a la misma descarga, sin repetir la consulta', async () => {
     // Datadis rechaza 24 h una consulta identica. La descarga de consumos sigue aunque se cancele
     // (ya contaba para Datadis); un segundo intento mientras sigue en marcha debe engancharse a ella.
@@ -1803,13 +1879,13 @@ describe('importar (fetch simulado)', () => {
   ])('modal %s: recupera un fallo de tipo %s al enviar un periodo distinto', async (destino, motivo) => {
     const solar = destino === 'solar';
     const boton = solar ? 'bvImportarDatadis' : 'btnImportarDatadis';
-    const botonCsv = solar ? 'Seleccionar archivo CSV' : 'Importar CSV';
+    const idCsv = solar ? 'bv-file' : 'csvConsumoInput';
     const periodoAnual = solar ? '2025/12/01 a 2026/11/30' : '2025/12/02 a 2026/12/01';
     const mesesAnuales = solar ? '2025/10 a 2026/11' : '2025/10 a 2026/12';
     const baja = motivo === 'baja';
     const anio = baja ? '2025' : '2026';
     const extraSolar = destino === 'solar' ? '<button id="upload-csv-btn">CSV</button>' : '';
-    const dom = new JSDOM(`<button id="${boton}">Datadis</button>${extraSolar}`);
+    const dom = new JSDOM(`<button id="${boton}">Datadis</button>${extraSolar}<input type="file" id="${idCsv}">`);
     const w = dom.window;
     const buscar = (selector) => w.document.querySelector(selector);
     w.LF = {
@@ -1843,7 +1919,8 @@ describe('importar (fetch simulado)', () => {
       expect(buscar('.lf-dd-modal')).toBe(modal);
       expect(modal.classList.contains('lf-dd-consulta')).toBe(true);
       const botonOtro = buscar('#lfDdOtroPeriodo');
-      expect(buscar('.lf-dd-error').textContent).toContain(botonCsv);
+      expect(buscar('.lf-dd-error a').href).toBe('https://areaprivada.ufd.es/login');
+      expect(buscar('#lfDdCargarCsv').textContent).toBe('Cargar mi CSV');
       expect(w.document.activeElement.id).toBe('lfDdError');
       if (motivo === 'distribuidora') {
         const informe = buscar('#lfDdInforme').value;
@@ -2095,12 +2172,12 @@ describe('importar (fetch simulado)', () => {
     expect(llamadas.filter((l) => l.url.includes('get-consumption-data')).length).toBe(1);
   });
 
-  it('un error de Datadis al pedir consumos avisa del limite de 24 horas', async () => {
+  it('un 500 genérico al pedir consumos no presume que se haya repetido la consulta', async () => {
     respuestas.consumo = () => json(500, { message: 'Internal Server Error' });
     const e = await ejecutar({ conPotencia: false }).catch((x) => x);
     expect(e).toMatchObject({ code: 'http', paso: 'consumos' });
-    expect(D.textoError(e)).toContain('últimas 24 horas');
-    expect(D.textoError({ code: 'http', status: 500 })).not.toContain('24 horas');
+    expect(D.textoError(e)).toContain('código 500');
+    expect(D.textoError(e)).not.toContain('24 horas');
   });
 
   it('cancelar la eleccion de suministro aborta sin descargar consumos', async () => {
@@ -2630,9 +2707,15 @@ describe('contratos estaticos de lf-datadis.js', () => {
     expect(sourceDatadis).toContain("'modal-content card lf-dd-modal'");
   });
 
-  it('el unico host al que se conecta es datadis.es', () => {
+  it('los portales externos son enlaces y las consultas se envían a Datadis', () => {
     const urls = sourceDatadis.match(/https?:\/\/[a-z0-9.-]+/gi) || [];
-    for (const u of urls) expect(['https://datadis.es', 'http://www.w3.org']).toContain(u);
+    for (const u of urls) expect(['https://datadis.es', 'http://www.w3.org', 'https://www.edistribucion.com',
+      'https://areaprivada.ufd.es', 'https://www.i-de.es']).toContain(u);
+    expect(sourceDatadis.match(/\bfetch\([^,]+/g)).toEqual(['fetch(url']);
+    expect(sourceDatadis.match(/\bawait peticion\(([^\n]+)/g)).toEqual([
+      "await peticion(BASE + '/nikola-auth/tokens/login', {",
+      "await peticion(BASE + ruta + (qs ? '?' + qs : ''), {"
+    ]);
   });
 
   it('index.html: se carga con defer despues de lf-csv-import.js y la CSP admite datadis.es', () => {

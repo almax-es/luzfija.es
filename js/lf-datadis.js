@@ -56,6 +56,12 @@
   // Lo ya descargado en esta pagina (solo memoria). Evita repetir una consulta que Datadis
   // rechazaria durante 24 h si el usuario vuelve a abrir el modal.
   const cacheConsumos = new Map();
+  const cacheMeses = new Map();
+  const PORTALES_CURVA = {
+    '2': ['e-distribución', 'https://www.edistribucion.com/es/servicios/gestion-suministro/consulta-consumo.html'],
+    '5': ['UFD', 'https://areaprivada.ufd.es/login'],
+    '8': ['i-DE', 'https://www.i-de.es/accesos-gestiones-online/area-privada']
+  };
 
   class DatadisError extends Error {
     constructor(code, status) {
@@ -344,6 +350,32 @@
       fallos: usados.filter((m) => m.cobertura < UMBRAL_COBERTURA),
       huecos: usados.filter((m) => m.cobertura >= UMBRAL_COBERTURA && m.horas < m.esperadas)
     };
+  }
+
+  function acotarMeses(rango, primero, ultimo) {
+    return {
+      iniMes: primero,
+      finMes: ultimo,
+      iniYmd: primero === rango.iniMes ? rango.iniYmd : rangoDeMes(primero).iniYmd,
+      finYmd: ultimo === rango.finMes ? rango.finYmd : rangoDeMes(ultimo).finYmd
+    };
+  }
+
+  function periodoSolarRecuperado(filas, rango, mesesFallidos, autoconsumo) {
+    const cobertura = evaluarCobertura(filas, rango);
+    const tramos = [];
+    let inicio = null;
+    for (const mes of cobertura.meses) {
+      if (mes.horas === mes.esperadas && !mesesFallidos.includes(mes.mes)) {
+        if (inicio) inicio.fin = mes.mes;
+        else { inicio = { ini: mes.mes, fin: mes.mes }; tramos.push(inicio); }
+      } else {
+        inicio = null;
+      }
+    }
+    return tramos.map(({ ini, fin }) => acotarMeses(rango, ini, fin))
+      .sort((a, b) => mesesDelRango(b).length - mesesDelRango(a).length || b.finYmd.localeCompare(a.finYmd))
+      .find((tramo) => decidirSolar(autoconsumo, evaluarExcedentes(filas, tramo)).accion === 'importar');
   }
 
   /**
@@ -788,7 +820,7 @@
       // El aviso de consulta repetida puede venir como JSON { message } o como texto plano.
       const aviso = mensajeServidor(r.text) || String(r.text || '').slice(0, 300);
       const consultaRepetida = /misma consulta|consulta repetida|consulta ya realizada|(?:same|identical|repeated) (?:query|request)|(?:query|request) already (?:made|performed|submitted)/i.test(aviso);
-      if (r.status === 429 || consultaRepetida || /24 ?h|repet|repeat|identical|already/i.test(aviso)) {
+      if (r.status !== 503 && (r.status === 429 || consultaRepetida || /24 ?h|repet|repeat|identical|already/i.test(aviso))) {
         const err = new DatadisError('repeticion', r.status);
         err.consultaRepetida = consultaRepetida;
         throw err;
@@ -875,6 +907,11 @@
   }
 
   // ===== Flujo de importacion =====
+
+  function detieneRescate(e) {
+    return e && (e.code === 'sesion' || e.code === 'red' || e.code === 'parseo' ||
+      (e.code === 'http' && (e.status < 500 || e.status === 503)));
+  }
 
   /**
    * @param {{nif:string, clave:string, conPotencia:boolean, senal:AbortSignal,
@@ -1001,7 +1038,8 @@
     progreso('consumos');
     diag.mesesConsulta = `${rangoPedido.iniMes} a ${rangoPedido.finMes}`;
     const pointType = String(suministro.pointType ?? '');
-    const clave = [claveSuministro(suministro), rangoPedido.iniMes, rangoPedido.finMes].join('|');
+    const claveTitular = [nif, claveSuministro(suministro)].join('|');
+    const clave = [claveTitular, rangoPedido.iniMes, rangoPedido.finMes].join('|');
     // Mientras se descarga, se comparten la promesa y el último paso. Tras completar, solo se
     // conservan el resultado y su diagnóstico técnico.
     let descarga = cacheConsumos.get(clave);
@@ -1062,8 +1100,28 @@
       // cancele, y repetirla daria error 24 h. Se deja terminar y se guarda en memoria, asi un
       // segundo intento en esta pagina no vuelve a pedirla.
       const pedir = async (ini, fin, ms) => {
-        const r = await consultar('/api-private/api/get-consumption-data-v2',
+        const pedirCurva = () => consultar('/api-private/api/get-consumption-data-v2',
           Object.assign({}, params, { startDate: ini, endDate: fin }), token, ms, null);
+        const claveMes = ini === fin ? `${claveTitular}|${ini}` : null;
+        let entrada = claveMes && cacheMeses.get(claveMes);
+        if (claveMes && !entrada) {
+          const nueva = { filas: null };
+          nueva.promesa = pedirCurva().then((respuesta) => {
+            const curva = Array.isArray(respuesta) ? respuesta : respuesta?.timeCurve;
+            const propias = Array.isArray(curva) ? curva.map(normalizarFechaFila)
+              .filter((f) => typeof f?.date === 'string' && f.date.startsWith(ini + '/')) : [];
+            if (propias.some(tieneConsumoImportable) && !mesesConBloquesRepetidos(propias).size) {
+              nueva.filas = propias;
+            } else {
+              cacheMeses.delete(claveMes);
+            }
+            return respuesta;
+          });
+          cacheMeses.set(claveMes, nueva);
+          nueva.promesa.catch(() => cacheMeses.delete(claveMes));
+          entrada = nueva;
+        }
+        const r = await (entrada ? entrada.promesa : pedirCurva());
         const curva = r?.timeCurve;
         const recibidas = Array.isArray(r) ? r : (curva === null ? [] : curva);
         // Vacia con un error de SU distribuidora en `distributorError`: el fallo es de la
@@ -1084,13 +1142,27 @@
         }
         return recibidas;
       };
+      // Si lo ya descargado cubre el tramo elegido, no se vuelve a pedir ni el rango ni
+      // sus meses. Los meses parciales se reutilizan solo si se llega al rescate mensual.
+      if (o.rango && rangoPedido.iniMes !== rangoPedido.finMes) {
+        const meses = mesesDelRango(rangoPedido);
+        const porMes = meses.map((mes) => cacheMeses.get(`${claveTitular}|${mes}`)?.filas);
+        if (porMes.every(Boolean)) {
+          const recuperadas = porMes.flat();
+          const cobertura = evaluarCobertura(quitarHorasRepetidas(recuperadas).filas, rangoPedido);
+          if (cobertura.meses.every((mes) => mes.horas === mes.esperadas)) {
+            diag.mesesReutilizados = meses;
+            return { filas: recuperadas, sinPedir, conErrorDistribuidora };
+          }
+        }
+      }
       let errorPeriodo = null;
       try {
         filas = await pedir(rangoPedido.iniMes, rangoPedido.finMes, T_CONSUMO);
       } catch (e) {
         if (e && (e.code === 'http' || e.code === 'repeticion')) e.paso = 'consumos';
         // Solo un fallo HTTP del servidor puede depender de algún mes del rango.
-        if (!e || e.code !== 'http' || e.status < 500) throw e;
+        if (!e || e.code !== 'http' || e.status < 500 || e.status === 503) throw e;
         errorPeriodo = e;
         diag.periodoError = `HTTP ${e.status}${e.servidor ? ` (${e.servidor})` : ''}`;
         filas = [];
@@ -1105,8 +1177,14 @@
         const limite = Date.now() + T_MES_A_MES_TOTAL;
         let agotado = false;
         let errorDistribuidora = null;
+        let indisponible = null;
         const meses = mesesDelRango(rangoPedido).reverse();
         for (const [indice, mes] of meses.entries()) {
+          if (indisponible) {
+            sinPedir.push(mes);
+            diag.mesAMes.push(`${mes} sin pedir (servicio no disponible)`);
+            continue;
+          }
           const queda = limite - Date.now();
           if (queda < 5000) {
             agotado = true;
@@ -1121,7 +1199,13 @@
             trozos.unshift(trozo);
           } catch (e) {
             diag.mesAMes.push(`${mes} ${(e && e.code) || 'error'}${e && e.status ? ` ${e.status}` : ''}`);
-            if (e && (e.code === 'sesion' || e.code === 'red' || e.code === 'parseo' || (e.code === 'http' && e.status < 500))) throw e;
+            if (e?.code === 'http' && e.status === 503) {
+              indisponible = e;
+              indisponible.paso = 'consumos-mes';
+              sinPedir.push(mes);
+              continue;
+            }
+            if (detieneRescate(e)) throw e;
             // Tiempo agotado o consulta repetida: el mes existe pero no se ha podido descargar, igual
             // que uno sin pedir. Un 500 o un mes vacio se dejan fuera sin mas: es justo el caso del
             // primer mes de un contrato que algunas distribuidoras rechazan (de antes del alta).
@@ -1133,6 +1217,7 @@
           }
         }
         filas = trozos.flat();
+        if (!filas.length && indisponible) throw indisponible;
         if (!filas.length && agotado) throw new DatadisError('timeout');
         if (!filas.length && errorDistribuidora) throw errorDistribuidora;
         if (!filas.length && errorPeriodo) throw errorPeriodo;
@@ -1192,7 +1277,7 @@
             if (e && e.code === 'distribuidora') { conErrorDistribuidora.push(mes); return true; }
             // Sesion caducada, red caida o respuesta ilegible: no se pide nada mas (no se lanza:
             // la consulta larga ya cuenta para Datadis y perderla obligaria a esperar 24 h).
-            const parar = Boolean(e && (e.code === 'sesion' || e.code === 'red' || e.code === 'parseo' || (e.code === 'http' && e.status < 500)));
+            const parar = detieneRescate(e);
             // Un 500 o un vacio no: es el caso del mes que la distribuidora no sirve (como en el
             // rescate mes a mes). Lo demas no se ha podido descargar.
             if (parar || (e && (e.code === 'timeout' || e.code === 'repeticion'))) sinPedir.push(mes);
@@ -1252,8 +1337,27 @@
       }
       // Antes de que la cobertura pueda omitir el primer mes parcial como falta de historial.
       comprobarCurvaDelPeriodo(mesesAfectados, rangoSolar);
+      let avisoRecuperacion = '';
+      const autoconsumo = leerAutoconsumo(contrato);
       const mesesConFallo = mesesConErrorDistribuidora.filter((m) => m >= rangoSolar.iniMes && m <= rangoSolar.finMes);
-      if (mesesConFallo.length) {
+      const sinPedirSolar = mesesSinPedir.filter((m) => m >= rangoSolar.iniMes && m <= rangoSolar.finMes);
+      const mesesFallidos = [...mesesConFallo, ...sinPedirSolar];
+      if (mesesFallidos.length && o.confirmarRecuperacion) {
+        const recuperado = periodoSolarRecuperado(filas, rangoSolar, mesesFallidos, autoconsumo);
+        if (recuperado) {
+          const periodo = `del ${fechaEs(recuperado.iniYmd)} al ${fechaEs(recuperado.finYmd)}`;
+          const usar = await o.confirmarRecuperacion(
+            `Datadis no ha entregado todos los meses (${listaMeses([...new Set(mesesFallidos)].sort())}). Puedes simular ${periodo} con los datos ya descargados.`
+          );
+          if (o.senal?.aborted) throw new DatadisError('cancelado');
+          if (usar) {
+            rangoSolar = recuperado;
+            mesesSinPublicar = [];
+            avisoRecuperacion = `Se simula solo el periodo recuperado, ${periodo}.`;
+          }
+        }
+      }
+      if (!avisoRecuperacion && mesesConFallo.length) {
         const err = new DatadisError('solar');
         err.detalle = `Datadis ha indicado un fallo de tu distribuidora al descargar ${listaMeses(mesesConFallo)}. ` +
           'Para simular el periodo completo, descarga la curva horaria desde tu distribuidora y usa «Seleccionar archivo CSV».';
@@ -1261,11 +1365,11 @@
       }
       // 0b) Meses del ano a simular que no se llegaron a pedir por tiempo agotado: no se simula un
       //     ano incompleto por un retraso de Datadis ni se presenta como suministro reciente.
-      const sinPedirSolar = mesesSinPedir.filter((m) => m >= rangoSolar.iniMes && m <= rangoSolar.finMes);
-      if (sinPedirSolar.length) {
+      if (!avisoRecuperacion && sinPedirSolar.length) {
         const err = new DatadisError('solar');
-        err.detalle = `No hemos podido descargar ${listaMeses(sinPedirSolar)}: ha fallado la descarga, se ha agotado el tiempo de espera o Datadis no deja repetir hoy esa consulta. ` +
-          'No simulamos un año incompleto por un retraso de Datadis o un fallo de descarga. Prueba mañana (Datadis no deja repetir hoy las mismas consultas) o descarga el CSV desde Datadis y usa «Seleccionar archivo CSV».';
+        err.detalle = `No hemos podido descargar ${listaMeses(sinPedirSolar)}. ` +
+          'No simulamos un año incompleto por un retraso de Datadis o un fallo de descarga. ' +
+          'Para simular el periodo completo, vuelve a probar más tarde o carga el CSV de Datadis o de tu distribuidora.';
         throw err;
       }
       // 1) Consumo: contra las horas que DEBERIAN llegar, no contra las que llegan.
@@ -1281,7 +1385,7 @@
         : rangoSolar;
       // 2) Excedentes, solo en los meses que se importan.
       const evSolar = evaluarExcedentes(filas, rangoUsado);
-      const decision = decidirSolar(leerAutoconsumo(contrato), evSolar);
+      const decision = decidirSolar(autoconsumo, evSolar);
       if (decision.accion === 'bloquear') {
         const err = new DatadisError('solar');
         err.detalle = textoBloqueoSolar(decision, evSolar);
@@ -1299,7 +1403,7 @@
       return {
         destino: 'solar',
         fichero: new File([csvSolar], `datadis-${cob.usados.length}-meses.csv`, { type: 'text/csv' }),
-        avisos: avisosSolar(decision, evSolar, rangoUsado, cob, mesesSinPublicar),
+        avisos: [...(avisoRecuperacion ? [avisoRecuperacion] : []), ...avisosSolar(decision, evSolar, rangoUsado, cob, mesesSinPublicar)],
         potencias
       };
     }
@@ -1385,7 +1489,7 @@
       }
     }
     if (sinPedirHome.length) {
-      resultado.warnings.push(`No hemos podido descargar ${listaMeses(sinPedirHome)} (fallo de descarga, tiempo de espera agotado o límite de consultas de Datadis): esos días faltan en el análisis, no es que no tengas consumo. Si necesitas el periodo completo, prueba mañana o usa el CSV descargado desde Datadis.`);
+      resultado.warnings.push(`No hemos podido descargar ${listaMeses(sinPedirHome)} (fallo de descarga, tiempo de espera agotado o límite de consultas de Datadis): esos días faltan en el análisis, no es que no tengas consumo. Si necesitas el periodo completo, vuelve a probar más tarde o carga el CSV de tu distribuidora.`);
     }
     if (mesesConFallo.length) {
       resultado.warnings.push(`Datadis ha indicado un fallo de tu distribuidora al descargar ${listaMeses(mesesConFallo)}. El cálculo no incluye los días que faltan.`);
@@ -1571,6 +1675,7 @@
     if (d.suministrosForma && (!dist || (err && err.code === 'sinsuministros'))) lineas.push(`Respuesta de suministros: ${d.suministrosForma}`);
     if (d.erroresDistribuidora && d.erroresDistribuidora.length) lineas.push(`Errores de distribuidora: ${d.erroresDistribuidora.join(' | ')}`);
     if (d.periodoError) lineas.push(`Consulta del periodo: ${d.periodoError}`);
+    if (d.mesesReutilizados) lineas.push(`Meses reutilizados de esta pestaña: ${d.mesesReutilizados.join(' · ')}`);
     if (d.mesAMes && d.mesAMes.length) lineas.push(`Mes a mes: ${d.mesAMes.join(' · ')}`);
     if (d.mesesFinales && d.mesesFinales.length) lineas.push(`Últimos meses, uno a uno: ${d.mesesFinales.join(' · ')}`);
     if (r) {
@@ -1781,6 +1886,9 @@
       case 'parseo':
         return (err.detalle || 'No hemos podido interpretar los consumos recibidos.') + ' Puedes probar con el CSV descargado desde Datadis.';
       case 'http':
+        if (err.status === 503) {
+          return 'Datadis indica que el servicio no está disponible en este momento (HTTP 503). Inténtalo más tarde.';
+        }
         if (err.paso === 'login' && err.cuentaIntento) {
           return `Datadis ha devuelto un error al iniciar sesión${err.status ? ` (código ${err.status})` : ''}. ` +
             'No significa necesariamente que tu NIF o tu contraseña estén mal. ' +
@@ -1791,11 +1899,7 @@
               : '') +
             'Mientras tanto puedes descargar el CSV desde Datadis e importarlo con «Importar CSV».';
         }
-        return `Datadis ha respondido con un error${err.status ? ` (código ${err.status})` : ''}.` +
-          (err.paso === 'consumos' && err.status >= 500
-            ? ' Si ya importaste estos consumos en las últimas 24 horas, es el límite de Datadis: no deja repetir la misma consulta hasta el día siguiente.'
-            : '') +
-          ' Inténtalo más tarde o usa el CSV descargado desde Datadis.';
+        return `Datadis ha respondido con un error${err.status ? ` (código ${err.status})` : ''}. Inténtalo más tarde o usa un CSV.`;
       default:
         return 'No se han podido importar los consumos. Inténtalo más tarde o usa el CSV descargado desde Datadis.';
     }
@@ -1899,7 +2003,7 @@
     const titulo = '📥 Importar desde Datadis';
     const botonCsv = solar ? '«Seleccionar archivo CSV»' : '«Importar CSV»';
 
-    function vistaFormulario(mensajeError, aviso, informe, error) {
+    function vistaFormulario(mensajeError, aviso, informe, error, codigoDistribuidora) {
       const fallos = leerFallos();
       const agotado = fallos >= MAX_FALLOS_LOGIN;
       const bloqueado = mensajeError && /^Datadis ha bloqueado/.test(mensajeError);
@@ -1909,6 +2013,10 @@
       const baja = error?.code === 'baja';
       const fechasBaja = baja ? fechasAntesDeBaja(error.detalle.fecha, hoy) : null;
       const recuperarPeriodo = !off && (errorDistribuidora || consultaRepetida || fechasBaja);
+      const recuperarCsv = error && (CODIGOS_INFORME.has(error.code) || consultaRepetida || baja || error.code === 'repeticion');
+      const inputCsv = recuperarCsv && document.getElementById(solar ? 'bv-file' : 'csvConsumoInput');
+      const portal = codigoDistribuidora && Object.hasOwn(PORTALES_CURVA, codigoDistribuidora)
+        ? PORTALES_CURVA[codigoDistribuidora] : null;
       const lead = solar
         ? `Consulta en Datadis los 12 últimos meses completos (${etiquetaMes(rangoSolar.iniMes)} a ${etiquetaMes(rangoSolar.finMes)}) o elige otro periodo de hasta 365 días. Los datos recibidos rellenan la tabla mensual.`
         : 'Descarga tu consumo horario (hasta un año) directamente desde tu cuenta de Datadis, sin tener que bajar el CSV a mano.';
@@ -1940,7 +2048,12 @@
             <button id="lfDdOtroPeriodo" class="btn primary" type="button" aria-controls="lfDdFechas">Probar otro periodo</button>
           </div>` : ''}
           ${baja && !fechasBaja ? '<p>La baja queda fuera del histórico que Datadis permite solicitar desde el comparador.</p>' : ''}
-          ${errorDistribuidora || consultaRepetida || baja ? `<p>También puedes descargar el CSV desde tu distribuidora y usar ${botonCsv}.</p>` : ''}
+          ${recuperarCsv ? `<p>Puedes descargar la curva horaria en CSV desde tu distribuidora e importarla aquí.</p>
+          <div class="lf-dd-actions">
+            ${portal ? `<a class="btn" href="${portal[1]}" target="_blank" rel="noopener noreferrer" aria-label="Abrir el área de ${portal[0]} (en otra pestaña)">Abrir el área de ${portal[0]}</a>`
+            : '<a class="btn" href="/guias/como-ver-tu-consumo-horario-real-el-del-contador-no-el-estimado.html" target="_blank" rel="noopener" aria-label="Cómo descargar la curva horaria (en otra pestaña)">Cómo descargar la curva horaria</a>'}
+            ${inputCsv ? '<button id="lfDdCargarCsv" class="btn" type="button">Cargar mi CSV</button>' : ''}
+          </div>` : ''}
         </div>` : ''}
         ${mensajeError && informe ? `<div class="lf-dd-box lf-dd-informe">
           <strong>🛠️ ¿Me ayudas a que funcione?</strong>
@@ -2027,6 +2140,10 @@
       const hasta = content.querySelector('#lfDdHasta');
       const fechas = content.querySelector('#lfDdFechas');
       const radios = Array.from(content.querySelectorAll('input[name="lfDdPeriodo"]'));
+      content.querySelector('#lfDdCargarCsv')?.addEventListener('click', () => {
+        cerrar();
+        inputCsv.click();
+      });
 
       nif.value = estado.nif;
       potencia.checked = estado.conPotencia;
@@ -2114,7 +2231,10 @@
               if (!cerrado) vistaProgreso(mensaje, consultaMensual);
             },
             elegirSuministro: (lista) => esperar((responder) => vistaSuministros(lista, responder)),
-            confirmar: (texto, textoSi) => esperar((responder) => vistaConfirmar(texto, textoSi, responder)).then(Boolean)
+            confirmar: (texto, textoSi) => esperar((responder) => vistaConfirmar(texto, textoSi, responder)).then(Boolean),
+            confirmarRecuperacion: (texto) => esperar((responder) => vistaConfirmar(
+              texto, 'Usar el periodo recuperado', responder, 'Ver otras opciones'
+            )).then(Boolean)
           }));
           ocupado = false;
           if (cerrado) return;
@@ -2125,7 +2245,7 @@
           ocupado = false;
           if (cerrado || (err && err.code === 'cancelado')) return;
           const mensaje = textoError(err);
-          vistaFormulario(mensaje, null, codigoInforme(err) ? construirInforme(diagnostico, err, mensaje) : null, err);
+          vistaFormulario(mensaje, null, codigoInforme(err) ? construirInforme(diagnostico, err, mensaje) : null, err, diagnostico.distribuidora?.codigo);
         }
       }
     }
@@ -2202,18 +2322,18 @@
       content.querySelector('#lfDdCancelar').addEventListener('click', cerrar);
     }
 
-    function vistaConfirmar(texto, textoSi, responder) {
+    function vistaConfirmar(texto, textoSi, responder, textoNo) {
       pintar(`
         ${cabecera}
         <h3 id="lfDdTitulo" class="lf-dd-title">☀️ Antes de importar</h3>
         <div id="lfDdConfirmar" class="lf-dd-box lf-dd-warn" role="alert" tabindex="-1">${esc(texto)}</div>
         <div class="lf-dd-actions">
           <button id="lfDdSi" class="btn primary" type="button"><span>${esc(textoSi)}</span></button>
-          <button id="lfDdCancelar" class="btn" type="button"><span>Cancelar</span></button>
+          <button id="lfDdCancelar" class="btn" type="button"><span>${esc(textoNo || 'Cancelar')}</span></button>
         </div>
       `, '#lfDdConfirmar');
       content.querySelector('#lfDdSi').addEventListener('click', () => responder(true));
-      content.querySelector('#lfDdCancelar').addEventListener('click', cerrar);
+      content.querySelector('#lfDdCancelar').addEventListener('click', textoNo ? () => responder(false) : cerrar);
     }
 
     // Simulador solar: el fichero generado entra por el MISMO camino que un CSV elegido a mano

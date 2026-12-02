@@ -4269,6 +4269,8 @@ body:has(.modal-overlay.show) .mi-tarifa-chip { display: none !important; }
 /* ===== Importar desde Datadis (js/lf-datadis.js) =====
    Solo variables del tema: vale en claro y oscuro sin reglas por tema. */
 .modal-content.lf-dd-modal{ max-width:min(520px, calc(100vw - 32px)); width:100%; padding:24px; box-sizing:border-box; }
+/* El degradado de las tarjetas del solar se declara después y es translúcido. */
+.modal-overlay .modal-content.card.lf-dd-modal{ background:var(--bg1); }
 /* Mantiene la caja en su sitio al pasar del progreso al resultado con la red lenta. */
 .modal-content.lf-dd-modal.lf-dd-consulta{ height:48rem; }
 /* La X del modal va en la esquina superior derecha: el titulo y el parrafo no deben quedar debajo. */
