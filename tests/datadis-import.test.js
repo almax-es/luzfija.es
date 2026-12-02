@@ -1253,7 +1253,9 @@ describe('importar (fetch simulado)', () => {
 
   it('el aviso de consulta repetida en texto plano tambien se reconoce', async () => {
     respuestas.consumo = () => json(500, 'Consulta repetida: espere 24h');
-    await expect(ejecutar({ conPotencia: false })).rejects.toMatchObject({ code: 'repeticion' });
+    await expect(ejecutar({ conPotencia: false })).rejects.toMatchObject({
+      code: 'repeticion', paso: 'consumos', consultaRepetida: true
+    });
   });
 
   it('credenciales rechazadas con 401 o 403 tambien cuentan como fallo de contraseña', async () => {
@@ -1270,13 +1272,20 @@ describe('importar (fetch simulado)', () => {
       if (q.get('startDate') !== q.get('endDate')) return json(500, { message: 'Internal Server Error' });
       return json(200, { timeCurve: todas.filter((f) => f.date.startsWith(q.get('startDate'))) });
     };
-    const r = await ejecutar({ conPotencia: false });
+    const progreso = [];
+    const r = await ejecutar({
+      conPotencia: false,
+      onProgreso: (paso, consulta) => { if (paso === 'consumos-mes' && consulta) progreso.push(consulta); }
+    });
     expect(r.ok).toBe(true);
     expect(r.dias).toBe(365);
     const consultas = llamadas.filter((l) => l.url.includes('get-consumption-data'));
     expect([1 + 14, 1 + 15]).toContain(consultas.length); // 12 o 13 meses del ano (segun dia de mes) + los 2 de margen
     // del mas reciente al mas antiguo
     expect(new URL(consultas[1].url).searchParams.get('startDate')).toBe(rango.finMes);
+    expect(progreso).toEqual(consultas.slice(1).map((consulta, i) => ({
+      mes: new URL(consulta.url).searchParams.get('startDate'), numero: i + 1, total: consultas.length - 1
+    })));
   });
 
   it('si la consulta del periodo llega vacia tambien prueba mes a mes', async () => {
@@ -1324,10 +1333,12 @@ describe('importar (fetch simulado)', () => {
       respuestas.consumo = cortada(todas);
       const pasos = [];
       const diagnostico = {};
-      const r = await ejecutar({ conPotencia: false, diagnostico, onProgreso: (p) => pasos.push(p) });
+      const r = await ejecutar({
+        conPotencia: false, diagnostico,
+        onProgreso: (paso, consulta) => { if (paso === 'consumos-final' && consulta) pasos.push(consulta); }
+      });
       expect(r.ok).toBe(true);
       expect(r.dias).toBe(365);
-      expect(pasos).toContain('consumos-final');
       const c = consultasConsumo();
       const sonda = sondaDe(desde, rango.finMes);
       expect(c[0]).toBe(`${desde}-${rango.finMes}`);
@@ -1336,6 +1347,9 @@ describe('importar (fetch simulado)', () => {
       expect(new Set(c.slice(1)).size).toBe(c.length - 1);
       expect(c.length - 1).toBe(mesesEntreTop(desde, rango.finMes) - 1);
       expect(c).not.toContain(`${desde}-${desde}`);
+      expect(pasos.map((paso) => paso.mes)).toEqual(c.slice(1).map((consulta) => consulta.split('-')[0]));
+      expect(pasos[0]).toEqual({ mes: sonda, numero: undefined, total: undefined });
+      expect(pasos.at(-1)).toMatchObject({ numero: pasos.length, total: pasos.length });
       expect(diagnostico.mesesFinales.length).toBe(c.length - 1);
       expect(D.construirInforme(diagnostico, new D.DatadisError('otro'), 'x')).toContain('Últimos meses, uno a uno:');
     });
@@ -1566,10 +1580,16 @@ describe('importar (fetch simulado)', () => {
     expect(storage.has('lf_datadis_fallos')).toBe(false);
   });
 
-  it('consulta repetida (HTTP 429): mensaje de 24 horas', async () => {
-    respuestas.consumo = () => json(429, '');
-    await expect(ejecutar()).rejects.toMatchObject({ code: 'repeticion' });
-    expect(D.textoError({ code: 'repeticion' })).toContain('24 horas');
+  it.each([
+    ['consumos', 'Consulta ya realizada en las últimas 24 horas', true],
+    ['consumos', 'Too many requests', false],
+    ['consumos', 'You have already exceeded the request limit', false],
+    ['suministros', 'Consulta ya realizada en las últimas 24 horas', false]
+  ])('HTTP 429 en %s (%s): explica las 24 horas solo si confirma una consulta repetida de consumos', async (paso, aviso, repetida) => {
+    respuestas[paso === 'consumos' ? 'consumo' : 'supplies'] = () => json(429, { message: aviso });
+    const error = await ejecutar().catch((e) => e);
+    expect(error.code).toBe('repeticion');
+    expect(D.textoError(error).includes('24 horas')).toBe(repetida);
   });
 
   // 17/11/2026 (auditoria externa): un login que se corta con la peticion ya enviada (timeout de
@@ -1732,11 +1752,17 @@ describe('importar (fetch simulado)', () => {
   });
 
   it.each([
-    ['home', 'btnImportarDatadis', 'Importar CSV', '2025/12/02 a 2026/12/01', '2025/10 a 2026/12'],
-    ['solar', 'bvImportarDatadis', 'Seleccionar archivo CSV', '2025/12/01 a 2026/11/30', '2025/10 a 2026/11']
-  ])('modal %s: ofrece otro periodo tras el error de UFD y solo consulta al enviar el formulario', async (
-    destino, boton, botonCsv, periodoAnual, mesesAnuales
-  ) => {
+    ['home', 'distribuidora'], ['solar', 'distribuidora'],
+    ['home', 'repeticion'], ['solar', 'repeticion'],
+    ['home', 'baja'], ['solar', 'baja']
+  ])('modal %s: recupera un fallo de tipo %s al enviar un periodo distinto', async (destino, motivo) => {
+    const solar = destino === 'solar';
+    const boton = solar ? 'bvImportarDatadis' : 'btnImportarDatadis';
+    const botonCsv = solar ? 'Seleccionar archivo CSV' : 'Importar CSV';
+    const periodoAnual = solar ? '2025/12/01 a 2026/11/30' : '2025/12/02 a 2026/12/01';
+    const mesesAnuales = solar ? '2025/10 a 2026/11' : '2025/10 a 2026/12';
+    const baja = motivo === 'baja';
+    const anio = baja ? '2025' : '2026';
     const extraSolar = destino === 'solar' ? '<button id="upload-csv-btn">CSV</button>' : '';
     const dom = new JSDOM(`<button id="${boton}">Datadis</button>${extraSolar}`);
     const w = dom.window;
@@ -1750,8 +1776,12 @@ describe('importar (fetch simulado)', () => {
     const respuestaError = { timeCurve: [], distributorError: [{
       distributorCode: '5', distributorName: 'UFD', errorCode: '10', errorDescription: 'Error interno distribuidora'
     }] };
-    respuestas.supplies = () => json(200, [{ ...SUM, distributorCode: '5', distributor: 'UFD', pointType: 4 }]);
-    respuestas.consumo = () => json(200, respuestaError);
+    respuestas.supplies = () => json(200, [{
+      ...SUM, distributorCode: '5', distributor: 'UFD', pointType: 4, validDateTo: baja ? '2025/11/30' : ''
+    }]);
+    respuestas.consumo = motivo === 'repeticion'
+      ? () => json(429, { message: 'Consulta ya realizada en las últimas 24 horas' })
+      : () => json(200, respuestaError);
 
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 11, 2, 12));
@@ -1768,13 +1798,17 @@ describe('importar (fetch simulado)', () => {
       expect(buscar('.lf-dd-modal')).toBe(modal);
       expect(modal.classList.contains('lf-dd-consulta')).toBe(true);
       const botonOtro = buscar('#lfDdOtroPeriodo');
-      const informe = buscar('#lfDdInforme').value;
-      const cuerpoCorreo = new URL(buscar('#lfDdInformeEnviar').href).searchParams.get('body');
       expect(buscar('.lf-dd-error').textContent).toContain(botonCsv);
       expect(w.document.activeElement.id).toBe('lfDdError');
-      expect(informe).toContain(`Periodo elegido: ${periodoAnual} (últimos 12 meses)`);
-      expect(informe).toContain(`Meses solicitados a Datadis: ${mesesAnuales}`);
-      expect(cuerpoCorreo).toContain('Errores de distribuidora: 5 · UFD · 10 · Error interno distribuidora');
+      if (motivo === 'distribuidora') {
+        const informe = buscar('#lfDdInforme').value;
+        const cuerpoCorreo = new URL(buscar('#lfDdInformeEnviar').href).searchParams.get('body');
+        expect(informe).toContain(`Periodo elegido: ${periodoAnual} (últimos 12 meses)`);
+        expect(informe).toContain(`Meses solicitados a Datadis: ${mesesAnuales}`);
+        expect(cuerpoCorreo).toContain('Errores de distribuidora: 5 · UFD · 10 · Error interno distribuidora');
+      } else {
+        expect(buscar('#lfDdInforme')).toBeNull();
+      }
 
       const peticionesAntes = llamadas.length;
       botonOtro.click();
@@ -1782,13 +1816,13 @@ describe('importar (fetch simulado)', () => {
       const hasta = buscar('#lfDdHasta');
       expect(buscar('#lfDdFechas').hidden).toBe(false);
       expect(w.document.activeElement).toBe(desde);
-      expect(desde.value).toBe('2026-08-01');
-      expect(hasta.value).toBe('2026-10-31');
+      expect(desde.value).toBe(`${anio}-08-01`);
+      expect(hasta.value).toBe(`${anio}-10-31`);
       expect(buscar('#lfDdNif').value).toBe('12345678Z');
       expect(buscar('#lfDdClave').value).toBe('');
-      desde.value = '2026-09-01';
+      desde.value = `${anio}-09-01`;
       botonOtro.click();
-      expect(desde.value).toBe('2026-09-01');
+      expect(desde.value).toBe(`${anio}-09-01`);
       expect(llamadas).toHaveLength(peticionesAntes);
 
       const { rango } = D.rangoPersonalizado(desde.value, hasta.value);
@@ -1796,14 +1830,14 @@ describe('importar (fetch simulado)', () => {
       buscar('#lfDdPotencia').checked = false;
       buscar('#lfDdClave').value = CLAVE;
       buscar('#lfDdEnviar').click();
-      const aplicado = destino === 'solar' ? w.BVSim.importarFichero : w.LF.mostrarPreviewCSV;
+      const aplicado = solar ? w.BVSim.importarFichero : w.LF.mostrarPreviewCSV;
       await vi.waitFor(() => expect(aplicado).toHaveBeenCalledOnce());
       const consultas = llamadas.filter((l) => l.url.includes('get-consumption-data'));
       expect(consultas.map((l) => {
         const q = new URL(l.url).searchParams;
         return `${q.get('startDate')} a ${q.get('endDate')}`;
-      })).toEqual([mesesAnuales, '2026/09 a 2026/10']);
-      if (destino === 'solar') {
+      })).toEqual([...(baja ? [] : [mesesAnuales]), `${anio}/09 a ${anio}/10`]);
+      if (solar) {
         expect((await aplicado.mock.calls[0][0].text()).split('\r\n')[0]).toContain('Energia_vertida_kWh');
       } else {
         expect(aplicado.mock.calls[0][0]).toMatchObject({ ok: true, dias: 61 });
@@ -2330,8 +2364,7 @@ describe('importar (fetch simulado)', () => {
       const e = await ejecutarSolar().catch((x) => x);
       expect(e.code).toBe('baja');
       expect(llamadas.some((l) => l.url.includes('get-consumption-data'))).toBe(false);
-      expect(D.textoError(e)).toContain('dado de baja desde el 02/07/2025');
-      expect(D.textoError(e)).toContain('12 meses completos');
+      expect(D.textoError(e)).toBe('El periodo elegido empieza después de la baja del suministro, el 02/07/2025.');
     });
 
     it('suministro reciente (sin los primeros meses): importa los que hay y lo dice', async () => {

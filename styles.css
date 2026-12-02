@@ -4338,6 +4338,8 @@ html.light-mode .lf-dd-modal input[type="radio"]{ color-scheme:light; }
 .lf-dd-actions .btn{ width:100%; justify-content:center; }
 .lf-dd-progreso{ margin-top:auto; text-align:center; padding:28px 8px 8px; }
 .lf-dd-progreso p{ margin:14px 0 0; font-size:14px; line-height:1.5; color:var(--text); }
+#lfDdProgresoTexto{ min-height:4.5em; }
+#lfDdProgresoMes{ min-height:3em; margin-top:4px; font-weight:700; }
 .lf-dd-progreso + .lf-dd-actions{ margin-bottom:auto; }
 .lf-dd-modal .spinner{
   display:inline-block; width:32px; height:32px; border-radius:50%;

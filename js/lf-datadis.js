@@ -134,6 +134,18 @@
     return mes >= limite ? mes : new Date(limite.getFullYear(), limite.getMonth() + 1, 1);
   }
 
+  function fechasAntesDeBaja(fecha, hoy) {
+    const [anio, mes, dia] = fecha.split('/').map(Number);
+    const ultimoDia = new Date(anio, mes - 1, dia - 1);
+    const limite = inicioMasAntiguo(hoy);
+    if (ultimoDia < limite) return null;
+    const ultimoMesCompleto = new Date(anio, mes - 1, 0);
+    const hasta = ultimoMesCompleto >= limite ? ultimoMesCompleto : ultimoDia;
+    const inicio = new Date(hasta.getFullYear(), hasta.getMonth() - 2, 1);
+    const desde = inicio >= limite ? inicio : limite;
+    return { desde, hasta };
+  }
+
   /** '2025/10' -> 'octubre de 2025' */
   function etiquetaMes(ym) {
     const m = /^(\d{4})\/(\d{2})$/.exec(String(ym || ''));
@@ -767,13 +779,15 @@
       headers: { Authorization: 'Bearer ' + token, Accept: 'application/json' }
     }, ms, senal);
     if (r.status === 401) throw new DatadisError('sesion', r.status);
-    if (r.status === 429) throw new DatadisError('repeticion', r.status);
     const endpoint = ruta.split('/').pop();
     if (!r.ok) {
       // El aviso de consulta repetida puede venir como JSON { message } o como texto plano.
       const aviso = mensajeServidor(r.text) || String(r.text || '').slice(0, 300);
-      if (/24 ?h|repet|repeat|identical|misma consulta|already/i.test(aviso)) {
-        throw new DatadisError('repeticion', r.status);
+      const consultaRepetida = /misma consulta|consulta repetida|consulta ya realizada|(?:same|identical|repeated) (?:query|request)|(?:query|request) already (?:made|performed|submitted)/i.test(aviso);
+      if (r.status === 429 || consultaRepetida || /24 ?h|repet|repeat|identical|already/i.test(aviso)) {
+        const err = new DatadisError('repeticion', r.status);
+        err.consultaRepetida = consultaRepetida;
+        throw err;
       }
       const err = new DatadisError('http', r.status);
       err.servidor = `${endpoint}: ${textoTecnicoLimpio(aviso)}`;
@@ -860,7 +874,8 @@
 
   /**
    * @param {{nif:string, clave:string, conPotencia:boolean, senal:AbortSignal,
-   *          onProgreso:function(string):void, elegirSuministro:function(Array):Promise<Object|null>}} o
+   *          onProgreso:function(string, {mes:string, numero?:number, total?:number}=):void,
+   *          elegirSuministro:function(Array):Promise<Object|null>}} o
    */
   async function importar(o) {
     const solar = o.destino === 'solar';
@@ -869,12 +884,14 @@
     const diag = o.diagnostico || {};
     diag.destino = solar ? 'solar' : 'home';
     diag.tiempos = [];
-    const progreso = (paso) => {
-      const ahora = Date.now();
-      if (diag.paso && diag.inicioPaso) diag.tiempos.push(`${diag.paso} ${segundos(ahora - diag.inicioPaso)}`);
-      diag.paso = paso;
-      diag.inicioPaso = ahora;
-      o.onProgreso(paso);
+    const progreso = (paso, consultaMensual) => {
+      if (diag.paso !== paso) {
+        const ahora = Date.now();
+        if (diag.paso && diag.inicioPaso) diag.tiempos.push(`${diag.paso} ${segundos(ahora - diag.inicioPaso)}`);
+        diag.paso = paso;
+        diag.inicioPaso = ahora;
+      }
+      o.onProgreso(paso, consultaMensual);
     };
     let rango = o.rango || (solar ? rangoMesesCompletos(new Date()) : rangoUltimosDias(new Date()));
     // El simulador solar y los "ultimos 12 meses" de la home piden MESES_MARGEN meses mas al
@@ -954,7 +971,7 @@
     const baja = fechaBaja(suministro);
     if (baja && baja < rango.iniYmd) {
       const err = new DatadisError('baja');
-      err.detalle = { fecha: baja, solar };
+      err.detalle = { fecha: baja };
       throw err;
     }
 
@@ -1040,7 +1057,7 @@
       try {
         filas = await pedir(rangoPedido.iniMes, rangoPedido.finMes, T_CONSUMO);
       } catch (e) {
-        if (e && e.code === 'http') e.paso = 'consumos';
+        if (e && (e.code === 'http' || e.code === 'repeticion')) e.paso = 'consumos';
         // Solo un fallo HTTP del servidor puede depender de algún mes del rango.
         if (!e || e.code !== 'http' || e.status < 500) throw e;
         errorPeriodo = e;
@@ -1057,7 +1074,8 @@
         const limite = Date.now() + T_MES_A_MES_TOTAL;
         let agotado = false;
         let errorDistribuidora = null;
-        for (const mes of mesesDelRango(rangoPedido).reverse()) {
+        const meses = mesesDelRango(rangoPedido).reverse();
+        for (const [indice, mes] of meses.entries()) {
           const queda = limite - Date.now();
           if (queda < 5000) {
             agotado = true;
@@ -1065,6 +1083,7 @@
             diag.mesAMes.push(`${mes} sin pedir (tiempo total agotado)`);
             continue;
           }
+          progreso('consumos-mes', { mes, numero: indice + 1, total: meses.length });
           try {
             const trozo = await pedir(mes, mes, Math.min(T_CONSUMO_MES, queda));
             diag.mesAMes.push(`${mes} ${trozo.length ? `${trozo.length} filas` : 'vacío'}`);
@@ -1121,13 +1140,14 @@
         const limite = Date.now() + T_MES_A_MES_TOTAL;
         const rescatados = new Map();
         // true si se puede seguir pidiendo; el mes queda en `rescatados` solo si trae consumos.
-        const pedirMes = async (mes) => {
+        const pedirMes = async (mes, numero, total) => {
           const queda = limite - Date.now();
           if (queda < 5000) {
             sinPedir.push(mes);
             diag.mesesFinales.push(`${mes} sin pedir (tiempo total agotado)`);
             return false;
           }
+          progreso('consumos-final', { mes, numero, total });
           try {
             const trozo = await pedir(mes, mes, Math.min(T_CONSUMO_MES, queda));
             diag.mesesFinales.push(`${mes} ${trozo.length ? `${trozo.length} filas` : 'vacío'}`);
@@ -1153,7 +1173,7 @@
         if (rescatados.has(sonda)) {
           const resto = finales.filter((m) => m !== sonda).reverse();
           for (let i = 0; i < resto.length; i++) {
-            if (await pedirMes(resto[i])) continue;
+            if (await pedirMes(resto[i], i + 2, resto.length + 1)) continue;
             // La sonda confirma que la consulta larga era incompleta, no que cada mes tenga datos.
             for (const m of resto.slice(i + 1)) {
               sinPedir.push(m);
@@ -1663,6 +1683,10 @@
         : 'Prueba de nuevo en unos minutos o descarga el CSV desde Datadis.');
   }
 
+  function esConsultaRepetidaDeConsumos(err) {
+    return err?.code === 'repeticion' && err.paso === 'consumos' && err.consultaRepetida;
+  }
+
   function textoError(err) {
     const fallos = leerFallos();
     switch (err && err.code) {
@@ -1691,14 +1715,13 @@
         }
         return 'Datadis ha tardado demasiado en responder. Suele ser un problema temporal de sus servidores: prueba de nuevo en unos minutos o descarga el CSV desde Datadis.';
       case 'repeticion':
-        return 'Datadis no permite repetir la misma consulta durante 24 horas. Si ya la hiciste hoy, espera o usa el CSV descargado desde Datadis.';
+        return esConsultaRepetidaDeConsumos(err)
+          ? 'Datadis indica que ya se ha consultado este rango de meses. Para repetirlo, deja pasar 24 horas desde la consulta anterior.'
+          : 'Datadis ha limitado las consultas. Prueba más tarde o usa el CSV descargado desde Datadis.';
       case 'sesion':
         return 'Tu sesión de Datadis ha caducado. Vuelve a intentarlo.';
       case 'baja':
-        return `Ese suministro está dado de baja desde el ${fechaEs(err.detalle.fecha)}, así que Datadis no tiene consumos suyos en el periodo elegido. No hemos pedido los consumos. ` +
-          (err.detalle.solar
-            ? 'El simulador solar necesita los últimos 12 meses completos de un suministro activo.'
-            : 'Si quieres analizarlo, elige «Otro periodo» anterior a esa fecha.');
+        return `El periodo elegido empieza después de la baja del suministro, el ${fechaEs(err.detalle.fecha)}.`;
       case 'sinsuministros':
         return 'No hemos encontrado suministros en tu cuenta de Datadis.';
       case 'distribuidora': {
@@ -1752,8 +1775,8 @@
     suministros: 'Buscando tus suministros… Datadis puede tardar hasta un par de minutos.',
     contrato: 'Leyendo tu contrato…',
     consumos: 'Descargando tus consumos… Datadis puede tardar un poco.',
-    'consumos-mes': 'Datadis no ha devuelto el periodo de una vez: lo pedimos mes a mes. Puede tardar unos minutos (como mucho, seis).',
-    'consumos-final': 'Datadis no ha devuelto los últimos meses: los pedimos uno a uno. Puede tardar unos minutos (como mucho, seis).'
+    'consumos-mes': 'La consulta del periodo ha fallado. Probamos mes a mes, hasta 6 minutos.',
+    'consumos-final': 'Faltan meses al final. Los comprobamos uno a uno, hasta 6 minutos.'
   };
 
   // ===== Interfaz =====
@@ -1844,11 +1867,16 @@
     const titulo = '📥 Importar desde Datadis';
     const botonCsv = solar ? '«Seleccionar archivo CSV»' : '«Importar CSV»';
 
-    function vistaFormulario(mensajeError, aviso, informe, errorDistribuidora = false) {
+    function vistaFormulario(mensajeError, aviso, informe, error) {
       const fallos = leerFallos();
       const agotado = fallos >= MAX_FALLOS_LOGIN;
       const bloqueado = mensajeError && /^Datadis ha bloqueado/.test(mensajeError);
       const off = agotado || bloqueado ? 'disabled' : '';
+      const errorDistribuidora = error?.code === 'distribuidora';
+      const consultaRepetida = esConsultaRepetidaDeConsumos(error);
+      const baja = error?.code === 'baja';
+      const fechasBaja = baja ? fechasAntesDeBaja(error.detalle.fecha, hoy) : null;
+      const recuperarPeriodo = !off && (errorDistribuidora || consultaRepetida || fechasBaja);
       const lead = solar
         ? `Consulta en Datadis los 12 últimos meses completos (${etiquetaMes(rangoSolar.iniMes)} a ${etiquetaMes(rangoSolar.finMes)}) o elige otro periodo de hasta 365 días. Los datos recibidos rellenan la tabla mensual.`
         : 'Descarga tu consumo horario (hasta un año) directamente desde tu cuenta de Datadis, sin tener que bajar el CSV a mano.';
@@ -1874,11 +1902,13 @@
         <p class="lf-dd-lead">${esc(lead)}</p>
         ${mensajeError ? `<div class="lf-dd-box lf-dd-error">
           <div id="lfDdError" role="alert" tabindex="-1">${esc(mensajeError)}</div>
-          ${errorDistribuidora && !off ? `<p>Puedes probar ahora con otros meses. Si vuelves a pedir los mismos meses, Datadis puede pedirte que esperes 24 horas.</p>
+          ${recuperarPeriodo ? `<p>${fechasBaja ? 'Puedes consultar meses anteriores a la baja.' : 'Puedes probar ahora con otros meses.'}
+            ${errorDistribuidora ? 'Si vuelves a pedir los mismos meses, Datadis puede pedirte que esperes 24 horas.' : ''}</p>
           <div class="lf-dd-actions">
             <button id="lfDdOtroPeriodo" class="btn primary" type="button" aria-controls="lfDdFechas">Probar otro periodo</button>
           </div>` : ''}
-          ${errorDistribuidora ? `<p>También puedes descargar el CSV desde tu distribuidora y usar ${botonCsv}.</p>` : ''}
+          ${baja && !fechasBaja ? '<p>La baja queda fuera del histórico que Datadis permite solicitar desde el comparador.</p>' : ''}
+          ${errorDistribuidora || consultaRepetida || baja ? `<p>También puedes descargar el CSV desde tu distribuidora y usar ${botonCsv}.</p>` : ''}
         </div>` : ''}
         ${mensajeError && informe ? `<div class="lf-dd-box lf-dd-informe">
           <strong>🛠️ ¿Me ayudas a que funcione?</strong>
@@ -1979,8 +2009,13 @@
       });
       mostrarFechas();
       const otroPeriodo = content.querySelector('#lfDdOtroPeriodo');
+      let sugerenciaBaja = fechasBaja;
       if (otroPeriodo) otroPeriodo.addEventListener('click', () => {
-        if (estado.periodo === 'anual') {
+        if (sugerenciaBaja) {
+          desde.value = estado.desde = iso(sugerenciaBaja.desde);
+          hasta.value = estado.hasta = iso(sugerenciaBaja.hasta);
+          sugerenciaBaja = null;
+        } else if (!baja && estado.periodo === 'anual') {
           // Propone tres meses completos anteriores al último cerrado, que puede seguir sin publicar.
           const anio = hoy.getFullYear();
           const mes = hoy.getMonth();
@@ -2040,7 +2075,9 @@
             rango,
             conPotencia: estado.conPotencia,
             senal: controlador.signal,
-            onProgreso: (paso) => { if (!cerrado) vistaProgreso(TEXTO_PROGRESO[paso] || TEXTO_PROGRESO.login); },
+            onProgreso: (paso, consultaMensual) => {
+              if (!cerrado) vistaProgreso(TEXTO_PROGRESO[paso] || TEXTO_PROGRESO.login, consultaMensual);
+            },
             elegirSuministro: (lista) => esperar((responder) => vistaSuministros(lista, responder)),
             confirmar: (texto, textoSi) => esperar((responder) => vistaConfirmar(texto, textoSi, responder)).then(Boolean)
           }));
@@ -2053,8 +2090,7 @@
           ocupado = false;
           if (cerrado || (err && err.code === 'cancelado')) return;
           const mensaje = textoError(err);
-          vistaFormulario(mensaje, null, codigoInforme(err) ? construirInforme(diagnostico, err, mensaje) : null,
-            err?.code === 'distribuidora');
+          vistaFormulario(mensaje, null, codigoInforme(err) ? construirInforme(diagnostico, err, mensaje) : null, err);
         }
       }
     }
@@ -2071,13 +2107,24 @@
       });
     }
 
-    function vistaProgreso(texto) {
+    function vistaProgreso(texto, consultaMensual) {
+      const detalle = consultaMensual
+        ? `Consultando ${etiquetaMes(consultaMensual.mes)}${consultaMensual.total ? ` · mes ${consultaMensual.numero} de ${consultaMensual.total}` : ''}`
+        : '';
+      const mensaje = content.querySelector('#lfDdProgresoTexto');
+      if (mensaje) {
+        if (mensaje.textContent !== texto) mensaje.textContent = texto;
+        const mes = content.querySelector('#lfDdProgresoMes');
+        if (mes.textContent !== detalle) mes.textContent = detalle;
+        return;
+      }
       pintar(`
         ${cabecera}
         <h3 id="lfDdTitulo" class="lf-dd-title">${titulo}</h3>
         <div class="lf-dd-progreso" role="status" aria-live="polite">
           <div class="spinner" aria-hidden="true"></div>
-          <p>${esc(texto)}</p>
+          <p id="lfDdProgresoTexto">${esc(texto)}</p>
+          <p id="lfDdProgresoMes">${esc(detalle)}</p>
         </div>
         <div class="lf-dd-actions"><button id="lfDdCancelar" class="btn" type="button"><span>Cancelar</span></button></div>
       `, '#lfDdCancelar');
