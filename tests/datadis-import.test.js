@@ -641,6 +641,51 @@ describe('importar (fetch simulado)', () => {
     expect(llamadas.filter((l) => l.url.includes('get-consumption-data'))).toHaveLength(1);
   });
 
+  it.each([false, true])('reabre el rescate mensual desde el mes en curso y conserva el diagnóstico (fallo=%s)', async (fallo) => {
+    const rango = { iniYmd: '2026/09/01', finYmd: '2026/10/31', iniMes: '2026/09', finMes: '2026/10' };
+    const filas = añoCompleto(rango);
+    let soltar;
+    const pendiente = new Promise((resolve) => { soltar = resolve; });
+    respuestas.consumo = async (url) => {
+      const q = new URL(url).searchParams;
+      const mes = q.get('startDate');
+      if (mes !== q.get('endDate')) return json(500, { message: 'Error interno' });
+      if (mes === '2026/10') await pendiente;
+      if (fallo) return json(200, { timeCurve: [], distributorError: [{
+        distributorCode: '2', distributorName: 'e-distribución', errorCode: '10', errorDescription: 'Error interno distribuidora'
+      }] });
+      return json(200, { timeCurve: filas.filter((fila) => fila.date.startsWith(mes)) });
+    };
+
+    const controlar = new AbortController();
+    const progresoOriginal = vi.fn();
+    const progresoReabierto = vi.fn();
+    const diagnostico = {};
+    const resultado = (opciones) => ejecutar({ rango, conPotencia: false, ...opciones }).catch((e) => e);
+    const primero = resultado({ senal: controlar.signal, onProgreso: progresoOriginal });
+    let segundo;
+    try {
+      await vi.waitFor(() => expect(progresoOriginal).toHaveBeenLastCalledWith(
+        'consumos-mes', { mes: '2026/10', numero: 1, total: 2 }, false
+      ));
+      controlar.abort();
+      segundo = resultado({ diagnostico, onProgreso: progresoReabierto });
+      await vi.waitFor(() => expect(progresoReabierto).toHaveBeenLastCalledWith(
+        'consumos-mes', { mes: '2026/10', numero: 1, total: 2 }, true
+      ));
+    } finally { soltar(); }
+
+    expect(await primero).toMatchObject({ code: 'cancelado' });
+    const r = await segundo;
+    expect(r).toMatchObject(fallo ? { code: 'distribuidora' } : { ok: true, dias: 61 });
+    expect(progresoReabierto).toHaveBeenLastCalledWith('consumos-mes', { mes: '2026/09', numero: 2, total: 2 }, true);
+    expect(progresoOriginal).toHaveBeenLastCalledWith('consumos-mes', { mes: '2026/10', numero: 1, total: 2 }, false);
+    expect(llamadas.filter((l) => l.url.includes('get-consumption-data'))).toHaveLength(3);
+    expect(diagnostico.periodoError).toContain('HTTP 500');
+    expect(diagnostico.mesAMes).toHaveLength(2);
+    if (fallo) expect(diagnostico.erroresDistribuidora[0]).toContain('10 · Error interno distribuidora');
+  });
+
   it('consumos vacios con error de SU distribuidora (distributorError): lo explica y no reintenta mes a mes', async () => {
     respuestas.consumo = () => json(200, { timeCurve: [], distributorError: [{ distributorCode: '2', distributorName: 'EDISTRIBUCIÓN', errorCode: '10', errorDescription: 'Error interno distribuidora' }] });
     const e = await ejecutar({ conPotencia: false }).catch((x) => x);
@@ -1876,6 +1921,48 @@ describe('importar (fetch simulado)', () => {
       expect(q.get('pointType')).toBe('1');
     } finally {
       dom.window.close();
+    }
+  });
+
+  it.each([
+    ['misma cuenta y lista reordenada', '12.345.678-z', true, 2],
+    ['otra cuenta', '00000000T', true, 0],
+    ['suministro retirado de la lista', '12345678Z', false, 0]
+  ])('al cambiar las fechas, el selector elige bien la opción inicial (%s)', async (_caso, documento, disponible, indice) => {
+    const elegido = { ...SUM, pointType: 1, address: 'Dirección elegida' };
+    const tercero = { ...SUM, distributorCode: '5', address: 'Tercera dirección' };
+    respuestas.supplies = () => json(200, [SUM, elegido, tercero]);
+    respuestas.consumo = () => json(200, { timeCurve: [], distributorError: [{
+      distributorCode: '2', distributorName: 'e-distribución', errorCode: '10', errorDescription: 'Error interno'
+    }] });
+    const dom = new JSDOM('<button id="btnImportarDatadis">Datadis</button>');
+    const w = dom.window;
+    w.LF = { procesarCSVConsumos: global.window.LF.procesarCSVConsumos, mostrarPreviewCSV: vi.fn() };
+    const buscar = (selector) => w.document.querySelector(selector);
+    const enviar = (nif) => {
+      buscar('#lfDdNif').value = nif;
+      buscar('#lfDdClave').value = CLAVE;
+      buscar('#lfDdEnviar').click();
+    };
+    try {
+      new Function('window', 'document', sourceDatadis)(w, w.document);
+      w.LF.initDatadisImport();
+      buscar('#btnImportarDatadis').click();
+      enviar('12345678Z');
+      await vi.waitFor(() => expect(buscar('#lfDdSuministro')).not.toBeNull());
+      buscar('#lfDdSuministro').selectedIndex = 1;
+      buscar('#lfDdElegir').click();
+      await vi.waitFor(() => expect(buscar('#lfDdOtroPeriodo')).not.toBeNull());
+      buscar('#lfDdOtroPeriodo').click();
+      respuestas.supplies = () => json(200, [tercero, SUM, ...(disponible ? [elegido] : [])]);
+      enviar(documento);
+      await vi.waitFor(() => expect(buscar('#lfDdSuministro')).not.toBeNull());
+      expect(buscar('#lfDdSuministro').selectedIndex).toBe(indice);
+      expect(buscar('#lfDdSuministroInfo').textContent).toContain(indice === 2 ? elegido.address : tercero.address);
+      expect(llamadas.filter((l) => l.url.includes('get-consumption-data'))).toHaveLength(1);
+    } finally {
+      buscar('.lf-dd-modal .modal-x')?.click();
+      w.close();
     }
   });
 

@@ -655,6 +655,10 @@
     return arr.filter((s) => s && typeof s.cups === 'string' && s.cups && s.distributorCode !== undefined && s.distributorCode !== null);
   }
 
+  function claveSuministro(suministro) {
+    return [suministro.cups, suministro.distributorCode, suministro.pointType ?? ''].join('|');
+  }
+
   /**
    * "12345678-z " -> "12345678Z". Datadis usa el documento en mayusculas y sin separadores.
    * Se queda solo con letras y cifras: un DNI/NIE/CIF no lleva nada mas, y los invisibles que
@@ -874,7 +878,7 @@
 
   /**
    * @param {{nif:string, clave:string, conPotencia:boolean, senal:AbortSignal,
-   *          onProgreso:function(string, {mes:string, numero?:number, total?:number}=):void,
+   *          onProgreso:function(string, {mes:string, numero?:number, total?:number}=, boolean=):void,
    *          elegirSuministro:function(Array):Promise<Object|null>}} o
    */
   async function importar(o) {
@@ -884,14 +888,14 @@
     const diag = o.diagnostico || {};
     diag.destino = solar ? 'solar' : 'home';
     diag.tiempos = [];
-    const progreso = (paso, consultaMensual) => {
+    const progreso = (paso, consultaMensual, reutilizada = false) => {
       if (diag.paso !== paso) {
         const ahora = Date.now();
         if (diag.paso && diag.inicioPaso) diag.tiempos.push(`${diag.paso} ${segundos(ahora - diag.inicioPaso)}`);
         diag.paso = paso;
         diag.inicioPaso = ahora;
       }
-      o.onProgreso(paso, consultaMensual);
+      o.onProgreso(paso, consultaMensual, reutilizada);
     };
     let rango = o.rango || (solar ? rangoMesesCompletos(new Date()) : rangoUltimosDias(new Date()));
     // El simulador solar y los "ultimos 12 meses" de la home piden MESES_MARGEN meses mas al
@@ -997,25 +1001,52 @@
     progreso('consumos');
     diag.mesesConsulta = `${rangoPedido.iniMes} a ${rangoPedido.finMes}`;
     const pointType = String(suministro.pointType ?? '');
-    const clave = [suministro.cups, suministro.distributorCode, pointType, rangoPedido.iniMes, rangoPedido.finMes].join('|');
-    // En la cache van las filas o, mientras se descargan, la PROMESA: si el usuario cancela (la
-    // descarga sigue, ver abajo) y reintenta antes de que acabe, espera a la misma descarga en vez
-    // de lanzar otra consulta identica, que Datadis rechazaria durante 24 h.
+    const clave = [claveSuministro(suministro), rangoPedido.iniMes, rangoPedido.finMes].join('|');
+    // Mientras se descarga, se comparten la promesa y el último paso. Tras completar, solo se
+    // conservan el resultado y su diagnóstico técnico.
     let descarga = cacheConsumos.get(clave);
+    const reutilizada = Boolean(descarga);
     if (!descarga) {
-      descarga = descargarConsumos();
-      cacheConsumos.set(clave, descarga);
-      descarga.then((f) => cacheConsumos.set(clave, f), () => cacheConsumos.delete(clave));
+      const nueva = { diagnostico: {}, ultimoPaso: ['consumos'], oyentes: new Set() };
+      nueva.promesa = descargarConsumos(nueva.diagnostico, (paso, consultaMensual) => {
+        nueva.ultimoPaso = [paso, consultaMensual];
+        for (const avisar of nueva.oyentes) {
+          // La descarga y los demás oyentes siguen aunque falle este aviso de interfaz.
+          try { avisar(paso, consultaMensual); } catch { }
+        }
+      });
+      cacheConsumos.set(clave, nueva);
+      nueva.promesa.then(
+        (resultado) => cacheConsumos.set(clave, { resultado, diagnostico: nueva.diagnostico }),
+        () => cacheConsumos.delete(clave)
+      );
+      descarga = nueva;
     }
+    const avisar = (paso, consultaMensual) => progreso(paso, consultaMensual, reutilizada);
+    const dejarDeSeguir = () => descarga.oyentes?.delete(avisar);
     // La documentacion fija 'AAAA/MM/DD'; si alguna distribuidora mandase 'AAAA-MM-DD', sin esto
     // se descartarian TODAS las filas y el usuario veria "sin datos".
-    const descargado = await descarga;
+    let descargado;
+    try {
+      if (descarga.promesa && !o.senal?.aborted) {
+        descarga.oyentes.add(avisar);
+        o.senal?.addEventListener('abort', dejarDeSeguir, { once: true });
+        if (reutilizada) avisar(...descarga.ultimoPaso);
+      }
+      descargado = await (descarga.promesa || descarga.resultado);
+    } catch (error) {
+      if (o.senal?.aborted) throw new DatadisError('cancelado');
+      throw error;
+    } finally {
+      dejarDeSeguir();
+      o.senal?.removeEventListener('abort', dejarDeSeguir);
+      Object.assign(diag, descarga.diagnostico);
+    }
     const mesesSinPedir = descargado.sinPedir || [];
     const mesesConErrorDistribuidora = descargado.conErrorDistribuidora;
     let filas = descargado.filas.map(normalizarFechaFila);
-    if (descargado.mesesFinales) diag.mesesFinales = descargado.mesesFinales;
 
-    async function descargarConsumos() {
+    async function descargarConsumos(diag, progreso) {
       let filas;
       const sinPedir = [];
       const conErrorDistribuidora = [];
@@ -1111,7 +1142,7 @@
       // Los meses que NO se llegaron a pedir viajan aparte: un hueco por tiempo agotado no es lo
       // mismo que un suministro sin historial (la cobertura omitiria esos meses como "de antes
       // del alta" y el simulador daria un ano mas corto con una explicacion falsa).
-      return { filas, sinPedir: sinPedir.sort(), conErrorDistribuidora: conErrorDistribuidora.sort(), mesesFinales: diag.mesesFinales };
+      return { filas, sinPedir: sinPedir.sort(), conErrorDistribuidora: conErrorDistribuidora.sort() };
 
       /**
        * Respuesta CORTADA por el final (caso real del 25/11/2026, i-DE: se pidieron 15 meses de una
@@ -1806,6 +1837,7 @@
     const ayer = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - 1);
     const estado = {
       nif: '',
+      suministro: '',
       conPotencia: true,
       periodo: 'anual',
       desde: iso(new Date(ayer.getFullYear(), ayer.getMonth(), ayer.getDate() - 29)),
@@ -2040,7 +2072,9 @@
 
       async function lanzar() {
         if (ocupado || leerFallos() >= MAX_FALLOS_LOGIN) return;
-        estado.nif = normalizarDocumento(nif.value);
+        const documento = normalizarDocumento(nif.value);
+        if (documento !== estado.nif) estado.suministro = '';
+        estado.nif = documento;
         estado.conPotencia = potencia.checked;
         if (desde) { estado.desde = desde.value; estado.hasta = hasta.value; }
         const formato = errorDocumento(estado.nif);
@@ -2075,8 +2109,9 @@
             rango,
             conPotencia: estado.conPotencia,
             senal: controlador.signal,
-            onProgreso: (paso, consultaMensual) => {
-              if (!cerrado) vistaProgreso(TEXTO_PROGRESO[paso] || TEXTO_PROGRESO.login, consultaMensual);
+            onProgreso: (paso, consultaMensual, reutilizada) => {
+              const mensaje = reutilizada ? 'Continuamos la descarga de este periodo.' : TEXTO_PROGRESO[paso] || TEXTO_PROGRESO.login;
+              if (!cerrado) vistaProgreso(mensaje, consultaMensual);
             },
             elegirSuministro: (lista) => esperar((responder) => vistaSuministros(lista, responder)),
             confirmar: (texto, textoSi) => esperar((responder) => vistaConfirmar(texto, textoSi, responder)).then(Boolean)
@@ -2132,8 +2167,8 @@
     }
 
     function vistaSuministros(lista, responder) {
-      const activos = lista.filter((s) => !s.validDateTo);
-      const preferido = (activos[0] || lista[0]);
+      const preferido = lista.find((s) => claveSuministro(s) === estado.suministro)
+        || lista.find((s) => !s.validDateTo) || lista[0];
       const describir = (s) => {
         const etiqueta = [s.address, s.municipality, s.province].filter(Boolean).join(', ') || 'Suministro';
         const baja = fechaBaja(s) ? ` (de baja desde el ${fechaEs(fechaBaja(s))})` : (s.validDateTo ? ' (de baja)' : '');
@@ -2160,7 +2195,9 @@
         if (s) content.querySelector('#lfDdSuministroInfo').textContent = describir(s);
       });
       content.querySelector('#lfDdElegir').addEventListener('click', () => {
-        responder(lista[selector.selectedIndex] || null);
+        const seleccionado = lista[selector.selectedIndex] || null;
+        if (seleccionado) estado.suministro = claveSuministro(seleccionado);
+        responder(seleccionado);
       });
       content.querySelector('#lfDdCancelar').addEventListener('click', cerrar);
     }
