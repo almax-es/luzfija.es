@@ -20,7 +20,10 @@ Tesseract.js 7.0.0 - Apache License 2.0
 Tesseract.js-core 7.0.0 - Apache License 2.0
   Copyright Tesseract.js-core contributors (https://github.com/naptha/tesseract.js-core),
   including Tesseract OCR (https://github.com/tesseract-ocr/tesseract)
-  Files: tesseract-core/tesseract-core.wasm, tesseract-core/tesseract-core.wasm.js
+  Files: tesseract-core/tesseract-core.wasm, tesseract-core/tesseract-core.wasm.js,
+         tesseract-core/tesseract-core-lstm.wasm.js,
+         tesseract-core/tesseract-core-simd-lstm.wasm.js,
+         tesseract-core/tesseract-core-relaxedsimd-lstm.wasm.js
 
 Tesseract trained data (Spanish) - Apache License 2.0
   Copyright tesseract-ocr contributors (https://github.com/tesseract-ocr)

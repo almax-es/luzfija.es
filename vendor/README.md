@@ -208,8 +208,8 @@ de GoatCounter. **Al anadir o actualizar una libreria, actualizar tambien este f
 
 - **Archivos:**
   - `THIRD-PARTY-LICENSES.txt`
-    - **SHA-256:** `eb23b2b674299a39ebe59adf7cc55b7a34ca7abfa2897159f0b7eeedd6d11a23`
-    - **Tamaño:** 15.72 KB
+    - **SHA-256:** `0999e3cf798058e600a1d6e5042786b91014d9193b1afc62a23e15ea462303b3`
+    - **Tamaño:** 15.89 KB
   - `tesseract/tesseract.min.js.LICENSE.txt`
     - **SHA-256:** `cdf963ced7d25a0f98901a547647b4d6e2dbe0197fd78c87a059a87b0e542fe2`
     - **Tamaño:** 149 bytes

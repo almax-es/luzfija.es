@@ -9,16 +9,16 @@
  * lf-config.js - Configuración centralizada de valores regulados
  * 
  * Este archivo contiene todos los valores que pueden cambiar por legislación.
- * Referencias revisadas: 30/09/2026
+ * Salvaguardas de IVA e IEE comprobadas el 16/11/2026.
  *
  * Referencias legales:
  * - Bono social: RD 897/2017 + RDL 7/2026 (financiación: 9,011295 EUR/CUPS/año vigente desde 01/07/2026)
- * - IEE: Ley 38/1992 Art. 99 + RDL 7/2026, RDL 18/2026 y RDL 25/2026. Agosto y septiembre (RDL 18/2026) y
- *   octubre (sin medida en el RDL 25/2026) al tipo general. RDL 25/2026 arts. 20-21: noviembre al 0,5% si
- *   la variacion anual del IPC de Electricidad (subclase 04.5.1.0) de septiembre supera el 15%; diciembre,
- *   igual con el de octubre. Agosto de 2026: 9,2%.
- * - IVA: Ley 37/1992 + RDL 7/2026, RDL 10/2026, RDL 18/2026 y RDL 25/2026 (arts. 18-19: 10% en noviembre
- *   o diciembre para contratos <= 10 kW y vulnerables severos, con la misma condicion de IPC que el IEE)
+ * - IEE: Ley 38/1992, art. 99, y RDL 7/2026, 18/2026 y 25/2026.
+ * - IVA: Ley 37/1992 y RDL 7/2026, 10/2026, 18/2026 y 25/2026.
+ *   En Península y Baleares se aplican IVA (21%) e IEE (5,11269632%) de agosto a diciembre de 2026.
+ *   El RDL 25/2026 solo contempla rebajas en noviembre y diciembre. Los IPC anuales de electricidad
+ *   (subclase 04.5.1.0) de septiembre (11,4%) y octubre (11,1%), que deciden esos dos meses,
+ *   quedaron por debajo del umbral del 15% de los arts. 18 a 21 del RDL 25/2026.
  * - IGIC: texto refundido del Decreto Legislativo canario 1/2025 (BOC-j-2025-90249; deroga los arts. 51, 52 y 54
  *   de la Ley 4/2012): 0% vivienda ≤10kW (art. 33.Uno.22.º), 3% otros (art. 34.Uno.a), redaccion del
  *   Decreto-ley 3/2026, BOE-A-2026-12302) y 7% contador (tipo general, art. 32.1).
@@ -165,7 +165,7 @@
 
   const LF_CONFIG = {
     // ═══════════════════════════════════════════════════════════════════
-    // VERSIÓN Y METADATOS
+    // VERSIÓN Y FECHA DEL ÚLTIMO CAMBIO DE VALORES
     // ═══════════════════════════════════════════════════════════════════
     version: '2026.08',
     ultimaActualizacion: '2026-08-19',

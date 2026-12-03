@@ -31,13 +31,13 @@ describe('CI workflow hardening', () => {
       '.github/workflows/factura-e2e.yml'
     ];
     const expectedPins = new Map([
-      ['actions/checkout', ['d23441a48e516b6c34aea4fa41551a30e30af803', 'v6.1.0']],
-      ['actions/setup-node', ['249970729cb0ef3589644e2896645e5dc5ba9c38', 'v6.5.0']],
-      ['actions/setup-python', ['ece7cb06caefa5fff74198d8649806c4678c61a1', 'v6.3.0']],
+      ['actions/checkout', ['3d3c42e5aac5ba805825da76410c181273ba90b1', 'v7.0.1']],
+      ['actions/setup-node', ['8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce', 'v7.2.0']],
+      ['actions/setup-python', ['6d4fd22b20465ccc0f7354476588e8df7c9ca0e0', 'v7.1.0']],
       ['actions/configure-pages', ['45bfe0192ca1faeb007ade9deae92b16b8254a0d', 'v6.0.0']],
       ['actions/upload-pages-artifact', ['fc324d3547104276b827a68afc52ff2a11cc49c9', 'v5.0.0']],
-      ['actions/deploy-pages', ['cd2ce8fcbc39b97be8ca5fce6e763baed58fa128', 'v5.0.0']],
-      ['browser-actions/setup-chrome', ['2e1d749697dd1612b833dba4a722266286fbefcd', 'v2.1.2']]
+      ['actions/deploy-pages', ['368f82528645a54fb793d4d04e342629a3f51346', 'v5.0.1']],
+      ['browser-actions/setup-chrome', ['48ad923757ca74d66703209fe939badbdf80f2f4', 'v2.2.0']]
     ]);
 
     for (const relativePath of workflows) {
