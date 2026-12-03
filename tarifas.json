@@ -2339,26 +2339,6 @@
       "requiereFV": false
     },
     {
-      "nombre": "Holaluz 3P",
-      "cPunta": 0.276,
-      "cLlano": 0.196,
-      "cValle": 0.176,
-      "p1": 0.12,
-      "p2": 0.12,
-      "web": "https://www.holaluz.com/luz/tarifas-luz/",
-      "tipo": "3P",
-      "incluyeServiciosAjuste": true,
-      "fv": {
-        "exc": 0.0,
-        "tipo": "NO COMPENSA",
-        "tope": "—",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false
-    },
-    {
       "nombre": "TE A Tu Aire Programa Tu Ahorro +4000 3P",
       "cPunta": 0.282672,
       "cLlano": 0.21303,
@@ -2379,6 +2359,26 @@
       },
       "requiereFV": false,
       "minConsumoAnualExclusivo": 4000.0
+    },
+    {
+      "nombre": "Holaluz 3P",
+      "cPunta": 0.286,
+      "cLlano": 0.206,
+      "cValle": 0.186,
+      "p1": 0.12,
+      "p2": 0.12,
+      "web": "https://www.holaluz.com/luz/tarifas-luz/",
+      "tipo": "3P",
+      "incluyeServiciosAjuste": true,
+      "fv": {
+        "exc": 0.0,
+        "tipo": "NO COMPENSA",
+        "tope": "—",
+        "bv": false,
+        "reglaBV": "NO APLICA",
+        "precioBV": 0.0
+      },
+      "requiereFV": false
     },
     {
       "nombre": "Iner Coche Eléctrico 3P",
@@ -2565,5 +2565,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2026-12-03T10:10:02.983Z"
+  "updatedAt": "2026-12-03T10:29:32.635Z"
 }
