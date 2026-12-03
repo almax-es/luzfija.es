@@ -253,7 +253,7 @@ describe('PVPC Engine (js/pvpc.js)', () => {
 
     const result = await global.window.LF.pvpc.obtenerPVPC_LOCAL({
       zonaFiscal: 'Peninsula', p1: 3.45, p2: 3.45, dias: 1,
-      cPunta: 10, cLlano: 10, cValle: 10
+      cPunta: 0, cLlano: 0, cValle: 30
     });
 
     expect(result).toBeDefined();
@@ -263,6 +263,45 @@ describe('PVPC Engine (js/pvpc.js)', () => {
     // y dejar las llano como P2 daria (8*1 + 8*3)/16 = 2,0 igualmente (Codex, 26/08/2026).
     expect(result.precioPunta).toBe(0);
     expect(result.precioLlano).toBe(0);
+    expect(result.precioValle).toBeCloseTo(2.0, 6);
+
+    vi.useRealTimers();
+  });
+
+  it('PVPC estandar no valora a 0 EUR/kWh un periodo con consumo y sin horas de referencia (festivo)', async () => {
+    vi.setSystemTime(new Date('2026-01-07T12:00:00Z'));
+    global.fetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        ...pvpcIdentity(8741, 'Europe/Madrid'),
+        days: { '2026-01-06': generateMockDayPrices(3, 2, 1, '2026-01-06') }
+      })
+    });
+
+    const result = await global.window.LF.pvpc.obtenerPVPC_LOCAL({
+      zonaFiscal: 'Peninsula', p1: 3.45, p2: 3.45, dias: 1,
+      cPunta: 10, cLlano: 10, cValle: 10
+    });
+
+    expect(result).toBeNull();
+
+    vi.useRealTimers();
+  });
+
+  it('PVPC estandar sigue calculando si el periodo sin horas de referencia no tiene consumo', async () => {
+    vi.setSystemTime(new Date('2026-01-07T12:00:00Z'));
+    global.fetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        ...pvpcIdentity(8741, 'Europe/Madrid'),
+        days: { '2026-01-06': generateMockDayPrices(3, 2, 1, '2026-01-06') }
+      })
+    });
+
+    const result = await global.window.LF.pvpc.obtenerPVPC_LOCAL({
+      zonaFiscal: 'Peninsula', p1: 3.45, p2: 3.45, dias: 1,
+      cPunta: 0, cLlano: 0, cValle: 30
+    });
     expect(result.precioValle).toBeCloseTo(2.0, 6);
 
     vi.useRealTimers();

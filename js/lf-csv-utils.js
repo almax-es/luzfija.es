@@ -1159,7 +1159,11 @@
     if (!tieneDia && !tieneAnyo) {
       if (tieneHora) {
         // Solo hora (h:mm, hh:mm:ss, h:mm AM/PM, [h]:mm): fraccion de dia, en reloj de 24 horas.
-        const minutos = Math.round(serial * 1440);
+        // Una celda fecha+hora con formato de solo hora muestra la hora del dia: sin [h] (horas
+        // acumuladas) la parte entera del serial son dias, no horas ("1087009:00" se leia como hora 10).
+        const acumulada = /\[h+\]/i.test(original);
+        const minutosTotales = Math.round(serial * 1440);
+        const minutos = acumulada || serial < 1 ? minutosTotales : minutosTotales % 1440;
         return `${dos(Math.floor(minutos / 60))}:${dos(minutos % 60)}`;
       }
       // Sin dia, anho ni hora: "mmm" o "mmmm" son un mes. "mm:ss", "[mm]:ss" o "[ss]" son minutos

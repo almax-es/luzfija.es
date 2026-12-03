@@ -891,6 +891,18 @@ const PEAJES_POT_DIA = window.LF_CONFIG?.peajesPotenciaPVPC ?? { diasAnio: 365, 
           throw new Error('No hay datos para el periodo');
         }
         
+        // Con CSV horario las medias solo rellenan huecos y ya tienen su propio guard más abajo.
+        if (!consumosHorarios) {
+          const periodosSinMedia = [
+            [cPunta, countPunta, 'P1'],
+            [cLlano, countLlano, 'P2'],
+            [cValle, countValle, 'P3']
+          ].filter(([kwh, count]) => kwh > 0 && count === 0).map(([, , periodo]) => periodo);
+          if (periodosSinMedia.length > 0) {
+            throw new Error(`PVPC incompleto: faltan medias válidas para ${periodosSinMedia.join(', ')}`);
+          }
+        }
+
         const precioP1 = countPunta > 0 ? sumPunta / countPunta : 0;
         const precioP2 = countLlano > 0 ? sumLlano / countLlano : 0;
         const precioP3 = countValle > 0 ? sumValle / countValle : 0;

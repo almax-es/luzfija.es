@@ -90,6 +90,10 @@
     if (source === '/js/tracking.js' ||
         source === '/js/frame-guard.js' ||
         source === '/js/index-extra.js' ||
+        // Uso perezoso con guard (ARRANQUE-CARGA.md 3.1): sin ellos se oculta el botón de Datadis
+        // o vuelve el toast de importación, y la calculadora sigue operativa.
+        source === '/js/lf-datadis.js' ||
+        source === '/js/lf-csv-report.js' ||
         source === '/vendor/goatcounter/count.js' ||
         source === '/js/aecc-banner.js') return true;
     return source.startsWith('/vendor/pdfjs/') ||
