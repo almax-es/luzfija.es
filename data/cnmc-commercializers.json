@@ -2,7 +2,7 @@
   "_meta": {
     "schema": 1,
     "source": "https://sede.cnmc.gob.es/listado/censo/2",
-    "syncedAt": "2026-11-30",
+    "syncedAt": "2026-12-03",
     "count": 956,
     "sourceRows": 959,
     "duplicateCodes": [
@@ -879,7 +879,7 @@
       "website": "https://www.jovenergia.es/"
     },
     "R2-1066": {
-      "name": "RDG COMERCIALIZADORA GALEGA DE ENERXÍA, S.A.",
+      "name": "RDG COMERCIALIZADORA GALEGA DE ENERXÍA, S.A.U.",
       "phone": "900 877 550",
       "website": "https://rdgcomercializadora.gal/"
     },
@@ -1207,8 +1207,8 @@
     },
     "R2-1132": {
       "name": "SHIRYU ENERGIA, S.L.",
-      "phone": "900 377 565",
-      "website": "http://www.shiryu-energia.com/"
+      "phone": "900 433 009",
+      "website": "http://www.elyonenergia.es/"
     },
     "R2-1133": {
       "name": "ASTEN RENOVABLES, S.L.U.",
