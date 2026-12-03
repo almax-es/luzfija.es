@@ -332,7 +332,7 @@
       "web": "https://visalia.es/luz/tarifas-flash/",
       "tipo": "1P",
       "requisitos": "Permanencia de 12 meses.",
-      "promo": "Primer mes gratis.",
+      "promo": "Primer mes de energía gratis.",
       "incluyeServiciosAjuste": true,
       "fv": {
         "exc": 0.03,
@@ -2565,5 +2565,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2026-12-03T11:17:23.721Z"
+  "updatedAt": "2026-12-03T11:51:56.626Z"
 }
