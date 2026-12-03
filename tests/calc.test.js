@@ -251,6 +251,51 @@ describe('Motor de Cálculo (lf-calc.js)', () => {
     expect(resultado.esMejor).toBe(false);
   });
 
+  it('No infravalora una tarifa sin SSAA cuando el modulo lf-ssaa.js no se ha cargado', async () => {
+    const ssaaModulo = window.LF.ssaa;
+    const tarifaSinSsaa = {
+      nombre: 'Sin SSAA y sin modulo',
+      p1: 0.10, p2: 0.10,
+      cPunta: 0.10, cLlano: 0.10, cValle: 0.10,
+      tipo: '1P',
+      incluyeServiciosAjuste: false,
+      esPVPC: false
+    };
+    const tarifaConSsaa = { ...tarifaSinSsaa, nombre: 'Con SSAA', incluyeServiciosAjuste: true };
+    window.LF.cachedTarifas = [tarifaSinSsaa, tarifaConSsaa];
+    delete window.LF.ssaa;
+
+    try {
+      await window.LF.calculateLocal({
+        p1: 4,
+        p2: 4,
+        dias: 30,
+        cPunta: 100,
+        cLlano: 0,
+        cValle: 0,
+        zonaFiscal: 'Península',
+        viviendaCanarias: false,
+        solarOn: false,
+        exTotal: 0,
+        bvSaldo: 0,
+        bonoSocialOn: false,
+        bonoSocialTipo: 'vulnerable',
+        bonoSocialLimite: 1587,
+        fechaYmd: '2026-03-20'
+      });
+    } finally {
+      window.LF.ssaa = ssaaModulo;
+    }
+
+    const sin = window.LF.state.rows.find((r) => r.nombre === tarifaSinSsaa.nombre);
+    const con = window.LF.state.rows.find((r) => r.nombre === tarifaConSsaa.nombre);
+    expect(sin.dataUnavailable).toBe(true);
+    expect(sin.ssaaUnavailableReason).toBe('module-unavailable');
+    expect(sin.totalNum).toBe(Number.POSITIVE_INFINITY);
+    expect(con.dataUnavailable).toBeFalsy();
+    expect(Number.isFinite(con.totalNum)).toBe(true);
+  });
+
   it('Mantiene el régimen general actual aunque cambie la fecha del periodo en Península <10kW', async () => {
     const tarifaTest = {
       nombre: "Tarifa BOE",

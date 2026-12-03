@@ -577,7 +577,11 @@
 
     // Renderizar lista (grid 2 columnas)
     function renderizarLista(datos, esHoy) {
-      const { entries, nowIdx, precioActual, precioMin, precioMax, idxMin, idxMax } = datos;
+      const { entries, precioMin, precioMax, idxMin, idxMax } = datos;
+      // La lista de hoy se cachea por dia: la hora actual se resuelve en cada pintado, o al
+      // reabrir el modal horas despues seguiria rotulando como "ahora" el precio de la primera apertura.
+      const nowIdx = esHoy ? __pvpcFindNowIndex(entries) : datos.nowIdx;
+      const precioActual = esHoy ? (entries[nowIdx] ? entries[nowIdx].price : null) : datos.precioActual;
 
       // Actualizar cabecera
       if (esHoy) {

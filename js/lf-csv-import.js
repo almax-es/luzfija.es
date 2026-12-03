@@ -603,8 +603,13 @@
     return `<div id="csvImportNotices" role="note" style="margin-bottom:16px; padding:12px 14px; border:1px solid var(--border); border-radius:10px; background:rgba(99,102,241,.08); color:var(--text); font-size:12px; line-height:1.5;"><strong>Avisos al leer el archivo</strong><ul style="margin:6px 0 0 0; padding-left:18px;">${items}</ul></div>`;
   }
 
+  // Solo una vista previa a la vez: CSV y Datadis pueden terminar casi a la vez y dos modales
+  // abiertos se pisan el foco, el bloqueo de scroll y el estado que cada uno aplica.
+  let cancelarPreviewAbierta = null;
+
   function mostrarPreviewCSV(resultado) {
     window.LF = window.LF || {};
+    if (cancelarPreviewAbierta) cancelarPreviewAbierta();
 
     // ⭐ PVPC PERIODO: con curva horaria real, por defecto usa precios del período importado.
     const __prevPvpcPeriodo = window.LF.pvpcPeriodoCSV === true;
@@ -829,6 +834,7 @@
     let __csvCloseOnBackdrop = null;
 
     const closeCSVModal = () => {
+      if (cancelarPreviewAbierta === cancelCSVModal) cancelarPreviewAbierta = null;
       if (__csvCloseOnEsc) document.removeEventListener('keydown', __csvCloseOnEsc);
       if (__csvCloseOnBackdrop) modal.removeEventListener('click', __csvCloseOnBackdrop);
       if (typeof __csvFocusTrapCleanup === 'function') __csvFocusTrapCleanup();
@@ -849,6 +855,8 @@
     };
 
 
+    cancelarPreviewAbierta = cancelCSVModal;
+
     // Cerrar con X (sin aplicar)
     btnCerrarX?.addEventListener('click', cancelCSVModal);
 
@@ -858,11 +866,11 @@
       target?.focus?.();
     }, 0);
 
-    const btnAplicar = document.getElementById('btnAplicarCSV');
-    const btnAplicarTexto = document.getElementById('btnAplicarTexto');
+    const btnAplicar = content.querySelector('#btnAplicarCSV');
+    const btnAplicarTexto = content.querySelector('#btnAplicarTexto');
 
     if (resultado.tieneExcedentes) {
-      const checkboxExcedentes = document.getElementById('csvAplicarExcedentes');
+      const checkboxExcedentes = content.querySelector('#csvAplicarExcedentes');
       if (checkboxExcedentes && btnAplicarTexto) {
         btnAplicarTexto.textContent = checkboxExcedentes.checked ? '✓ Aplicar con excedentes' : '✓ Aplicar solo consumos';
         checkboxExcedentes.addEventListener('change', () => {
@@ -897,7 +905,7 @@
         const solarCheckbox = document.getElementById('solarOn');
         let debeAplicarExcedentes = false;
         if (resultado.tieneExcedentes) {
-          const checkboxExcedentes = document.getElementById('csvAplicarExcedentes');
+          const checkboxExcedentes = content.querySelector('#csvAplicarExcedentes');
           debeAplicarExcedentes = checkboxExcedentes ? checkboxExcedentes.checked : false;
         }
 
@@ -943,7 +951,7 @@
           : null;
 
         // Guardar si el usuario ha elegido los precios del período importado.
-        const pvpcPeriodoCheckbox = document.getElementById('csvPvpcPeriodo');
+        const pvpcPeriodoCheckbox = content.querySelector('#csvPvpcPeriodo');
         window.LF.pvpcPeriodoCSV = importedCurve
           ? (pvpcPeriodoCheckbox ? pvpcPeriodoCheckbox.checked : true)
           : false;

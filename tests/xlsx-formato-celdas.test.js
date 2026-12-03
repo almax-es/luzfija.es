@@ -180,6 +180,22 @@ describe('xlsxRowsFromSheet', () => {
     expect(resultado[2]).toBe('13:00');
   });
 
+  it('una celda fecha+hora con formato solo de hora entrega la hora del dia, no los dias acumulados', () => {
+    const base = serie(2025, 10, 20);
+    const sheet = {
+      '!ref': 'A1:D2',
+      A1: { t: 's', v: 'A' }, B1: { t: 's', v: 'B' }, C1: { t: 's', v: 'C' }, D1: { t: 's', v: 'D' },
+      A2: { t: 'n', v: base + 1 / 24, z: 'hh:mm' },
+      B2: { t: 'n', v: base + 13 / 24, z: 'h:mm AM/PM' },
+      C2: { t: 'n', v: base, z: 'hh:mm' },
+      D2: { t: 'n', v: base + 1, z: '[h]:mm' }
+    };
+    const resultado = filas(sheet)[1];
+    expect(resultado.slice(0, 3)).toEqual(['01:00', '13:00', '00:00']);
+    // [h] acumula horas de verdad: el serial entero sigue contando.
+    expect(resultado[3]).toBe(`${(base + 1) * 24}:00`);
+  });
+
   it('las celdas vacias materializadas (stubs) y las combinadas no desplazan ni cambian nada', () => {
     const sheet = {
       '!ref': 'A1:C3',

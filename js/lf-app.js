@@ -1064,7 +1064,9 @@
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.getRegistrations().then(registrations => {
       registrations.forEach(registration => {
-        if (!registration.active || registration.active.scriptURL.includes('Unknown')) {
+        // Una primera instalación en curso aún no tiene worker activo: cancelarla reiniciaría la descarga.
+        const worker = registration.active || registration.waiting || registration.installing;
+        if (!worker || worker.scriptURL.includes('Unknown')) {
           registration.unregister();
         }
       });

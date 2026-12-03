@@ -18,6 +18,13 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # Un push o dispatch posterior cancela los tests aun en curso de la misma rama: sin esto, un
+    # run antiguo cuyos tests terminan despues del nuevo desplegaria detras y dejaria produccion
+    # en un commit y un CACHE_VERSION anteriores. Solo afecta a este job: un despliegue ya
+    # iniciado no se cancela (su grupo es github-pages-*, sin cancel-in-progress).
+    concurrency:
+      group: tests-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

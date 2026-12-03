@@ -1303,9 +1303,13 @@
       // Coste aceptado: si el usuario cambia de seleccion antes de que termine, este render
       // abandonado descarga tambien el año anterior (~58 KB gzip en Peninsula) que antes no
       // llegaba a pedir. No se pinta: los `_rerenderToken` de abajo lo descartan.
-      const prevYearPromise = PVPC_STATS
-        .loadYearData(Number(state.geo), Number(state.year) - 1, state.type)
-        .catch(() => null);
+      // Antes del primer año del dataset no hay nada que pedir: 12 peticiones 404 por render y un
+      // "parcial" falso en la media móvil de 2021.
+      const prevYearPromise = Number(state.year) - 1 < DATASET_MIN_YEAR
+        ? Promise.resolve(null)
+        : PVPC_STATS
+          .loadYearData(Number(state.geo), Number(state.year) - 1, state.type)
+          .catch(() => null);
 
       let yearData;
       try {

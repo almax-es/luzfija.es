@@ -132,6 +132,36 @@ describe('anonymizeSampleText', () => {
     expect(out).toContain('"2025/10/01";"01:00";"0,282";Real');
   });
 
+  it('oculta un CUPS, DNI o telefono pegado a un guion bajo (nombres normalizados)', () => {
+    const out = report.anonymizeSampleText([
+      'cups_es0031300050554001gx0f;fecha',
+      'hoja_ES0031300050554001GX0F_2025',
+      'titular_12345678z;tel_612345678'
+    ].join('\n'));
+    for (const secret of ['0554001gx0f', '0554001GX0F', '12345678z', '612345678']) {
+      expect(out).not.toContain(secret);
+    }
+    expect(out).toContain('cups_[CUPS];fecha');
+    expect(out).toContain('hoja_[CUPS]_2025');
+  });
+
+  it('oculta "Etiqueta: valor" aunque la fila tenga mas de tres celdas', () => {
+    const out = report.anonymizeSampleText(
+      'Titular: Juan Pérez;Dirección: Calle Mayor 5;Población: Zaragoza;Tarifa: 2.0TD'
+    );
+    for (const secret of ['Juan', 'Pérez', 'Mayor', 'Zaragoza']) expect(out).not.toContain(secret);
+    expect(out).toContain('Tarifa: 2.0TD');
+  });
+
+  it('en una fila ancha una cabecera sin valor sigue marcando la columna como personal', () => {
+    const out = report.anonymizeSampleText([
+      'CUPS;Titular;Fecha;Hora;Consumo_kWh',
+      'ES0031300050554001GX0F;Ana López;01/10/2025;1;0,2'
+    ].join('\n'));
+    expect(out.split('\n')[0]).toBe('CUPS;Titular;Fecha;Hora;Consumo_kWh');
+    expect(out.split('\n')[1]).toBe('[CUPS];[oculto];01/10/2025;1;0,2');
+  });
+
   it('oculta las fichas etiqueta;valor de las cabeceras de Excel y las direcciones', () => {
     const out = report.anonymizeSampleText([
       'Titular;Juan Pérez García',

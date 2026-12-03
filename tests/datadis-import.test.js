@@ -11,6 +11,18 @@ import { JSDOM } from 'jsdom';
  * Ninguna prueba toca la red.
  */
 
+// Varios escenarios dependen del mes en curso (meses de invierno o de sol sin excedentes, ultimo
+// mes publicado): sin fijar la fecha fallaban en enero, mayo y agosto de 2027. Se fija al cargar el
+// fichero (hay `new Date()` evaluados al declarar los describe) y de nuevo antes de cada test, porque
+// algunos escenarios restauran los timers reales al terminar. Los que necesitan otra fecha la fijan ellos.
+const FECHA_FIJA = new Date(2026, 11, 3, 12);
+vi.useFakeTimers({ toFake: ['Date'] });
+vi.setSystemTime(FECHA_FIJA);
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(FECHA_FIJA);
+});
+
 // ---- Entorno minimo (mismo patron que csv-import.test.js) ----
 class MockFileReader {
   readAsText(file) {

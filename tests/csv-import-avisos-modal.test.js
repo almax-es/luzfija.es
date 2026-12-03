@@ -90,3 +90,44 @@ describe('Avisos de la importacion CSV de la home dentro de la vista previa', ()
     expect(parsed.warnings.join(' ')).not.toMatch(/Se descartaron/);
   });
 });
+
+describe('Una sola vista previa de importacion abierta a la vez', () => {
+  beforeAll(async () => {
+    await import('../js/lf-utils.js');
+    window.LF = window.LF || {};
+    window.LF.toast = window.LF.toast || vi.fn();
+    await import('../js/lf-csv-utils.js');
+    await import('../js/lf-csv-import.js');
+  });
+
+  const resultado = (punta, formato) => ({
+    ok: true, formato, dias: 2, punta, llano: 1, valle: 1, totalKwh: punta + 2,
+    porcentajes: { punta: 50, llano: 25, valle: 25 }, datosReales: 0, datosEstimados: 0, horasTotales: 0,
+    consumosHorarios: null, warnings: []
+  });
+
+  beforeEach(() => {
+    document.body.innerHTML = '<input id="dias"><input id="cPunta"><input id="cLlano"><input id="cValle">';
+    window.LF.pvpcPeriodoCSV = false;
+  });
+
+  it('abrir una segunda vista previa cierra la primera y su boton aplica los datos de la segunda', () => {
+    window.LF.mostrarPreviewCSV(resultado(111, 'CSV'));
+    window.LF.mostrarPreviewCSV(resultado(222, 'Datadis'));
+
+    expect(document.querySelectorAll('.modal-overlay')).toHaveLength(1);
+    expect(document.querySelectorAll('#btnAplicarCSV')).toHaveLength(1);
+
+    document.getElementById('btnAplicarCSV').click();
+    expect(document.getElementById('cPunta').value).toBe('222');
+  });
+
+  it('cerrar la segunda vista previa no deja una primera huerfana con otros datos', () => {
+    window.LF.mostrarPreviewCSV(resultado(111, 'CSV'));
+    window.LF.mostrarPreviewCSV(resultado(222, 'Datadis'));
+    document.getElementById('btnCerrarCSVX').click();
+
+    expect(document.querySelectorAll('.modal-overlay')).toHaveLength(0);
+    expect(document.getElementById('cPunta').value).toBe('');
+  });
+});

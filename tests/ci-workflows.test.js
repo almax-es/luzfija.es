@@ -23,6 +23,16 @@ describe('CI workflow hardening', () => {
     expect(step).toContain('exit 1');
     expect(step).toContain('/actions/workflows/tests.yml/dispatches');
   });
+  it('cancela los tests antiguos de la misma rama sin cancelar nunca un despliegue en curso', () => {
+    const workflow = readRepoFile('.github/workflows/tests.yml');
+    const testJob = workflow.slice(workflow.indexOf('\n  test:'), workflow.indexOf('\n  build_pages:'));
+    expect(testJob).toMatch(/concurrency:\s+group: tests-\$\{\{ github\.ref \}\}\s+cancel-in-progress: true/);
+
+    const deployJob = workflow.slice(workflow.indexOf('\n  deploy_pages:'));
+    expect(deployJob).toMatch(/group: github-pages-\$\{\{ github\.ref \}\}\s+cancel-in-progress: false/);
+    // Un `concurrency` a nivel de workflow cancelaria tambien el despliegue.
+    expect(workflow.slice(0, workflow.indexOf('\njobs:'))).not.toContain('concurrency:');
+  });
   it('fija todas las actions de GitHub a SHAs completos con versión legible', () => {
     const workflows = [
       '.github/workflows/cnmc-commercializers.yml',

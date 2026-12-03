@@ -164,6 +164,23 @@ describe('Early first-party error bootstrap', () => {
     }]);
   });
 
+  it.each(['/js/lf-datadis.js?v=20261203-101657', '/js/lf-csv-report.js?v=20261203-101657'])(
+    'registra el fallo de %s sin solicitar recuperación: su ausencia solo oculta una función opcional',
+    (src) => {
+      const isolatedWindow = isolatedPage('');
+
+      failScript(isolatedWindow, src);
+
+      expect(isolatedWindow.__LF_PENDING_INIT_RECOVERY).toBeUndefined();
+      expect(isolatedWindow.__LF_EARLY_ERRORS).toEqual([{
+        kind: 'script-load',
+        source: src.split('?')[0],
+        line: 0,
+        col: 0
+      }]);
+    }
+  );
+
   it('registra el fallo de frame-guard sin recargar: sin él la página abierta normalmente funciona igual', () => {
     const isolatedWindow = isolatedPage('');
 

@@ -203,16 +203,20 @@
     return s.replace(/^["'\s]+/, '').replace(/[_]+/g, ' ');
   }
 
+  // Sin \b: "_" cuenta como carácter de palabra y un CUPS pegado a un guion bajo
+  // ("cups_es0021...", nombres normalizados) escapaba. Sin lookbehind por compatibilidad con Safari antiguo.
   function maskPatterns(text) {
+    const noAlnum = '(^|[^A-Za-z0-9])';
+    const noAlnumAfter = '(?![A-Za-z0-9])';
     return String(text ?? '')
       // CUPS: ES + 16 digitos + 2 letras de control (+ sufijo opcional); se acepta con espacios.
-      .replace(/\bES\s?\d{4}\s?\d{4}\s?\d{4}\s?\d{4}\s?[A-Z]{2}(?:\s?\d[A-Z0-9]?)?\b/gi, '[CUPS]')
-      .replace(/\bES[0-9A-Z]{16,22}\b/gi, '[CUPS]')
-      .replace(/\bES\d{2}(?:[ -]?\d{4}){5}\b/gi, '[IBAN]')
+      .replace(new RegExp(`${noAlnum}ES\\s?\\d{4}\\s?\\d{4}\\s?\\d{4}\\s?\\d{4}\\s?[A-Z]{2}(?:\\s?\\d[A-Z0-9]?)?${noAlnumAfter}`, 'gi'), '$1[CUPS]')
+      .replace(new RegExp(`${noAlnum}ES[0-9A-Z]{16,22}${noAlnumAfter}`, 'gi'), '$1[CUPS]')
+      .replace(new RegExp(`${noAlnum}ES\\d{2}(?:[ -]?\\d{4}){5}${noAlnumAfter}`, 'gi'), '$1[IBAN]')
       .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, '[email]')
-      .replace(/\b[XYZ][-\s]?\d{7}[-\s]?[A-HJ-NP-TV-Z]\b/gi, '[DNI]')
-      .replace(/\b\d{8}[-\s]?[A-HJ-NP-TV-Z]\b/gi, '[DNI]')
-      .replace(/(?:\+34[\s-]?)?\b[6789]\d{2}[\s-]?\d{3}[\s-]?\d{3}\b/g, '[teléfono]');
+      .replace(new RegExp(`${noAlnum}[XYZ][-\\s]?\\d{7}[-\\s]?[A-HJ-NP-TV-Z]${noAlnumAfter}`, 'gi'), '$1[DNI]')
+      .replace(new RegExp(`${noAlnum}\\d{8}[-\\s]?[A-HJ-NP-TV-Z]${noAlnumAfter}`, 'gi'), '$1[DNI]')
+      .replace(new RegExp(`${noAlnum}(?:\\+34[\\s-]?)?[6789]\\d{2}[\\s-]?\\d{3}[\\s-]?\\d{3}${noAlnumAfter}`, 'g'), '$1[teléfono]');
   }
 
   // Celda que empieza por una etiqueta personal: conserva la etiqueta y oculta el resto
@@ -249,6 +253,10 @@
           labelled = true;
           return maskLabelledCell(cell);
         }
+        // "Titular: Juan" en una fila ancha es un dato, no una cabecera de columna.
+        const raw = String(cell);
+        const colon = raw.indexOf(':');
+        if (colon !== -1 && raw.slice(colon + 1).trim()) return maskLabelledCell(cell);
         labelCols.push(idx);
         return cell;
       }
