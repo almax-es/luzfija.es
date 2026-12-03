@@ -351,7 +351,10 @@
   //   UFD (Naturgy) "consumptions.xlsx" MENSUAL (14/11/2026, implementado sin el fichero, desde
   //     la cabecera y la muestra del aviso): hoja consumptions, CUPS;Fecha (MM/AAAA);Consumo (kWh);
   //     P1 (kWh);P2 (kWh);P3 (kWh);Metodo de obtencion ("Estimado" en la muestra). Un mes por
-  //     fila, sin excedentes. isMonthlyPeriodColumnsFormat(); tests/csv-hardening.test.js.
+  //     fila, sin excedentes. isMonthlyPeriodColumnsFormat(); tests/csv-ufd-mensual.test.js.
+  //   i-DE "consumo_electricidad.csv" (02/12/2026, archivo confirmado):
+  //     mes;potencia_punta_kW;potencia_valle_kW;consumo_punta_kWh;consumo_llano_kWh;consumo_valle_kWh
+  //     Mes YYYY-MM, filas sin ordenar, potencia sin usar y sin excedentes. tests/csv-parsing.test.js.
   const HEADER_ALIASES = {
     fecha: [
       'fecha', 'date', 'dia', 'fecha_lectura', 'fecha_consumo', 'dia_lectura',
@@ -602,6 +605,26 @@
       && (set.has('energia_vertida_kwh') || set.has('energia_generada_kwh') || set.has('energia_autoconsumida_kwh'));
   }
 
+  function avisoMesesSinFila(seenMonths, currentMonth) {
+    // Solo meses cerrados entre los extremos declarados en el archivo.
+    const months = [...seenMonths].sort();
+    if (months.length < 2) return '';
+    let [year, month] = months[0].split('-').map(Number);
+    const last = months[months.length - 1];
+    const missing = [];
+    for (let guard = 0; guard < 1200; guard++) {
+      month += 1;
+      if (month > 12) { month = 1; year += 1; }
+      const key = `${year}-${String(month).padStart(2, '0')}`;
+      if (key >= last || key >= currentMonth) break;
+      if (!seenMonths.has(key)) missing.push(key);
+    }
+    return missing.length
+      ? `Faltan en el fichero: ${listaMesesTexto(missing)}. ` +
+        'Sus días y consumos quedan fuera del cálculo, también la potencia y los demás cargos de esos días.'
+      : '';
+  }
+
   function parseDatadisMonthlyRows(rows, options = {}) {
     const headerRowIndex = Number.isFinite(options.headerRowIndex) ? options.headerRowIndex : 0;
     const separator = options.separator || null;
@@ -786,24 +809,8 @@
         'Con los tramos vacíos, el fichero no permite saber si faltan datos o si no hubo consumo (por ejemplo, con la vivienda vacía). ' +
         'Para comparar el periodo completo, descarga de Datadis el CSV horario.');
     }
-    // Solo se pueden echar en falta meses cerrados entre los extremos del fichero.
-    const mesesFila = [...seenMonths].sort();
-    const mesesSinFila = [];
-    if (mesesFila.length > 1) {
-      let [y, m] = mesesFila[0].split('-').map(Number);
-      const ultimo = mesesFila[mesesFila.length - 1];
-      for (let guard = 0; guard < 1200; guard++) {
-        m += 1;
-        if (m > 12) { m = 1; y += 1; }
-        const key = `${y}-${String(m).padStart(2, '0')}`;
-        if (key >= ultimo || key >= currentMonthKey) break;
-        if (!seenMonths.has(key)) mesesSinFila.push(key);
-      }
-    }
-    if (mesesSinFila.length > 0) {
-      warnings.push(`Faltan en el fichero: ${listaMesesTexto(mesesSinFila)}. ` +
-        'Sus días y consumos quedan fuera del cálculo, también la potencia y los demás cargos de esos días.');
-    }
+    const avisoHuecos = avisoMesesSinFila(seenMonths, currentMonthKey);
+    if (avisoHuecos) warnings.push(avisoHuecos);
     if (mesesSinCerrar.length > 0) {
       warnings.push(`Meses omitidos porque aún no han terminado: ${listaMesesTexto(mesesSinCerrar.sort())}. ` +
         'Sus datos y sus cargos diarios quedan fuera del cálculo.');
@@ -830,21 +837,25 @@
     };
   }
 
-  // ===== RESUMEN MENSUAL CON P1/P2/P3 EN COLUMNAS (UFD) =====
-  // UFD (Naturgy) "consumptions.xlsx" con granularidad mensual (14/11/2026, llego por el aviso
-  // de importacion fallida; implementado a partir de la cabecera y la muestra del aviso, sin el
-  // fichero): CUPS;Fecha (MM/AAAA);Consumo (kWh);P1 (kWh);P2 (kWh);P3 (kWh);Metodo de obtencion.
-  // Reutiliza el camino del Datadis mensual (`isDatadisMonthly`: un mes entero por fila, sin
-  // traza horaria), con tres diferencias: no trae excedentes, el mes en curso se descarta (no ha
-  // terminado y se contaria entero en los dias) y conserva el "Estimado" de la distribuidora.
+  // ===== RESUMEN MENSUAL CON P1/P2/P3 EN COLUMNAS (UFD, i-DE) =====
+  // Comparte con Datadis mensual la representacion de un mes entero por fila, sin traza horaria.
   // Solo con columnas etiquetadas en kWh: un "P1" sin unidad podria ser un importe.
-  const MONTHLY_PERIOD_COLUMNS = ['p1_kwh', 'p2_kwh', 'p3_kwh'];
+  const MONTHLY_PERIOD_LAYOUTS = [
+    { date: 'fecha', periods: ['p1_kwh', 'p2_kwh', 'p3_kwh'] },
+    { date: 'mes', periods: ['consumo_punta_kwh', 'consumo_llano_kwh', 'consumo_valle_kwh'] }
+  ];
+
+  function getMonthlyPeriodLayout(headersNorm) {
+    const layout = MONTHLY_PERIOD_LAYOUTS.find(({ date, periods }) =>
+      headersNorm.includes(date) && periods.every(name => headersNorm.includes(name))
+    );
+    // Con una columna de hora o de fecha-hora es una curva, no un resumen mensual.
+    if (!layout || headersNorm.some(h => HEADER_ALIASES.hora.includes(h) || HEADER_ALIASES.fechaHora.includes(h))) return null;
+    return layout;
+  }
 
   function isMonthlyPeriodColumnsFormat(headersNorm) {
-    const set = new Set(headersNorm);
-    if (!set.has('fecha') || !MONTHLY_PERIOD_COLUMNS.every(c => set.has(c))) return false;
-    // Con una columna de hora o de fecha-hora es una curva, no un resumen mensual.
-    return !headersNorm.some(h => HEADER_ALIASES.hora.includes(h) || HEADER_ALIASES.fechaHora.includes(h));
+    return getMonthlyPeriodLayout(headersNorm) !== null;
   }
 
   // MM/AAAA (el de UFD), AAAA/MM o AAAA-MM; una fecha completa solo si es dia 1 (Excel puede
@@ -862,7 +873,7 @@
     return null;
   }
 
-  function parseMonthlyPeriodColumnsRows(rows, options = {}) {
+  function parseMonthlyPeriodColumnsRows(rows, headersNorm, layout, options) {
     const headerRowIndex = Number.isFinite(options.headerRowIndex) ? options.headerRowIndex : 0;
     const separator = options.separator || null;
     const parseNumber = options.parseNumber || parseNumberFlexible;
@@ -870,17 +881,25 @@
     const today = options.today instanceof Date && !isNaN(options.today.getTime()) ? options.today : new Date();
     const currentMonthKey = currentMonthKeyForSupply(today, options.zonaFiscal);
 
-    const headersNorm = normalizeHeaders(rows[headerRowIndex]);
     const fail = (message) => { throw buildHeaderError(message, headersNorm, { separator }); };
 
     if (['p4_kwh', 'p5_kwh', 'p6_kwh'].some(c => headersNorm.includes(c))) {
       fail('El resumen mensual trae más de tres periodos (P4-P6, tarifa 3.0TD). El comparador calcula tarifas 2.0TD, con P1, P2 y P3.');
     }
 
-    const fechaIdx = headersNorm.indexOf('fecha');
-    const [p1Idx, p2Idx, p3Idx] = MONTHLY_PERIOD_COLUMNS.map(c => headersNorm.indexOf(c));
-    const totalIdx = headersNorm.indexOf('consumo_kwh');
+    const columna = (label, name, required = true) =>
+      pickUniqueColumn(label, findHeaderMatches(headersNorm, [name]), headersNorm, required, { separator });
+    const fechaIdx = columna(layout.date, layout.date);
+    const periodIndices = layout.periods.map((name, i) => columna(`P${i + 1}`, name));
+    const totalIdx = columna('consumo total', 'consumo_kwh', false);
     const metodoIdx = headersNorm.findIndex(h => h === 'metodo_de_obtencion' || HEADER_ALIASES.realEstimado.includes(h));
+
+    const dataRows = rows.slice(headerRowIndex + 1);
+    const solarColumns = detectUnmappedSolarColumns(headersNorm, { exportIdx: null }, dataRows, { parseNumber })
+      .map(c => c.header);
+    if (solarColumns.length && options.unmappedSolarPolicy === 'error') {
+      throw buildUnmappedSolarError(solarColumns, headersNorm, { separator });
+    }
 
     const records = [];
     const seenMonths = new Set();
@@ -888,7 +907,7 @@
     const estimatedMonths = [];
     let monthsTotal = 0;
 
-    for (const row of rows.slice(headerRowIndex + 1)) {
+    for (const row of dataRows) {
       if (!row || !Array.isArray(row)) continue;
       if (!row.some(cell => String(cell ?? '').trim() !== '')) continue;
 
@@ -909,16 +928,16 @@
       }
       seenMonths.add(monthKey);
 
-      const valores = [p1Idx, p2Idx, p3Idx].map(idx => parseNumber(row[idx]));
+      const valores = periodIndices.map(idx => parseNumber(row[idx]));
       valores.forEach((v, i) => {
         if (!Number.isFinite(v) || v < 0) {
-          const idx = [p1Idx, p2Idx, p3Idx][i];
+          const idx = periodIndices[i];
           fail(`Error en ${formatMonthYear(monthKey)}: el campo "P${i + 1}" no contiene un número válido (valor: "${row[idx]}").`);
         }
       });
       const [p1, p2, p3] = valores;
 
-      if (totalIdx !== -1) {
+      if (totalIdx !== null) {
         const total = parseNumber(row[totalIdx]);
         if (!Number.isFinite(total) || Math.abs(total - (p1 + p2 + p3)) > 0.05) {
           fail(`Error en ${formatMonthYear(monthKey)}: el consumo total (${row[totalIdx]} kWh) no coincide con ` +
@@ -953,6 +972,9 @@
     }
 
     const warnings = [];
+    if (solarColumns.length) warnings.push(avisoSolarSinMapear(solarColumns));
+    const avisoHuecos = avisoMesesSinFila(seenMonths, currentMonthKey);
+    if (avisoHuecos) warnings.push(avisoHuecos);
     if (monthsInProgress.length) {
       warnings.push(`Se ha descartado ${monthsInProgress.map(formatMonthYear).join(', ')}: el mes aún no ha terminado ` +
         'y con un resumen mensual no se sabe cuántos días incluye.');
@@ -1049,10 +1071,11 @@
       return relevant;
     }
 
-    if (isMonthlyPeriodColumnsFormat(headersNorm)) {
-      ['fecha', 'consumo_kwh', ...MONTHLY_PERIOD_COLUMNS].forEach((name) => {
-        const idx = headersNorm.indexOf(name);
-        if (idx >= 0) relevant.add(idx);
+    const monthlyLayout = getMonthlyPeriodLayout(headersNorm);
+    if (monthlyLayout) {
+      const columns = [monthlyLayout.date, ...monthlyLayout.periods, 'consumo_kwh'];
+      headersNorm.forEach((name, idx) => {
+        if (columns.includes(name) || isSolarExportColumn(name)) relevant.add(idx);
       });
       return relevant;
     }
@@ -1801,7 +1824,7 @@
       const { score, hasFecha, hasEnergy } = scoreHeaderRow(headersNorm);
       if (score > best.score) best = { score, headersNorm };
       if (!meetsMinColumns(headersNorm)) continue;
-      if (score >= 3 && hasFecha && hasEnergy) {
+      if ((score >= 3 && hasFecha && hasEnergy) || isMonthlyPeriodColumnsFormat(headersNorm)) {
         return { index: i, headers: cols, headersNorm, bestCandidateNorm: headersNorm };
       }
     }
@@ -2348,8 +2371,9 @@
     if (isDatadisMonthlyFormat(headersNorm)) {
       return parseDatadisMonthlyRows(rows, options);
     }
-    if (isMonthlyPeriodColumnsFormat(headersNorm)) {
-      return parseMonthlyPeriodColumnsRows(rows, options);
+    const monthlyLayout = getMonthlyPeriodLayout(headersNorm);
+    if (monthlyLayout) {
+      return parseMonthlyPeriodColumnsRows(rows, headersNorm, monthlyLayout, options);
     }
 
     const headersRaw = (headerRow || []).map(cell => stripBomAndTrim(cell));
@@ -3042,11 +3066,7 @@
       const line = lines[i];
       if (!stripBomAndTrim(line)) continue;
       const row = splitCSVLine(line, separator);
-      const rowNorm = normalizeHeaders(row);
-      const headerScore = scoreHeaderRow(rowNorm);
-      if (rowNorm.length >= 3 && headerScore.score >= 3 && headerScore.hasFecha && headerScore.hasEnergy) {
-        if (rowNorm.join('|') === headerNorm.join('|')) continue;
-      }
+      if (row.length === headerNorm.length && row.every((cell, j) => normalizeHeaderName(cell) === headerNorm[j])) continue;
       rows.push(row);
     }
 
@@ -3067,7 +3087,7 @@
       const { score, hasFecha, hasEnergy } = scoreHeaderRow(headersNorm);
       if (score > best.score) best = { score, headersNorm };
       if (!meetsMinColumns(headersNorm)) continue;
-      if (score >= 3 && hasFecha && hasEnergy) {
+      if ((score >= 3 && hasFecha && hasEnergy) || isMonthlyPeriodColumnsFormat(headersNorm)) {
         return { index: i, headersNorm, bestCandidateNorm: headersNorm };
       }
     }

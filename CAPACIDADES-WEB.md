@@ -227,6 +227,11 @@ limites de entrada derivan de ese ambito y estan centralizados en `js/lf-config.
   de datos duplicados. Importa meses cerrados con valores en Valle, Llano y Punta.
   Avisa de los meses omitidos o sin fila y excluye sus días, consumo, excedentes
   y cargos diarios. El simulador solar también exige meses consecutivos.
+- Los resúmenes mensuales de i-DE (`consumo_electricidad.csv`) y UFD importan los kWh de
+  cada tramo y cuentan los días naturales de los meses cerrados con datos. Los meses pueden
+  venir desordenados. Los huecos se avisan y los duplicados se rechazan. Las columnas de
+  potencia del archivo de i-DE no rellenan la potencia contratada. Los resúmenes no permiten
+  usar el PVPC horario ni valorar excedentes en el observatorio.
 - Matriz horaria `Fecha` + `H01..H24` implementada una sola vez y compartida con el
   simulador solar. Politica de celdas: vacia o marcador conocido -> 0 con aviso
   (conserva la hora); texto, negativo o >10.000 kWh -> se descarta esa hora con
@@ -614,7 +619,7 @@ limites de entrada derivan de ese ambito y estan centralizados en `js/lf-config.
 
 - Stack: HTML + CSS + Vanilla JS modular.
 - Modulos JS: 45 (`js/*.{js,mjs}` + `js/bv/*.js`).
-- Lineas JS aproximadas: 40.333.
+- Lineas JS aproximadas: 40.353.
 - Sitio estatico en GitHub Pages.
 - Datasets versionados en repo:
 - `tarifas.json` (123 tarifas).
@@ -715,7 +720,7 @@ limites de entrada derivan de ese ambito y estan centralizados en `js/lf-config.
 
 - Suite Vitest/JSDOM.
 - 157 archivos de test (`tests/*.test.js`).
-- 3111 casos `it()/test()` en la ultima ejecucion completa verificada.
+- 3114 casos `it()/test()` en la ultima ejecucion completa verificada.
 - ESLint (`eslint.config.mjs`, reglas de deteccion de bugs sin estilo) sobre `js/`; se ejecuta en CI antes de los tests.
 - Cobertura de:
 - Calculo fiscal y de energia.

@@ -4,6 +4,40 @@ import '../js/lf-csv-utils.js'; // Nueva biblioteca
 import '../js/lf-csv-import.js';
 import '../js/bv/bv-import.js';
 
+describe('Resumen mensual de i-DE', () => {
+  const cabecera = 'mes;potencia_punta_kW;potencia_valle_kW;consumo_punta_kWh;consumo_llano_kWh;consumo_valle_kWh';
+
+  it('importa los consumos y días naturales en la home aunque diciembre esté al final', async () => {
+    const texto = [
+      cabecera,
+      '2025-01;5,75;5,75;96;38,5;52',
+      '2025-02;5,75;5,75;31,25;18;74',
+      '2024-12;5,75;5,75;20;17;104'
+    ].join('\r\n');
+    const archivo = new File([texto], 'consumo_electricidad.csv');
+    expect(await window.LF.procesarCSVConsumos(archivo)).toMatchObject({
+      ok: true, punta: '147,25', llano: '73,50', valle: '230,00', totalKwh: '450,75',
+      dias: 90, spanStartYmd: '2024-12-01', spanEndYmd: '2025-02-28',
+      tieneExcedentes: false, consumosHorarios: null, isDatadisMonthly: true
+    });
+  });
+
+  it('avisa de que falta un mes y excluye sus días del cálculo', async () => {
+    const texto = `${cabecera}\n2025-01;5,75;5,75;12;13;14\n2025-03;5,75;5,75;20;21;22`;
+    expect(await window.LF.procesarCSVConsumos(new File([texto], 'consumo_electricidad.csv')))
+      .toMatchObject({
+        ok: true, dias: 62, spanDays: 90,
+        warnings: expect.arrayContaining([expect.stringMatching(/^Faltan en el fichero: febrero de 2025\./)])
+      });
+  });
+
+  it('rechaza una cabecera con dos columnas de consumo punta', async () => {
+    const texto = `${cabecera};consumo_punta_kWh\n2025-01;5,75;5,75;12;13;14;999`;
+    expect(await window.LF.procesarCSVConsumos(new File([texto], 'consumo_electricidad.csv')))
+      .toMatchObject({ ok: false, error: expect.stringMatching(/^Columna "P1" ambigua/) });
+  });
+});
+
 /**
  * Tests para la refactorización de parsing CSV robusto
  * Verifican que ambos importadores (lf-csv-import.js y bv-import.js)
