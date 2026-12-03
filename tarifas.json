@@ -117,7 +117,7 @@
       "cPunta": 0.129999,
       "cLlano": 0.129999,
       "cValle": 0.129999,
-      "p1": 0.136137,
+      "p1": 0.142164,
       "p2": 0.086224,
       "web": "https://imaginaenergia.com/tarifa-luz-solar/",
       "tipo": "1P",
@@ -138,7 +138,7 @@
       "cPunta": 0.129999,
       "cLlano": 0.129999,
       "cValle": 0.129999,
-      "p1": 0.136137,
+      "p1": 0.142164,
       "p2": 0.086224,
       "web": "https://imaginaenergia.com/tarifa-luz-sin-horas/",
       "tipo": "1P",
@@ -897,12 +897,12 @@
       "cPunta": 0.16999,
       "cLlano": 0.16999,
       "cValle": 0.16999,
-      "p1": 0.093666,
-      "p2": 0.093666,
+      "p1": 0.100274,
+      "p2": 0.100274,
       "web": "https://www.endesa.com/es/luz-y-gas/luz/one/tarifa-one-luz",
       "tipo": "1P",
-      "requisitos": "20% descuento término energía durante 12 meses incluido en el precio.",
-      "promo": "100 € en puntos del programa PARA TI.",
+      "requisitos": "10% descuento término energía durante 12 meses incluido en el precio.",
+      "promo": "Energía gratis del 22/12 al 06/01 de cada año mientras se mantenga el contrato.",
       "incluyeServiciosAjuste": true,
       "fv": {
         "exc": 0.0,
@@ -1553,7 +1553,7 @@
       "cPunta": 0.195808,
       "cLlano": 0.135127,
       "cValle": 0.110427,
-      "p1": 0.121158,
+      "p1": 0.127185,
       "p2": 0.0783,
       "web": "https://imaginaenergia.com/tarifa-luz-noche-y-findes/",
       "tipo": "3P",
@@ -2076,8 +2076,8 @@
       "cPunta": 0.253865,
       "cLlano": 0.1798,
       "cValle": 0.114782,
-      "p1": 0.111164,
-      "p2": 0.050922,
+      "p1": 0.142164,
+      "p2": 0.086224,
       "web": "https://imaginaenergia.com/tarifa-luz-vehiculo-electrico/",
       "tipo": "3P",
       "incluyeServiciosAjuste": true,
@@ -2565,5 +2565,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2026-12-03T10:29:32.635Z"
+  "updatedAt": "2026-12-03T11:17:23.721Z"
 }
