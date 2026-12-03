@@ -915,48 +915,6 @@
       "requiereFV": false
     },
     {
-      "nombre": "Endesa Solar Plus & Batería Virtual",
-      "cPunta": 0.171957,
-      "cLlano": 0.171957,
-      "cValle": 0.171957,
-      "p1": 0.093666,
-      "p2": 0.093666,
-      "web": "https://www.endesa.com/es/luz-y-gas/catalogo-solar/endesa-solar-plus-bateria-virtual",
-      "tipo": "1P",
-      "requisitos": "7% descuento término energía durante 12 meses incluido en el precio.",
-      "incluyeServiciosAjuste": true,
-      "fv": {
-        "exc": 0.06,
-        "tipo": "SIMPLE + BV",
-        "tope": "ENERGIA",
-        "bv": true,
-        "reglaBV": "BV MES ANTERIOR",
-        "precioBV": 2.0
-      },
-      "requiereFV": true
-    },
-    {
-      "nombre": "Endesa Solar Plus",
-      "cPunta": 0.171957,
-      "cLlano": 0.171957,
-      "cValle": 0.171957,
-      "p1": 0.093666,
-      "p2": 0.093666,
-      "web": "https://www.endesa.com/es/luz-y-gas/catalogo-solar/endesa-solar-plus",
-      "tipo": "1P",
-      "requisitos": "7% descuento término energía durante 12 meses incluido en el precio.",
-      "incluyeServiciosAjuste": true,
-      "fv": {
-        "exc": 0.06,
-        "tipo": "SIMPLE",
-        "tope": "ENERGIA",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": true
-    },
-    {
       "nombre": "CHC BV",
       "cPunta": 0.173673,
       "cLlano": 0.173673,
@@ -2565,5 +2523,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2026-12-03T11:51:56.626Z"
+  "updatedAt": "2026-12-03T17:08:43.369Z"
 }

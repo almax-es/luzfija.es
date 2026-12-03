@@ -8,10 +8,10 @@ Para inventario funcional completo de producto (todas las páginas y flujos), ve
 ## 1. `tarifas.json` — Base de Datos de Tarifas Eléctricas
 
 **Ubicación**: `/tarifas.json`
-**Tamaño**: ~68 KB
+**Tamaño**: ~67 KB
 **Estructura**: Objeto raíz con aviso `_meta`, array de tarifas en `tarifas` y sello `updatedAt`
-**Última actualización**: 2026-12-03 (`updatedAt`: `2026-12-03T11:51:56.626Z`)
-**Total tarifas documentadas**: 123
+**Última actualización**: 2026-12-03 (`updatedAt`: `2026-12-03T17:08:43.369Z`)
+**Total tarifas documentadas**: 121
 
 ### Esquema de Estructura
 
