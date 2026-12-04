@@ -181,8 +181,8 @@
       "cPunta": 0.139,
       "cLlano": 0.139,
       "cValle": 0.139,
-      "p1": 0.108533,
-      "p2": 0.083248,
+      "p1": 0.105277,
+      "p2": 0.08075,
       "web": "https://chcenergia.es/luz/plan-estrella-duo",
       "tipo": "1P",
       "promo": "50 € de descuento repartidos en 5 facturas consecutivas (10 € sobre el importe total de cada una).",
@@ -2523,5 +2523,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2026-12-04T08:45:30.660Z"
+  "updatedAt": "2026-12-04T12:36:34.103Z"
 }
