@@ -268,8 +268,11 @@ describe('PVPC Engine (js/pvpc.js)', () => {
     vi.useRealTimers();
   });
 
-  it('PVPC estandar no valora a 0 EUR/kWh un periodo con consumo y sin horas de referencia (festivo)', async () => {
+  it('PVPC estándar descarta el resultado antiguo en caché y avisa si faltan horas de referencia', async () => {
     vi.setSystemTime(new Date('2026-01-07T12:00:00Z'));
+    global.window.localStorage.getItem.mockImplementation((key) => key.endsWith(':nocsv')
+      ? JSON.stringify({ tarifa: { cPunta: 0, cLlano: 0, cValle: 2, metaPvpc: { totalFactura: 20 } } })
+      : null);
     global.fetch.mockResolvedValue({
       ok: true,
       json: async () => ({
@@ -278,14 +281,41 @@ describe('PVPC Engine (js/pvpc.js)', () => {
       })
     });
 
-    const result = await global.window.LF.pvpc.obtenerPVPC_LOCAL({
+    const result = await global.window.LF.pvpc.crearTarifaPVPC({
       zonaFiscal: 'Peninsula', p1: 3.45, p2: 3.45, dias: 1,
       cPunta: 10, cLlano: 10, cValle: 10
     });
 
     expect(result).toBeNull();
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(global.window.localStorage.setItem).not.toHaveBeenCalled();
+    expect(global.window.toast).toHaveBeenCalledExactlyOnceWith(
+      'PVPC: En los días de referencia no hay horas de punta ni de llano para valorar tu consumo. Compara con tarifas comerciales.',
+      'err'
+    );
 
     vi.useRealTimers();
+  });
+
+  it('PVPC estándar calcula y reutiliza en caché una media de cero con horas de referencia', async () => {
+    vi.setSystemTime(new Date('2026-01-09T12:00:00Z'));
+    global.fetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        ...pvpcIdentity(8741, 'Europe/Madrid'),
+        days: { '2026-01-08': generateMockDayPrices(0, 0.1, 0.05, '2026-01-08') }
+      })
+    });
+    const values = { zonaFiscal: 'Península', p1: 3.45, p2: 3.45, dias: 1, cPunta: 10, cLlano: 1, cValle: 1 };
+
+    try {
+      const tarifa = await global.window.LF.pvpc.crearTarifaPVPC(values);
+      expect(tarifa.cPunta).toBe(0);
+      expect(await global.window.LF.pvpc.crearTarifaPVPC(values)).toEqual(tarifa);
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('PVPC estandar sigue calculando si el periodo sin horas de referencia no tiene consumo', async () => {

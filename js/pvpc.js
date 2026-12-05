@@ -320,7 +320,8 @@
           && window.LF.pvpcPeriodoCSV === true
           ? window.LF.consumosHorarios
           : null;
-        if (!consumosHorarios) return 'nocsv';
+        // Invalida solo las medias estándar guardadas antes de comprobar los tramos sin horas.
+        if (!consumosHorarios) return 'media-v2';
 
         let totalKwh = 0;
         let firstToken = '';
@@ -894,12 +895,14 @@ const PEAJES_POT_DIA = window.LF_CONFIG?.peajesPotenciaPVPC ?? { diasAnio: 365, 
         // Con CSV horario las medias solo rellenan huecos y ya tienen su propio guard más abajo.
         if (!consumosHorarios) {
           const periodosSinMedia = [
-            [cPunta, countPunta, 'P1'],
-            [cLlano, countLlano, 'P2'],
-            [cValle, countValle, 'P3']
+            [cPunta, countPunta, 'punta'],
+            [cLlano, countLlano, 'llano'],
+            [cValle, countValle, 'valle']
           ].filter(([kwh, count]) => kwh > 0 && count === 0).map(([, , periodo]) => periodo);
           if (periodosSinMedia.length > 0) {
-            throw new Error(`PVPC incompleto: faltan medias válidas para ${periodosSinMedia.join(', ')}`);
+            const sinHoras = periodosSinMedia.join(' ni de ');
+            avisarErrorPVPC(`PVPC: En los días de referencia no hay horas de ${sinHoras} para valorar tu consumo. Compara con tarifas comerciales.`);
+            return null;
           }
         }
 

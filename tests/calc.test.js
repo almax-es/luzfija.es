@@ -251,7 +251,7 @@ describe('Motor de Cálculo (lf-calc.js)', () => {
     expect(resultado.esMejor).toBe(false);
   });
 
-  it('No infravalora una tarifa sin SSAA cuando el modulo lf-ssaa.js no se ha cargado', async () => {
+  it.each([100, 0])('Sin lf-ssaa.js solo excluye tarifas si falta un cargo aplicable (%i kWh)', async (cPunta) => {
     const ssaaModulo = window.LF.ssaa;
     const tarifaSinSsaa = {
       nombre: 'Sin SSAA y sin modulo',
@@ -270,7 +270,7 @@ describe('Motor de Cálculo (lf-calc.js)', () => {
         p1: 4,
         p2: 4,
         dias: 30,
-        cPunta: 100,
+        cPunta,
         cLlano: 0,
         cValle: 0,
         zonaFiscal: 'Península',
@@ -289,9 +289,15 @@ describe('Motor de Cálculo (lf-calc.js)', () => {
 
     const sin = window.LF.state.rows.find((r) => r.nombre === tarifaSinSsaa.nombre);
     const con = window.LF.state.rows.find((r) => r.nombre === tarifaConSsaa.nombre);
-    expect(sin.dataUnavailable).toBe(true);
-    expect(sin.ssaaUnavailableReason).toBe('module-unavailable');
-    expect(sin.totalNum).toBe(Number.POSITIVE_INFINITY);
+    if (cPunta > 0) {
+      expect(sin.dataUnavailable).toBe(true);
+      expect(sin.ssaaUnavailableReason).toBe('module-unavailable');
+      expect(sin.totalNum).toBe(Number.POSITIVE_INFINITY);
+    } else {
+      expect(sin.dataUnavailable).toBeFalsy();
+      expect(sin.totalNum).toBe(con.totalNum);
+      expect(sin.ssaaNum).toBe(0);
+    }
     expect(con.dataUnavailable).toBeFalsy();
     expect(Number.isFinite(con.totalNum)).toBe(true);
   });

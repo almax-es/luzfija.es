@@ -229,7 +229,7 @@
         const consumoTotalKwh = cPunta + cLlano + cValle;
         const ssaa = (window.LF.ssaa && typeof window.LF.ssaa.calcCharge === 'function')
           ? window.LF.ssaa.calcCharge(t, consumoTotalKwh, ssaaDataset)
-          : (t.incluyeServiciosAjuste === false && !t.esPVPC)
+          : (t.incluyeServiciosAjuste === false && !t.esPVPC && consumoTotalKwh > 0)
             // Sin el módulo no se puede valorar el coste regulado: no comparable, nunca 0 €.
             ? { aplica: true, available: false, rate: null, eur: null, month: null, reason: 'module-unavailable' }
             : { aplica: false, available: true, rate: 0, eur: 0, month: null };
