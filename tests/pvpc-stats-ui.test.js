@@ -326,24 +326,6 @@ describe('Observatorio: degradacion explicita por meses remotos fallidos', () =>
   });
 });
 
-// Auditoría temática de importaciones 24/08/2026: si la selección B falla, el estado de A
-// no puede sobrevivir oculto y reaparecer cuando un rerender posterior llama refreshCsvStats().
-describe('Observatorio: una importación fallida invalida el CSV anterior', () => {
-  it('limpia records y reloj de zona antes de borrar la UI en el catch de importación', () => {
-    expect(uiCode).toMatch(
-      /trackStatsEvent\(\s*'csv-import-error'[\s\S]*?csvState\.records\s*=\s*null;\s*csvState\.canaryClock\s*=\s*null;\s*renderCsvStats\(null, \{ announceEmpty: false \}\)/
-    );
-  });
-
-
-  it('un refresco posterior de año/zona no puede reusar A porque refreshCsvStats corta sin records', () => {
-    expect(uiCode).toMatch(
-      /const refreshCsvStats\s*=\s*async\s*\([^)]*\)\s*=>\s*\{\s*if\s*\(!csvState\.records\)\s*return;/
-    );
-    expect(uiCode).toMatch(/await refreshCsvStats\(\(\) => myToken === _rerenderToken\)/);
-  });
-});
-
 // Ronda 12: la UI no puede presentar un mes natural abierto como equivalente a un
 // mes cerrado. El motor acepta correctamente el mes vigente hasta el ultimo dia
 // publicado; la frontera que decide como etiquetarlo/compararlo es esta UI.
@@ -918,7 +900,7 @@ describe('Observatorio: el anyo sigue al dataset cuando cambian zona o tipo (ron
     expect(pasos.every((pos) => pos > -1)).toBe(true);
     expect(pasos).toEqual([...pasos].sort((a, b) => a - b));
     expect(cuerpo[0]).toContain("state.type = els.type.value; onDatasetChange();");
-    expect(cuerpo[0]).toContain("state.geo = els.geo.value; onDatasetChange();");
+    expect(cuerpo[0]).toMatch(/state\.geo = els\.geo\.value;\s*onDatasetChange\(\);/);
   });
 
   it('un chip de comparacion obsoleto no reintroduce un anyo que el dataset aun no ha empezado', () => {

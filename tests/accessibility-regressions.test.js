@@ -203,7 +203,9 @@ describe('regresiones de accesibilidad detectadas en la auditoría', () => {
 
     expect(html).toMatch(/id="trendMeta" role="status" aria-atomic="true"/);
     expect(html).toMatch(/id="csvExcedentesNote" role="status" aria-atomic="true"/);
-    expect(ui).toContain("setCsvNote('Procesando archivo…')");
+    expect(html).toMatch(/id="csvRecalculating" role="status" aria-atomic="true"/);
+    expect(ui).toContain("setCsvPending('Procesando archivo…')");
+    expect(ui).toContain("setCsvPending('Recalculando…')");
     expect(ui).toContain("'Archivo procesado correctamente.'");
     // El error se anuncia siempre en la region status: con el bloque persistente de
     // js/lf-csv-report.js la nota remite a el; sin ese modulo conserva el mensaje completo.

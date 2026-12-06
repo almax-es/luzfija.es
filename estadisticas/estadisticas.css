@@ -959,9 +959,27 @@ html.lf-pre-excedentes #csv-excedentes[hidden] {
 }
 
 .csv-kpis {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: 14px;
+}
+
+.csv-recalculating {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+}
+
+/* La curva conserva su espacio hasta que llega la valoración de la zona nueva.
+   En táctil, la transición global también animaría la visibilidad de los hijos. */
+.is-csv-pending :is(.csv-kpi, .csv-summary, .csv-table-wrap, #csvExcedentesNote) {
+  visibility: hidden;
+}
+
+#csv-excedentes :is(.csv-kpi, .csv-summary, .csv-table-wrap, #csvExcedentesNote),
+#csv-excedentes :is(.csv-kpi, .csv-summary, .csv-table-wrap, #csvExcedentesNote) * {
+  transition-property: none;
 }
 
 .csv-kpi {

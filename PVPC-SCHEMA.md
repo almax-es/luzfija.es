@@ -736,15 +736,13 @@ meses fallidos. Ese resultado parcial **no entra en la caché de sesión**: una 
 a intentar el mes. El propio manifiesto tampoco se guarda como fallo (`null`) tras un error
 transitorio.
 
-El aviso "⚠ parcial" no se limita al pie del gráfico de tendencia: `getKpiCoverageSuffixes()`
-(`js/pvpc-stats-ui.js`) lo propaga a los 5 KPIs. Los que dependen solo del año visible (cierre,
-media 7 días, media 30 días) se marcan si ese año es parcial; el rolling 12 meses y el YoY leen
-además el año anterior (o el año de comparación de YoY), así que se marcan si el año visible O el
-año del que dependen está parcial (13/08/2026). Si lo único pendiente es el día en curso (un día
-`provisionalDays`, p. ej. Canarias, cuya última hora se publica al día siguiente), los cinco KPI
-dicen "⚠ provisional" en lugar de "⚠ parcial": "parcial" queda para cuando falta algún mes
-(ronda 67, 07/10/2026; antes ese caso mezclaba "provisional" en los KPI 1-3 y "parcial" en los
-otros dos).
+El aviso "⚠ parcial" también aparece en los KPIs. Las medias de 7 y 30 días usan ventanas de días
+naturales hasta la última fecha disponible del año seleccionado e incorporan los días de diciembre
+del año anterior cuando entran en la ventana. Si faltan días dentro de la ventana, muestran
+cuántos se usaron junto a la marca de parcialidad. La media móvil de 12 meses y la interanual
+también indican parcialidad si faltan meses en los años de los que dependen.
+Si lo único pendiente es el día en curso (`provisionalDays`, p. ej. Canarias, cuya última hora
+se publica al día siguiente), los cinco KPI dicen "⚠ provisional" (ronda 67, 07/10/2026).
 
 ### Funcionalidades
 - **Evolución**: Gráfica de tendencia anual (media diaria) para detectar patrones estacionales.

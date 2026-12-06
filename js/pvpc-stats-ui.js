@@ -203,8 +203,8 @@
     return nums.reduce((a,b) => a + b, 0) / nums.length;
   }
 
-  // Los KPIs no dependen todos del mismo año: rolling 12m y YoY también leen el
-  // anterior. No basta con mirar la parcialidad del año visible.
+  // Los KPIs no dependen todos del mismo año: las ventanas móviles y YoY
+  // pueden leer el anterior.
   // Un mismo motivo debe rotularse igual en todos los KPI. "parcial" solo cuando falta algun mes
   // (del año visible, o del que entra en la ventana de 12 meses o en la interanual); si lo unico
   // pendiente es el dia en curso (p. ej. Canarias, cuya ultima hora se publica al dia siguiente),
@@ -214,6 +214,31 @@
     if (isPartial) return ' · ⚠ parcial';
     if (isProvisional) return ' · ⚠ provisional';
     return '';
+  }
+
+  function getRecentDailyAverage(daily, previousDays, windowDays, status) {
+    const lastDate = daily.labels.at(-1);
+    if (!lastDate) return { value: null, subtitle: '—' };
+
+    const { addDaysYmd } = window.LF.csvUtils;
+    const firstDate = addDaysYmd(lastDate, 1 - windowDays);
+    const yearStart = `${lastDate.slice(0, 4)}-01-01`;
+    const values = [];
+    // Solo se consultan los días de diciembre que entran en la ventana natural.
+    // Un hueco reduce su cobertura: no se rellena con días más antiguos.
+    for (let date = firstDate; date < yearStart; date = addDaysYmd(date, 1)) {
+      const hours = previousDays?.[date];
+      if (hours?.length) values.push(hours.reduce((sum, hour) => sum + hour[1], 0) / hours.length);
+    }
+    for (let i = Math.max(0, daily.labels.length - windowDays); i < daily.labels.length; i++) {
+      if (daily.labels[i] >= firstDate && Number.isFinite(daily.data[i])) values.push(daily.data[i]);
+    }
+    const incomplete = values.length < windowDays;
+    const period = incomplete ? `${values.length} de ${windowDays} días` : `Últimos ${windowDays} días`;
+    return {
+      value: safeMean(values),
+      subtitle: period + kpiCoverageSuffix(incomplete || status.partial, status.provisional)
+    };
   }
 
   function buildCsvImportNotice(warnings) {
@@ -928,7 +953,7 @@
     forcedColors?.addEventListener?.('change', syncChartTheme);
   }
 
-  function attachControlHandlers(state, rerender) {
+  function attachControlHandlers(state, rerender, onGeoChange) {
     const onChange = () => rerender({ push: false });
 
     // Zona y tipo cambian el calendario del dataset: el anyo elegido se ajusta ANTES de pedir datos.
@@ -939,7 +964,11 @@
       onChange();
     };
     if (els.type) els.type.addEventListener('change', () => { state.type = els.type.value; onDatasetChange(); });
-    els.geo.addEventListener('change', () => { state.geo = els.geo.value; onDatasetChange(); });
+    els.geo.addEventListener('change', () => {
+      state.geo = els.geo.value;
+      onDatasetChange();
+      onGeoChange();
+    });
     els.year.addEventListener('change', () => { state.year = els.year.value; onChange(); });
     if (els.month) els.month.addEventListener('change', () => { state.month = els.month.value; onChange(); });
 
@@ -1008,6 +1037,17 @@
     };
   }
 
+  function afterNextPaint() {
+    return new Promise((resolve) => {
+      // Si la pestaña está oculta, un frame puede no llegar.
+      const fallback = setTimeout(resolve, 100);
+      window.requestAnimationFrame?.(() => {
+        clearTimeout(fallback);
+        setTimeout(resolve, 0);
+      });
+    });
+  }
+
   function computeRolling12m(currentData, prevData) {
     if (!currentData || !currentData.days) return null;
 
@@ -1067,6 +1107,7 @@
       input: document.getElementById('csvExcedentesInput'),
       btn: document.getElementById('csvExcedentesBtn'),
       kpis: document.getElementById('csvExcedentesKpis'),
+      pending: document.getElementById('csvRecalculating'),
       totalKwh: document.getElementById('csvTotalKwh'),
       totalEur: document.getElementById('csvTotalEur'),
       avgEurKwh: document.getElementById('csvAvgEurKwh'),
@@ -1102,9 +1143,8 @@
     const csvState = {
       records: null,
       canaryClock: null,
-      // Filas que el parser descarto (ronda 43). El Observatorio no muestra el resto de
-      // avisos, pero una perdida de datos si debe verse junto al resultado.
-      importNotice: ''
+      importNotice: '',
+      calculation: 0
     };
 
     const formatYmLabel = (ym) => {
@@ -1120,7 +1160,16 @@
       csvEls.note.textContent = text;
     };
 
+    const setCsvPending = (text) => {
+      const reserve = Boolean(text && csvEls.pending && !csvEls.kpis?.hidden);
+      csvSection?.classList.toggle('is-csv-pending', reserve);
+      const pendingText = reserve ? text : '';
+      if (csvEls.pending && csvEls.pending.textContent !== pendingText) csvEls.pending.textContent = pendingText;
+      if (text && !reserve) setCsvNote(text);
+    };
+
     const renderCsvStats = (stats, { announceEmpty = true } = {}) => {
+      setCsvPending('');
       if (!csvEls.kpis) return;
       const hasData = stats && Number.isFinite(stats.totalKwh) && stats.totalKwh > 0;
       csvEls.kpis.hidden = !hasData;
@@ -1194,24 +1243,39 @@
       setCsvNote(csvState.importNotice ? `${baseNote} ${csvState.importNotice}` : baseNote);
     };
 
-    const refreshCsvStats = async (isCurrent) => {
+    const refreshCsvStats = async ({ zoneChanged = false } = {}) => {
       if (!csvState.records) return;
-      const records = csvState.records;
-      const geo = state.geo;
+      const { records } = csvState;
+      const geo = String(state.geo);
+      const calculation = ++csvState.calculation;
+      // El token también distingue Península → Canarias → Península. El año
+      // de los gráficos puede cambiar durante el cálculo sin invalidar el CSV.
+      const isCurrent = () => calculation === csvState.calculation
+        && records === csvState.records && geo === String(state.geo);
       const crossesCanaryClock = csvState.canaryClock !== null
-        && csvState.canaryClock !== (String(geo) === '8742');
+        && csvState.canaryClock !== (geo === '8742');
       const hasDstTransitionRecords = window.LF?.csvUtils?.hasDstTransitionRecords;
-      const hasDstTransition = typeof hasDstTransitionRecords !== 'function'
-        || hasDstTransitionRecords(records);
-      if (crossesCanaryClock && hasDstTransition) {
+      if (crossesCanaryClock && (typeof hasDstTransitionRecords !== 'function' || hasDstTransitionRecords(records))) {
         renderCsvStats(null, { announceEmpty: false });
         setCsvNote('La curva contiene un cambio de hora que se numera de forma distinta en Canarias. Reimporta el archivo con la zona seleccionada.');
         return;
       }
-      const stats = await computeCsvCompensation(records, geo);
-      if (records !== csvState.records || String(geo) !== String(state.geo)) return;
-      if (isCurrent && !isCurrent()) return;
-      renderCsvStats(stats);
+      if (zoneChanged) {
+        setCsvPending('Recalculando…');
+        // Una curva anual ya en caché también puede ocupar el hilo. Dejar
+        // pintar el selector y el aviso antes de iniciar la valoración.
+        await afterNextPaint();
+        if (!isCurrent()) return;
+      }
+      try {
+        const stats = await computeCsvCompensation(records, geo);
+        if (isCurrent()) renderCsvStats(stats);
+      } catch (error) {
+        if (!isCurrent()) return;
+        if (!zoneChanged) throw error;
+        renderCsvStats(null, { announceEmpty: false });
+        setCsvNote('No se pudo recalcular el importe para esta zona. Cambia de zona o vuelve a importar el archivo.');
+      }
     };
 
     if (csvEls.btn && csvEls.input) {
@@ -1222,7 +1286,8 @@
         const extension = window.LF?.csvUtils?.safeFileExtensionForTracking?.(file.name) || 'desconocido';
         csvEls.btn.disabled = true;
         csvEls.btn.textContent = '⏳ Procesando...';
-        setCsvNote('Procesando archivo…');
+        csvState.records = null;
+        setCsvPending('Procesando archivo…');
         // Un aviso de un archivo anterior no debe quedarse junto al resultado del nuevo.
         try { window.LF?.csvReport?.dismiss?.('estadisticas'); } catch (_) {}
         try {
@@ -1247,7 +1312,7 @@
           trackStatsEvent('csv-import-error', ['estadisticas', extension, errorCode], 'Error importando CSV/XLSX en observatorio');
           trackStatsCsvFormatSignature(file, extension, errorCode);
           // La selección nueva sustituye conceptualmente a la anterior aunque falle. Si se
-          // limpia solo la UI, un cambio posterior de año/zona vuelve a ejecutar
+          // limpia solo la UI, un cambio posterior de zona vuelve a ejecutar
           // refreshCsvStats() y resucita silenciosamente los records del archivo previo.
           csvState.records = null;
           csvState.canaryClock = null;
@@ -1361,16 +1426,16 @@
       // Kpi 2 & 3: Dinámicos
       if (isCurrentYear) {
         // Modo "En curso": 7 días y 30 días
-        const last7 = safeMean(daily.data.slice(Math.max(0, daily.data.length - 7)));
-        const last30 = safeMean(daily.data.slice(Math.max(0, daily.data.length - 30)));
+        const last7 = getRecentDailyAverage(daily, prevYearData?.days, 7, status);
+        const last30 = getRecentDailyAverage(daily, prevYearData?.days, 30, status);
 
         if (els.lblKpi2) els.lblKpi2.textContent = 'Media 7 días';
-        els.kpiAvg7.textContent = fmtCents(last7);
-        els.kpiAvg7Sub.textContent = lastDate ? `Últimos 7 días${kpiPartialSuffix}` : '—';
+        els.kpiAvg7.textContent = fmtCents(last7.value);
+        els.kpiAvg7Sub.textContent = last7.subtitle;
 
         if (els.lblKpi3) els.lblKpi3.textContent = 'Media 30 días';
-        els.kpiAvg30.textContent = fmtCents(last30);
-        els.kpiAvg30Sub.textContent = lastDate ? `Últimos 30 días${kpiPartialSuffix}` : '—';
+        els.kpiAvg30.textContent = fmtCents(last30.value);
+        els.kpiAvg30Sub.textContent = last30.subtitle;
       } else {
         // Modo "Histórico": Mínimo y Máximo anual (media diaria)
         let minDay = Infinity, maxDay = -Infinity;
@@ -1538,12 +1603,9 @@
         textColor,
         () => myToken === _rerenderToken && comparisonToken === _comparisonToken
       );
-      if (myToken !== _rerenderToken) return;
-
-      await refreshCsvStats(() => myToken === _rerenderToken);
     }, 80);
 
-    attachControlHandlers(state, rerender);
+    attachControlHandlers(state, rerender, () => refreshCsvStats({ zoneChanged: true }));
     await rerender({ push: false });
   }
 
