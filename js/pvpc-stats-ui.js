@@ -216,17 +216,21 @@
     return '';
   }
 
+  function addCivilDays(date, amount) {
+    const [year, month, day] = date.split('-').map(Number);
+    return new Date(Date.UTC(year, month - 1, day + amount)).toISOString().slice(0, 10);
+  }
+
   function getRecentDailyAverage(daily, previousDays, windowDays, status) {
     const lastDate = daily.labels.at(-1);
     if (!lastDate) return { value: null, subtitle: '—' };
 
-    const { addDaysYmd } = window.LF.csvUtils;
-    const firstDate = addDaysYmd(lastDate, 1 - windowDays);
+    const firstDate = addCivilDays(lastDate, 1 - windowDays);
     const yearStart = `${lastDate.slice(0, 4)}-01-01`;
     const values = [];
     // Solo se consultan los días de diciembre que entran en la ventana natural.
     // Un hueco reduce su cobertura: no se rellena con días más antiguos.
-    for (let date = firstDate; date < yearStart; date = addDaysYmd(date, 1)) {
+    for (let date = firstDate; date < yearStart; date = addCivilDays(date, 1)) {
       const hours = previousDays?.[date];
       if (hours?.length) values.push(hours.reduce((sum, hour) => sum + hour[1], 0) / hours.length);
     }

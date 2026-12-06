@@ -10,7 +10,10 @@ const engineCode = read('js/pvpc-stats-engine.js');
 const uiCode = read('js/pvpc-stats-ui.js');
 let dom;
 
-async function openObservatorio({ query = '', datasets, computeCsvCompensation = vi.fn(), parseCsvOrXlsx = vi.fn() } = {}) {
+async function openObservatorio({
+  query = '', datasets, cachedYears = [], withCsvUtils = true,
+  computeCsvCompensation = vi.fn(), parseCsvOrXlsx = vi.fn()
+} = {}) {
   dom = new JSDOM(html, {
     url: `https://luzfija.es/estadisticas/${query}`,
     runScripts: 'outside-only',
@@ -24,12 +27,16 @@ async function openObservatorio({ query = '', datasets, computeCsvCompensation =
       super(...(args.length ? args : ['2026-01-03T11:00:00Z']));
     }
   };
-  window.eval(utilsCode);
+  if (withCsvUtils) window.eval(utilsCode);
   window.eval(engineCode);
   const loadYearData = vi.fn(async (_geo, year) => (
     datasets ? datasets(year) : { days: {}, meta: { year } }
   ));
-  window.PVPC_STATS.loadYearData = loadYearData;
+  if (cachedYears.length) {
+    for (const data of cachedYears) window.PVPC_STATS.cache.set(`pvpc-8741-${data.meta.year}`, data);
+  } else {
+    window.PVPC_STATS.loadYearData = loadYearData;
+  }
   window.Chart = class { destroy() {} };
   window.__LF_PvpcStatsCsv = { computeCsvCompensation, parseCsvOrXlsx };
   window.eval(uiCode);
@@ -61,6 +68,22 @@ function days(year, month, from, to, price) {
 }
 
 describe('Observatorio: medias de los últimos 7 y 30 días', () => {
+  it('pinta ambas medias con datos ya cargados aunque no se ejecute lf-csv-utils.js', async () => {
+    const { element } = await openObservatorio({
+      query: '?compareYears=2026',
+      withCsvUtils: false,
+      cachedYears: [
+        { days: days(2025, '12', 1, 31, 0.3), meta: { year: 2025 } },
+        { days: days(2026, '01', 1, 3, 0.1), meta: { year: 2026 } }
+      ]
+    });
+
+    await vi.waitFor(() => expect(element('kpiAvg7').textContent).toBe('0,214 €/kWh'));
+    expect(element('kpiAvg7Sub').textContent).toBe('Últimos 7 días');
+    expect(element('kpiAvg30').textContent).toBe('0,280 €/kWh');
+    expect(element('kpiAvg30Sub').textContent).toBe('Últimos 30 días');
+  });
+
   it('cruza el 31 de diciembre y avisa de los huecos sin rellenarlos con días de noviembre', async () => {
     const { element } = await openObservatorio({
       datasets: (year) => year === 2026
