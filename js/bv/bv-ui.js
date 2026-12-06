@@ -908,14 +908,24 @@ document.addEventListener('DOMContentLoaded', () => {
     if (viviendaCanariasInput && typeof config.viviendaCanarias === 'boolean') {
       viviendaCanariasInput.checked = config.viviendaCanarias;
     }
-    if (viviendaCanariasWrapper) {
-      viviendaCanariasWrapper.style.display = zonaFiscalInput?.value === 'Canarias' ? 'block' : 'none';
-    }
-    updatePeriodHelpText();
+    updateFiscalZoneUI();
     if (mesInicioInput && typeof config.mesInicio === 'string') mesInicioInput.value = config.mesInicio;
     if (config.customTarifa && typeof config.customTarifa === 'object') {
       applyCustomTarifaData(config.customTarifa);
     }
+  }
+
+  function updateFiscalZoneUI() {
+    const isCanarias = zonaFiscalInput?.value === 'Canarias';
+    if (viviendaCanariasWrapper) viviendaCanariasWrapper.style.display = isCanarias ? 'block' : 'none';
+    updatePeriodHelpText();
+
+    document.querySelectorAll('[data-bv-observatorio]').forEach((link) => {
+      const url = new URL(link.href);
+      if (isCanarias) url.searchParams.set('geo', '8742');
+      else url.searchParams.delete('geo');
+      link.setAttribute('href', url.pathname + url.search + url.hash);
+    });
   }
 
   function getPeriodHelpText() {
@@ -1736,10 +1746,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (zonaFiscalInput) {
     zonaFiscalInput.addEventListener('change', () => {
       invalidateVisibleSimulationResults();
-      updatePeriodHelpText();
-      if (viviendaCanariasWrapper) {
-        viviendaCanariasWrapper.style.display = zonaFiscalInput.value === 'Canarias' ? 'block' : 'none';
-      }
+      updateFiscalZoneUI();
       const normalizeZona = window.LF?.csvUtils?.normalizeZonaFiscal;
       const changesSchedule = window.BVSim.manualUi.changesSchedulingZone(
         manualGridImportState.zonaFiscal, zonaFiscalInput.value, normalizeZona

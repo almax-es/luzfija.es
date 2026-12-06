@@ -741,6 +741,9 @@ naturales hasta la última fecha disponible del año seleccionado e incorporan l
 del año anterior cuando entran en la ventana. Si faltan días dentro de la ventana, muestran
 cuántos se usaron junto a la marca de parcialidad. La media móvil de 12 meses y la interanual
 también indican parcialidad si faltan meses en los años de los que dependen.
+La interanual calcula las dos medias sobre los mismos días con datos, emparejados por mes y día.
+El subtítulo indica el primer y último día emparejado. Los huecos en cualquiera de los años y el
+29 de febrero sin pareja quedan fuera de ambas medias.
 Si lo único pendiente es el día en curso (`provisionalDays`, p. ej. Canarias, cuya última hora
 se publica al día siguiente), los cinco KPI dicen "⚠ provisional" (ronda 67, 07/10/2026).
 
@@ -754,6 +757,8 @@ se publica al día siguiente), los cinco KPI dicen "⚠ provisional" (ronda 67, 
 - **KPIs**: Tarjetas con precio medio del último día, semana, mes y año móvil.
 - **Selector PVPC/Excedentes** y **selector por mes** para filtrar el perfil horario.
 - **CSV Excedentes**: subida CSV/XLSX y cálculo real por mes y total anual (€/kWh, € y ventana 80% de vertido).
+  Si el histórico de la zona no cubre ninguna hora con vertido, se indica cuánta energía se
+  importó y que no hay precios para esas fechas.
 
 ### Lógica de Frontend
 1. **`js/pvpc-stats-engine.js`**: carga los JSONs mensuales del año seleccionado (y anteriores para comparativa), agrega medias diarias/mensuales/horarias y mantiene caché en memoria (`Map` + LRU simple).

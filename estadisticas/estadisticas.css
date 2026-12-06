@@ -1350,6 +1350,11 @@ html.lf-pre-excedentes #csv-excedentes[hidden] {
     grid-template-columns: 1fr;
   }
 
+  /* El aviso de falta de precios puede ocupar dos líneas al terminar la carga. */
+  #csvExcedentesNote {
+    min-block-size: 2lh;
+  }
+
   .csv-summary {
     flex-direction: column;
   }

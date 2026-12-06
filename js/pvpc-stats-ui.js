@@ -712,29 +712,46 @@
     return { labels, values };
   }
 
-  async function computeYoY(type, geo, year, currentEndDateStr, currentYtdAvg) {
-    const prevYear = String(Number(year) - 1);
-    if (Number(prevYear) < 2021) return null;
-    if (!currentEndDateStr) return null;
+  function computeYoY(daily, previousYearData) {
+    if (!previousYearData) return null;
+    const prevYear = previousYearData.meta.year;
+    let firstDate = null;
+    let lastDate = null;
+    let currentTotal = 0;
+    let previousTotal = 0;
+    let count = 0;
 
-    const [_, mm, dd] = currentEndDateStr.split('-');
-    const prevEnd = `${prevYear}-${mm}-${dd}`;
+    // Ambos años usan el mismo mes y día. Un hueco o un 29 de febrero sin
+    // pareja queda fuera de las dos medias.
+    for (const [i, date] of daily.labels.entries()) {
+      const currentPrice = daily.data[i];
+      const previousHours = previousYearData.days[`${prevYear}${date.slice(4)}`];
+      if (!Number.isFinite(currentPrice) || !previousHours?.length) continue;
+      const previousPrice = previousHours.reduce((sum, hour) => sum + hour[1], 0) / previousHours.length;
+      if (!Number.isFinite(previousPrice)) continue;
+      firstDate ??= date;
+      lastDate = date;
+      currentTotal += currentPrice;
+      previousTotal += previousPrice;
+      count++;
+    }
 
-    const prevData = await PVPC_STATS.loadYearData(Number(geo), Number(prevYear), type);
-    const prevDaily = PVPC_STATS.getDailyEvolution(prevData);
-    const prevValues = prevDaily.labels
-      .map((d, i) => (d <= prevEnd ? prevDaily.data[i] : null))
-      .filter(v => Number.isFinite(v));
-
-    const prevAvg = safeMean(prevValues);
-    if (!Number.isFinite(prevAvg) || !Number.isFinite(currentYtdAvg) || prevAvg === 0) return null;
+    if (!count || previousTotal === 0) return null;
+    const currentAvg = currentTotal / count;
+    const previousAvg = previousTotal / count;
 
     return {
-      prevAvg,
-      pct: ((currentYtdAvg - prevAvg) / prevAvg) * 100,
-      prevEnd,
-      partial: Boolean(PVPC_STATS.getYearStatus(prevData)?.partial)
+      pct: ((currentAvg - previousAvg) / previousAvg) * 100,
+      firstDate,
+      lastDate,
+      prevYear,
+      partial: Boolean(previousYearData.meta.partial)
     };
+  }
+
+  function formatComparisonDay(date) {
+    const [, month, day] = date.split('-').map(Number);
+    return `${day} ${fmtMonth(month - 1).toLowerCase()}`;
   }
 
   function getMonthlyExtremes(monthly, isSurplus) {
@@ -1182,7 +1199,12 @@
       if (csvEls.note) csvEls.note.hidden = false;
 
       if (!hasData) {
-        if (announceEmpty) setCsvNote('Sube un CSV/XLSX con excedentes horarios para ver el cálculo.');
+        if (stats?.missingKwh > 0) {
+          const noPrice = `${fmtKwh(stats.missingKwh)} importados. Sin precios históricos para esas fechas en esta zona.`;
+          setCsvNote(csvState.importNotice ? `${noPrice} ${csvState.importNotice}` : noPrice);
+        } else if (announceEmpty) {
+          setCsvNote('Sube un CSV/XLSX con excedentes horarios para ver el cálculo.');
+        }
         return;
       }
 
@@ -1394,7 +1416,7 @@
       }
       if (myToken !== _rerenderToken) return;
 
-      // Año anterior para media móvil 12 meses (ya en vuelo desde arriba).
+      // Año anterior para las medias móviles y la comparación interanual.
       const prevYearData = await prevYearPromise;
       if (myToken !== _rerenderToken) return;
 
@@ -1412,8 +1434,6 @@
       const lastIdx = daily.labels.length - 1;
       const lastDate = lastIdx >= 0 ? daily.labels[lastIdx] : null;
       const lastVal = lastIdx >= 0 ? daily.data[lastIdx] : null;
-      const ytdAvg = safeMean(daily.data);
-
       const isCurrentYear = String(state.year) === String(getDatasetCurrentYear(state));
 
       // Todo KPI derivado de `daily`/`yearData.days` hereda la cobertura del año: si algun
@@ -1476,24 +1496,17 @@
       const historicalAvgLabel = Number(state.year) === 2021 ? 'Media Jun–Dic' : 'Media anual';
       els.kpiAvg12mSub.textContent = lastDate ? `${isCurrentYear ? 'Últimos 12 meses' : historicalAvgLabel}${rollingPartialSuffix}` : '—';
 
-      // YoY (a mismas fechas)
-      try {
-        const yoy = await computeYoY(state.type, state.geo, state.year, lastDate, ytdAvg);
-        if (myToken !== _rerenderToken) return;
-        if (yoy) {
-          const yoyPartialSuffix = getKpiCoverageSuffixes(status, prevStatus, yoy).yoy;
-          els.kpiYoY.textContent = fmtPct(yoy.pct, 0);
-          els.kpiYoYSub.textContent = `Hasta ${lastDate} vs ${yoy.prevEnd}${yoyPartialSuffix}`;
-        } else {
-          els.kpiYoY.textContent = '—';
-          els.kpiYoYSub.textContent = 'Sin histórico comparable';
-        }
-      } catch (_) {
-        if (myToken !== _rerenderToken) return;
+      const yoy = computeYoY(daily, prevYearData);
+      if (yoy) {
+        const from = formatComparisonDay(yoy.firstDate);
+        const period = yoy.firstDate === yoy.lastDate ? from : `${from} – ${formatComparisonDay(yoy.lastDate)}`;
+        const suffix = getKpiCoverageSuffixes(status, prevStatus, yoy).yoy;
+        els.kpiYoY.textContent = fmtPct(yoy.pct, 0);
+        els.kpiYoYSub.textContent = `${period} · ${state.year} vs ${yoy.prevYear}${suffix}`;
+      } else {
         els.kpiYoY.textContent = '—';
         els.kpiYoYSub.textContent = 'Sin histórico comparable';
       }
-      if (myToken !== _rerenderToken) return;
 
       // Tendencia
       const mode = state.trendMode;

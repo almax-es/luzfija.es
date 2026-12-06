@@ -105,6 +105,8 @@ function bootSolarUi() {
       <option value="Canarias">Canarias</option>
       <option value="CeutaMelilla">Ceuta y Melilla</option>
     </select>
+    <a data-bv-observatorio href="/estadisticas/">PVPC</a>
+    <a data-bv-observatorio href="/estadisticas/?type=surplus#csv-excedentes">Excedentes</a>
     <span data-bv-period-help="p1"></span>
     <span data-bv-period-help="p2"></span>
     <span data-bv-period-help="p3"></span>
@@ -424,6 +426,24 @@ afterEach(() => {
 });
 
 describe('Simulador solar - procedencia del grid frente al selector de zona', () => {
+  it('conserva Canarias en los enlaces al Observatorio al restaurar y al cambiar de zona', async () => {
+    localStorage.setItem('bv_manual_data_v2', JSON.stringify({ config: { zonaFiscal: 'Canarias' } }));
+    bootSolarUi();
+    const links = Array.from(document.querySelectorAll('[data-bv-observatorio]'));
+    const hrefs = () => links.map((link) => link.getAttribute('href'));
+    const canarias = ['/estadisticas/?geo=8742', '/estadisticas/?type=surplus&geo=8742#csv-excedentes'];
+    const peninsula = ['/estadisticas/', '/estadisticas/?type=surplus#csv-excedentes'];
+
+    expect(document.getElementById('bv-zona-fiscal').value).toBe('Canarias');
+    expect(hrefs()).toEqual(canarias);
+    await setZona('CeutaMelilla');
+    expect(hrefs()).toEqual(peninsula);
+    await setZona('Canarias');
+    expect(hrefs()).toEqual(canarias);
+    await setZona('Península');
+    expect(hrefs()).toEqual(peninsula);
+  });
+
   it('actualiza todas las ayudas horarias cuando cambia a Ceuta y Melilla', async () => {
     bootSolarUi();
     const eneroP1 = document.querySelector('#bv-manual-grid input[data-month="0"][data-type="p1"]');

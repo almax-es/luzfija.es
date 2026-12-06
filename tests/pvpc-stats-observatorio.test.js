@@ -7,11 +7,13 @@ const read = (file) => readFileSync(path.resolve(__dirname, '..', file), 'utf8')
 const html = read('estadisticas/index.html');
 const utilsCode = read('js/lf-csv-utils.js');
 const engineCode = read('js/pvpc-stats-engine.js');
+const statsCsvCode = read('js/pvpc-stats-csv.js');
+const surplusPricesCode = read('js/lf-surplus-prices.js');
 const uiCode = read('js/pvpc-stats-ui.js');
 let dom;
 
 async function openObservatorio({
-  query = '', datasets, cachedYears = [], withCsvUtils = true,
+  query = '', datasets, cachedYears = [], withCsvUtils = true, useRealCsv = false,
   computeCsvCompensation = vi.fn(), parseCsvOrXlsx = vi.fn()
 } = {}) {
   dom = new JSDOM(html, {
@@ -38,7 +40,13 @@ async function openObservatorio({
     window.PVPC_STATS.loadYearData = loadYearData;
   }
   window.Chart = class { destroy() {} };
-  window.__LF_PvpcStatsCsv = { computeCsvCompensation, parseCsvOrXlsx };
+  if (useRealCsv) {
+    window.fetch = vi.fn(async () => ({ ok: false, status: 404 }));
+    window.eval(surplusPricesCode);
+    window.eval(statsCsvCode);
+  } else {
+    window.__LF_PvpcStatsCsv = { computeCsvCompensation, parseCsvOrXlsx };
+  }
   window.eval(uiCode);
   return {
     element: (id) => window.document.getElementById(id),
@@ -47,9 +55,9 @@ async function openObservatorio({
       el.value = value;
       el.dispatchEvent(new window.Event('change'));
     },
-    upload() {
+    upload(file = { name: 'curva.csv' }) {
       const input = window.document.getElementById('csvExcedentesInput');
-      Object.defineProperty(input, 'files', { configurable: true, value: [{ name: 'curva.csv' }] });
+      Object.defineProperty(input, 'files', { configurable: true, value: [file] });
       input.dispatchEvent(new window.Event('change'));
     },
     loadYearData
@@ -131,9 +139,67 @@ describe('Observatorio: medias de los últimos 7 y 30 días', () => {
   });
 });
 
+describe('Observatorio: comparación interanual por fechas comunes', () => {
+  it('compara 2022 con 2021 desde el inicio del histórico en junio', async () => {
+    const { element } = await openObservatorio({
+      query: '?year=2022&compareYears=2022,2021',
+      datasets: (year) => year === 2022
+        ? { days: { ...days(2022, '01', 1, 31, 0.9), ...days(2022, '06', 1, 30, 0.2) }, meta: { year } }
+        : { days: days(2021, '06', 1, 30, 0.1), meta: { year } }
+    });
+
+    await vi.waitFor(() => expect(element('kpiYoY').textContent).toBe('+100%'));
+    expect(element('kpiYoYSub').textContent).toBe('1 jun – 30 jun · 2022 vs 2021');
+  });
+
+  it('excluye de las dos medias un mes fallido en mitad de uno de los años', async () => {
+    const { element } = await openObservatorio({
+      query: '?year=2025&compareYears=2025,2024',
+      datasets: (year) => year === 2025
+        ? {
+            days: { ...days(2025, '01', 1, 31, 0.2), ...days(2025, '02', 1, 28, 0.9), ...days(2025, '03', 1, 31, 0.6) },
+            meta: { year }
+          }
+        : {
+            days: { ...days(2024, '01', 1, 31, 0.1), ...days(2024, '03', 1, 31, 0.3) },
+            meta: { year, partial: true, failedMonths: ['02'] }
+          }
+    });
+
+    await vi.waitFor(() => expect(element('kpiYoY').textContent).toBe('+100%'));
+    expect(element('kpiYoYSub').textContent).toBe('1 ene – 31 mar · 2025 vs 2024 · ⚠ parcial');
+  });
+
+  it('omite el 29 de febrero si el otro año no tiene ese día', async () => {
+    const { element } = await openObservatorio({
+      query: '?year=2024&compareYears=2024,2023',
+      datasets: (year) => year === 2024
+        ? { days: { ...days(2024, '02', 28, 28, 0.2), ...days(2024, '02', 29, 29, 0.9) }, meta: { year } }
+        : { days: days(2023, '02', 28, 28, 0.1), meta: { year } }
+    });
+
+    await vi.waitFor(() => expect(element('kpiYoY').textContent).toBe('+100%'));
+    expect(element('kpiYoYSub').textContent).toBe('28 feb · 2024 vs 2023');
+  });
+});
+
 const csvResult = (totalEur) => ({ totalEur, totalKwh: 20, monthlyRows: [] });
 
 describe('Observatorio: valoración del CSV al seleccionar otra zona', () => {
+  it('reconoce la energía importada de mayo de 2021 aunque no exista ningún precio', async () => {
+    const { element, upload } = await openObservatorio({ query: '?type=surplus', useRealCsv: true });
+    const csv = [
+      'CUPS;Fecha;Hora;AE_kWh;AS_KWh;AE_AUTOCONS_kWh;REAL/ESTIMADO',
+      ...Array.from({ length: 24 }, (_, i) => `PRUEBA;04/05/2021;${i + 1};0;${i >= 17 && i <= 20 ? 5 : 0};;R`)
+    ].join('\n');
+
+    upload({ name: 'mayo-2021.csv', size: csv.length, text: async () => csv });
+    await vi.waitFor(() => expect(element('csvExcedentesNote').textContent)
+      .toBe('20,00\u00A0kWh importados. Sin precios históricos para esas fechas en esta zona.'));
+    expect(element('csvExcedentesKpis').hidden).toBe(true);
+    expect(element('csvExcedentesTableWrap').hidden).toBe(true);
+  });
+
   it('recalcula sin esperar a los gráficos, reserva los resultados y descarta respuestas obsoletas', async () => {
     const firstCanarias = Promise.withResolvers();
     const peninsula = Promise.withResolvers();
