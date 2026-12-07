@@ -960,6 +960,40 @@ describe('Motor de Cálculo (lf-calc.js)', () => {
     expect(window.LF.state.rows[0].nombre).toBe('Mercado libre válido');
   });
 
+  it('Incluye el margen del PVPC en la potencia y conserva el total de la simulación CNMC', async () => {
+    window.LF.cachedTarifas = [{
+      nombre: 'PVPC',
+      tipo: 'PVPC',
+      esPVPC: true,
+      metaPvpc: {
+        terminoFijo: 8.18,
+        costeMargenPot: 0.90,
+        terminoVariable: 48.58,
+        bonoSocial: 0.74,
+        impuestoElectrico: 2.99,
+        equipoMedida: 0.80,
+        impuestoEnergia: 13.06,
+        totalFactura: 75.25
+      }
+    }];
+
+    await window.LF.calculateLocal({
+      p1: 3.5, p2: 3.5, dias: 30,
+      cPunta: 62, cLlano: 52, cValle: 100,
+      zonaFiscal: 'Península', solarOn: false, bonoSocialOn: false,
+      fechaYmd: '2026-12-06'
+    });
+
+    const resultado = window.LF.state.rows[0];
+    expect(resultado.potenciaNum).toBe(9.08);
+    expect(resultado.potencia).toBe(window.LF.formatMoney(9.08));
+    expect(resultado.consumoNum).toBe(48.58);
+    expect(resultado.impuestosNum).toBe(17.59);
+    expect(resultado.totalNum).toBe(75.25);
+    expect(resultado.metaPvpc.terminoFijo).toBe(8.18);
+    expect(resultado.metaPvpc.costeMargenPot).toBe(0.90);
+  });
+
   it('Aplica bono social en PVPC desde calculateLocal()', async () => {
     window.LF.cachedTarifas = [{
       nombre: 'PVPC',
@@ -967,7 +1001,7 @@ describe('Motor de Cálculo (lf-calc.js)', () => {
       esPVPC: true,
       metaPvpc: {
         terminoFijo: 10,
-        costeMargenPot: 0,
+        costeMargenPot: 1.02,
         terminoVariable: 20,
         bonoSocial: 1,
         equipoMedida: 0.8
@@ -994,14 +1028,16 @@ describe('Motor de Cálculo (lf-calc.js)', () => {
 
     const resultado = window.LF.state.rows[0];
     const expectedRate = window.LF_CONFIG.getBonoSocialDiscountRate('severo');
-    const expectedDiscount = window.LF.round2((10 + 0 + 1 + 20) * expectedRate);
+    const expectedDiscount = window.LF.round2((10 + 1.02 + 1 + 20) * expectedRate);
 
     expect(resultado.bonoSocialDescuentoEur).toBe(expectedDiscount);
     expect(resultado.metaPvpc.bonoSocialDescuentoEur).toBe(expectedDiscount);
     expect(resultado.metaPvpc.bonoSocialCalc.on).toBe(true);
     expect(resultado.metaPvpc.bonoSocialCalc.tipo).toBe('severo');
     expect(resultado.metaPvpc.bonoSocialCalc.kwhBonificable).toBe(300);
-    expect(resultado.totalNum).toBeLessThan(10 + 20 + 1 + 0.8);
+    expect(resultado.potenciaNum).toBe(11.02);
+    expect(resultado.impuestosNum).toBe(resultado.metaPvpc.otrosConceptos);
+    expect(resultado.totalNum).toBeLessThan(11.02 + 20 + 1 + 0.8);
   });
 
   describe('Casos Extremos (Edge Cases)', () => {

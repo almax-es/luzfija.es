@@ -118,9 +118,13 @@
       // =====================
       // BLINDAJE REDONDEOS
       // =====================
-      // POTENCIA (todas las tarifas): P1 + P2 = total POTENCIA
+      // P1 y P2 se reconcilian contra los peajes y cargos. El margen del PVPC se suma después.
       const _pvpcPot = window.LF_CONFIG?.peajesPotenciaPVPC ?? {};
       const diasCalc = safeNum(datos.dias);
+      const hayMargen = d.isPVPC && d.margen > 0;
+      const potenciaTotal = hayMargen ? round2(d.pot + d.margen) : d.pot;
+      const diasAnioPotencia = _pvpcPot.diasAnio ?? 365;
+      const margenAnual = _pvpcPot.anualMargen ?? (_pvpcPot.margen ?? 0.008529) * diasAnioPotencia;
       const rawPotP1 = d.isPVPC
         ? roundMoneyProducts([[safeNum(datos.potenciaP1), _pvpcPot.p1 ?? 0.075901, diasCalc]])
         : roundMoneyProducts([[safeNum(datos.potenciaP1), diasCalc, safeNum(datos.precioP1)]]);
@@ -354,10 +358,10 @@
 
 
       html += `<div class="desglose-seccion">
-        <div class="desglose-seccion-header"><h3>⚡ POTENCIA</h3><span class="desglose-importe-header">${this.fmt(d.pot)}</span></div>
+        <div class="desglose-seccion-header"><h3>⚡ POTENCIA</h3><span class="desglose-importe-header">${this.fmt(potenciaTotal)}</span></div>
         ${d.isPVPC ? `
           <div class="desglose-linea">
-            <span class="desglose-concepto">Peajes de acceso a las redes de transporte y distribución</span>
+            <span class="desglose-concepto">Peajes y cargos de potencia</span>
             <span class="desglose-detalle"></span>
             <span class="desglose-importe">${this.fmt(d.pot)}</span>
           </div>
@@ -371,6 +375,11 @@
             <span class="desglose-detalle">${this.fmtNum(datos.potenciaP2)} kW × ${this.fmtNum(datos.precioP2, 6)} €/kW·día × ${datos.dias} días</span>
             <span class="desglose-importe">${this.fmt(potP2Disp)}</span>
           </div>
+          ${hayMargen ? `<div class="desglose-linea">
+            <span class="desglose-concepto">Margen de comercialización fijo</span>
+            <span class="desglose-detalle">${this.fmtNum(datos.potenciaP1)} kW en punta × ${this.fmtNum(margenAnual, 3)} €/kW·año × (${diasCalc} días / ${diasAnioPotencia} días)</span>
+            <span class="desglose-importe">${this.fmt(d.margen)}</span>
+          </div>` : ''}
         ` : `
           <div class="desglose-linea">
             <span class="desglose-concepto">Potencia punta (P1)</span>
@@ -441,8 +450,8 @@
       </div>`;
 
       const otrosConceptosHeader = (d.isCanarias || d.isCeutaMelilla)
-        ? (d.tarifaAdj + d.impuestoElec + (d.costeBV || 0) + (d.isPVPC && d.margen > 0 ? d.margen : 0) - (d.isPVPC ? d.bonoSocialDescuentoEur : 0))
-        : (d.tarifaAdj + d.impuestoElec + d.alquilerContador + (d.costeBV || 0) + (d.isPVPC && d.margen > 0 ? d.margen : 0) - (d.isPVPC ? d.bonoSocialDescuentoEur : 0));
+        ? (d.tarifaAdj + d.impuestoElec + (d.costeBV || 0) - (d.isPVPC ? d.bonoSocialDescuentoEur : 0))
+        : (d.tarifaAdj + d.impuestoElec + d.alquilerContador + (d.costeBV || 0) - (d.isPVPC ? d.bonoSocialDescuentoEur : 0));
 
       // OTROS CONCEPTOS (todas las tarifas): blindaje de redondeos para que la suma de líneas
       // (excluyendo subtotales informativos) coincida exactamente con el total mostrado.
@@ -452,8 +461,6 @@
       otrosParts.push(d.tarifaAcceso);
       const hayCompEnBonoSocial = (d.tarifaAdj !== d.tarifaAcceso && d.credit1 > 0);
       if (hayCompEnBonoSocial) otrosParts.push(-(d.tarifaAcceso - d.tarifaAdj));
-      const hayMargen = (d.isPVPC && d.margen > 0);
-      if (hayMargen) otrosParts.push(d.margen);
       const hayDescuentoBono = (d.isPVPC && d.bonoSocialDescuentoEur > 0);
       if (hayDescuentoBono) otrosParts.push(-d.bonoSocialDescuentoEur);
       otrosParts.push(d.impuestoElec);
@@ -466,19 +473,18 @@
       let _oi = 0;
       const otrosFinDisp = otrosPartsDisp[_oi++] ?? 0;
       const otrosCompDisp = hayCompEnBonoSocial ? (otrosPartsDisp[_oi++] ?? 0) : null; // negativo
-      const otrosMargenDisp = hayMargen ? (otrosPartsDisp[_oi++] ?? 0) : null;
       const otrosDescDisp = hayDescuentoBono ? (otrosPartsDisp[_oi++] ?? 0) : null; // negativo
       const otrosIeeDisp = otrosPartsDisp[_oi++] ?? 0;
       const otrosAlqDisp = hayAlquilerAqui ? (otrosPartsDisp[_oi++] ?? 0) : null;
       const otrosCosteBVDisp = hayCosteBV ? (otrosPartsDisp[_oi++] ?? 0) : null; // eslint-disable-line no-useless-assignment -- contador secuencial: mantener ++ por si se añaden más partes
 
-      // PVPC + Bono Social: mostrar el descuento donde corresponde (entre margen e IEE), con la fórmula estilo CNMC.
+      // PVPC + Bono Social: mostrar el descuento antes del IEE, con la fórmula estilo CNMC.
       let bonoSocialLineaHtml = '';
       if (d.isPVPC && d.bonoSocialDescuentoEur > 0) {
         const bc = d.bonoSocialCalc || {};
         const pctTxt = this.fmtNum((Number(bc.porcentaje || 0) * 100), 1);
         const ratioTxt = this.fmtNum((Number(bc.ratioBonificable || 0) * 100), 2);
-        const terminoFijoTotal = Number.isFinite(Number(bc.terminoFijoTotal)) ? Number(bc.terminoFijoTotal) : round2(d.pot + d.margen);
+        const terminoFijoTotal = Number.isFinite(Number(bc.terminoFijoTotal)) ? Number(bc.terminoFijoTotal) : potenciaTotal;
         const financiacion = d.tarifaAcceso;
         const terminoVariable = d.cons;
         const detalle = `Descuento: ${pctTxt}% de (Término fijo ${this.fmt(terminoFijoTotal)} + Financiación ${this.fmt(financiacion)} + ${ratioTxt}% de Término variable ${this.fmt(terminoVariable)})`;
@@ -515,11 +521,6 @@
           <span class="desglose-concepto"><strong>Bono Social tras compensación</strong></span>
           <span class="desglose-detalle"></span>
           <span class="desglose-importe"><strong>${this.fmt(round2(otrosFinDisp + (otrosCompDisp || 0)))}</strong></span>
-        </div>` : ''}
-        ${hayMargen ? `<div class="desglose-linea">
-          <span class="desglose-concepto">Margen de comercialización</span>
-          <span class="desglose-detalle">${this.fmtNum(datos.potenciaP1)} kW × ${this.fmtNum(datos.pvpcMargenUnitario, 6)} €/kW·día × ${datos.dias} días</span>
-          <span class="desglose-importe">${this.fmt(otrosMargenDisp || 0)}</span>
         </div>` : ''}
         ${bonoSocialLineaHtml}
         <div class="desglose-linea">

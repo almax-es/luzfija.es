@@ -161,10 +161,6 @@
         if (t.esPVPC && t.metaPvpc) {
           const m = t.metaPvpc;
 
-          // En PVPC, la CNMC separa el margen de comercialización del peaje de potencia.
-          // Para mantener la semántica de la columna "Potencia" (P1+P2) y cuadrar el total,
-          // calculamos "Impuestos" como (TOTAL - Potencia - Energía), incorporando margen y demás conceptos.
-          const potenciaNum = round2(m.terminoFijo || 0);
           const consumoNum = round2(m.terminoVariable || 0);
 
           let metaPvpc = m;
@@ -201,7 +197,9 @@
             ? round2(metaPvpc.totalFactura)
             : round2((metaPvpc.terminoFijo || 0) + (metaPvpc.costeMargenPot || 0) + (metaPvpc.terminoVariable || 0) + (metaPvpc.bonoSocial || 0) + (metaPvpc.impuestoElectrico || 0) + (metaPvpc.equipoMedida || 0) + (metaPvpc.impuestoEnergia || 0) + (metaPvpc.impuestoContador || 0) - (metaPvpc.bonoSocialDescuentoEur || 0));
 
-          // Cuadrar columnas (potencia + energía + impuestos = total), incluyendo margen, bono social, impuestos y descuento.
+          // El término fijo del PVPC suma peajes, cargos y margen de comercialización.
+          const potenciaNum = round2(Number(metaPvpc.terminoFijo || 0) + Number(metaPvpc.costeMargenPot || 0));
+          // Impuestos* conserva el resto para que las tres columnas cuadren con el total.
           const impuestosNum = round2(totalNum - potenciaNum - consumoNum);
 
           resultados.push({

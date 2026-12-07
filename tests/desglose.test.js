@@ -75,6 +75,42 @@ describe('Desglose de Factura (desglose-factura.js)', () => {
     return Number(texto.replace(/\./g, '').replace(',', '.').replace(/[^\d.-]/g, ''));
   }
 
+  it('Desglosa el margen fijo del PVPC una sola vez dentro de Potencia', () => {
+    const datos = {
+      ...pvpcDatos(),
+      potenciaP1: 3.5,
+      potenciaP2: 3.5,
+      precioP1: window.LF_CONFIG.peajesPotenciaPVPC.p1,
+      precioP2: window.LF_CONFIG.peajesPotenciaPVPC.p2,
+      metaPvpc: {
+        terminoFijo: 8.18,
+        costeMargenPot: 0.90,
+        terminoVariable: 48.58,
+        bonoSocial: 0.74,
+        impuestoElectrico: 2.99,
+        equipoMedida: 0.80,
+        iva: 13.06,
+        totalFactura: 75.25
+      }
+    };
+    Desglose.init();
+    Desglose.renderizar(Desglose.calcularDesglose(datos), datos);
+
+    const body = Desglose.modal.querySelector('.desglose-body');
+    const secciones = [...body.querySelectorAll('.desglose-seccion')];
+    const potencia = secciones.find((seccion) => seccion.querySelector('h3')?.textContent.includes('POTENCIA'));
+    const otros = secciones.find((seccion) => seccion.querySelector('h3')?.textContent.includes('OTROS CONCEPTOS'));
+    expect(potencia.querySelector('.desglose-importe-header').textContent).toContain('9,08');
+    expect(importeParaConcepto(potencia, 'Peajes y cargos de potencia')).toBe(8.18);
+    expect(importeParaConcepto(potencia, '→ P1 (Punta)')).toBe(7.97);
+    expect(importeParaConcepto(potencia, '→ P2 (Valle)')).toBe(0.21);
+    expect(importeParaConcepto(potencia, 'Margen de comercialización fijo')).toBe(0.90);
+    expect(potencia.textContent).toContain('kW en punta × 3,113 €/kW·año');
+    expect(otros.querySelector('.desglose-importe-header').textContent).toContain('4,53');
+    expect(body.textContent.match(/Margen de comercialización fijo/g)).toHaveLength(1);
+    expect(body.textContent).toContain('75,25');
+  });
+
   it('Debe calcular correctamente un desglose BÁSICO (Península) con el régimen actual', () => {
     const datos = {
       potenciaP1: 4, potenciaP2: 4, dias: 30,

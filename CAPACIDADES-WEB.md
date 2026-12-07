@@ -163,6 +163,7 @@ limites de entrada derivan de ese ambito y estan centralizados en `js/lf-config.
 ### 3.3 PVPC Integrado En Home
 
 - PVPC calculado localmente desde `/data/pvpc/{geo}/{YYYY-MM}.json`.
+- En el ranking, la columna Potencia del PVPC suma los peajes y cargos con el margen fijo de comercializacion sobre la potencia punta. El desglose muestra el margen en una linea propia dentro de Potencia.
 - Restriccion funcional: PVPC no se calcula cuando potencia contratada > 10 kW.
 - Modal horario Hoy/Manana:
 - Selector `PVPC` vs `Excedentes`.
@@ -619,7 +620,7 @@ limites de entrada derivan de ese ambito y estan centralizados en `js/lf-config.
 
 - Stack: HTML + CSS + Vanilla JS modular.
 - Modulos JS: 45 (`js/*.{js,mjs}` + `js/bv/*.js`).
-- Lineas JS aproximadas: 40.491.
+- Lineas JS aproximadas: 40.487.
 - Sitio estatico en GitHub Pages.
 - Datasets versionados en repo:
 - `tarifas.json` (122 tarifas).
@@ -720,7 +721,7 @@ limites de entrada derivan de ese ambito y estan centralizados en `js/lf-config.
 
 - Suite Vitest/JSDOM.
 - 160 archivos de test (`tests/*.test.js`).
-- 3142 casos `it()/test()` en la ultima ejecucion completa verificada.
+- 3144 casos `it()/test()` en la ultima ejecucion completa verificada.
 - ESLint (`eslint.config.mjs`, reglas de deteccion de bugs sin estilo) sobre `js/`; se ejecuta en CI antes de los tests.
 - Cobertura de:
 - Calculo fiscal y de energia.

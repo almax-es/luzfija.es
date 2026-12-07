@@ -595,10 +595,10 @@
     const totalFactura = round2(baseEnergia + impuestoElectrico + equipoMedida + impuestoEnergia + impuestoContador);
 
     // Otros conceptos (para cuadrar con columnas Potencia + Energía + Impuestos)
-    const otrosConceptos = round2(totalFactura - terminoFijoPeajes - terminoVariable);
+    const otrosConceptos = round2(totalFactura - terminoFijoTotal - terminoVariable);
 
     const metaAdj = Object.assign({}, meta, {
-      // mantenemos término fijo SIN margen (semántica UI), margen aparte
+      // Los metadatos conservan los peajes y cargos de potencia y el margen por separado.
       terminoFijo: round2(terminoFijoPeajes),
       costeMargenPot: round2(costeMargenPot),
       terminoVariable: round2(terminoVariable),
