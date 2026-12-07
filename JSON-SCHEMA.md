@@ -8,9 +8,9 @@ Para inventario funcional completo de producto (todas las páginas y flujos), ve
 ## 1. `tarifas.json` — Base de Datos de Tarifas Eléctricas
 
 **Ubicación**: `/tarifas.json`
-**Tamaño**: ~68 KB
+**Tamaño**: ~73 KB
 **Estructura**: Objeto raíz con aviso `_meta`, array de tarifas en `tarifas` y sello `updatedAt`
-**Última actualización**: 2026-12-07 (`updatedAt`: `2026-12-07T17:24:22.727Z`)
+**Última actualización**: 2026-12-07 (`updatedAt`: `2026-12-07T18:56:27.721Z`)
 **Total tarifas documentadas**: 122
 
 ### Esquema de Estructura
@@ -40,6 +40,7 @@ Para inventario funcional completo de producto (todas las páginas y flujos), ve
       "potenciaMinExclusivaKw": "number (optional, la tarifa solo existe con potencia contratada > X kW; EXCLUYE sola, con aviso)",
       "promo": "string (optional, oferta temporal NO incluida en el precio ni en el calculo)",
       "incluyeServiciosAjuste": "boolean (optional, false si el precio publicado no incluye SSAA)",
+      "incluyeFinanciacionBonoSocial": "boolean (opcional, true si el precio ya incluye la financiación del bono social)",
       "fv": {
         "exc": "number (€/kWh compensación excedentes solares; -1 = indexado)",
         "tipo": "string ('NO COMPENSA' | 'SIMPLE' | 'SIMPLE + BV')",
@@ -91,6 +92,7 @@ nombres únicos. Rangos observados en el dataset a 08/10/2026: energía 0,063–
 | `potenciaMinExclusivaKw` | number | ❌ | > 0 | 5 | Tramo de potencia: la tarifa solo existe con potencia contratada **> X kW** (Plenitude "+5 kW"). Misma semántica que `potenciaMaxKw` (5 kW exactos rigen el tramo bajo) |
 | `promo` | string | ❌ | — | "50 € de descuento repartidos en 5 facturas consecutivas." | Oferta temporal **NO incluida en el precio ni en el cálculo**. Su sola presencia marca la tarifa: el comparador pinta la etiqueta verde "🎁 OFERTA" en la fila y añade la nota en el desglose y en el simulador solar. Nunca se aplica al importe. Ver "Promoción vs Requisitos" más abajo |
 | `incluyeServiciosAjuste` | boolean | ✅ en el generador actual (❌ para la web) | `true` \| `false` | `true` | `false` si el precio publicado no incluye SSAA: el comparador suma el valor mensual de `/data/ssaa/` como mayor coste de energía antes de IEE e IVA/IGIC/IPSI. El generador exige `SI`/`NO` explícito y lo exporta en todas las tarifas; la web lo sigue tratando como opcional por compatibilidad (si faltara, no aplica SSAA). |
+| `incluyeFinanciacionBonoSocial` | boolean | ✅ en el generador (❌ para catálogos anteriores) | `true` \| `false` | `true` | La columna Z del Excel, «Financiación del bono social incluida», exige `SI` o `NO` en cada tarifa. `SI` confirma la inclusión en los precios o la ausencia del cargo adicional. La home, el desglose y el simulador solar aplican 0 € antes de calcular impuestos. `NO` conserva la estimación del cargo prorrateado y sirve de valor predeterminado para ofertas sin confirmar. Los catálogos antiguos con valor ausente o `null` también aplican el cargo prorrateado. |
 | `fv.exc` | number | ✅ | -1 o 0.00–0.30 | 0.02 | €/kWh por excedentes volcados a la red. `-1` marca precio indexado: sin curva horaria se usa 0,020 €/kWh como referencia orientativa; con CSV horario el simulador puede usar el indice horario disponible. |
 | `fv.tipo` | string | ✅ | Ver notas | "SIMPLE + BV" | Tipo de compensación: cómo se retribuyen excedentes |
 | `fv.tope` | string | ✅ | "ENERGIA" \| "ENERGIA_PARCIAL" \| "—" | "ENERGIA" | Límite de compensación (si aplica) |

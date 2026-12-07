@@ -365,8 +365,8 @@ window.BVSim.calcMonthForTarifa = function ({
   // Bono social (financiacion)
   const costeBonoSocial = round2(
     CFG && typeof CFG.calcularBonoSocial === 'function'
-      ? CFG.calcularBonoSocial(dias)
-      : (9.011295 / 365 * dias)
+      ? CFG.calcularBonoSocial(dias, tarifa.incluyeFinanciacionBonoSocial)
+      : (tarifa.incluyeFinanciacionBonoSocial === true ? 0 : 9.011295 / 365 * dias)
   );
 
   // Base para IEE: potencia + energía neta + bono social (financiación)

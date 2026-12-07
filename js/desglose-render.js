@@ -477,6 +477,7 @@
       const otrosIeeDisp = otrosPartsDisp[_oi++] ?? 0;
       const otrosAlqDisp = hayAlquilerAqui ? (otrosPartsDisp[_oi++] ?? 0) : null;
       const otrosCosteBVDisp = hayCosteBV ? (otrosPartsDisp[_oi++] ?? 0) : null; // eslint-disable-line no-useless-assignment -- contador secuencial: mantener ++ por si se añaden más partes
+      const financiacionIncluida = !d.isPVPC && datos.incluyeFinanciacionBonoSocial === true;
 
       // PVPC + Bono Social: mostrar el descuento antes del IEE, con la fórmula estilo CNMC.
       let bonoSocialLineaHtml = '';
@@ -509,7 +510,9 @@
         <div class="desglose-seccion-header"><h3>📝 OTROS CONCEPTOS</h3><span class="desglose-importe-header">${this.fmt(otrosTarget)}</span></div>
         <div class="desglose-linea">
           <span class="desglose-concepto">Financiación Bono Social</span>
-          <span class="desglose-detalle">${this.fmtPrecio(window.LF_CONFIG.bonoSocial.eurosAnuales/365)} €/día × ${datos.dias} días</span>
+          <span class="desglose-detalle">${financiacionIncluida
+            ? 'Incluida en el precio de la tarifa'
+            : `${this.fmtPrecio(window.LF_CONFIG.bonoSocial.eurosAnuales / 365)} €/día × ${datos.dias} días`}</span>
           <span class="desglose-importe">${this.fmt(otrosFinDisp)}</span>
         </div>
         ${hayCompEnBonoSocial ? `<div class="desglose-linea desglose-linea--hl-green">

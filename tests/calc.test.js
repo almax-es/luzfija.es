@@ -123,7 +123,7 @@ describe('Motor de Cálculo (lf-calc.js)', () => {
       fechaYmd: '2026-03-20'
     });
     expect(calcularBonoSocialSpy).toHaveBeenCalledTimes(1);
-    expect(calcularBonoSocialSpy).toHaveBeenCalledWith(30);
+    expect(calcularBonoSocialSpy).toHaveBeenCalledWith(30, undefined);
     calcularBonoSocialSpy.mockRestore();
 
     // Verificaciones

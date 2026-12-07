@@ -484,6 +484,7 @@
       reglaBV: reglaBV,
       precioBV: tieneBV ? Math.max(0, Number(tarifa.fv?.precioBV) || 0) : 0,
       incluyeServiciosAjuste: tarifa.incluyeServiciosAjuste !== false,
+      incluyeFinanciacionBonoSocial: tarifa.incluyeFinanciacionBonoSocial === true,
       ssaaNum: Number(selectedRowDataset.ssaaNum) || 0,
       ssaaRate: Number(selectedRowDataset.ssaaRate) || 0,
       ssaaMonth: selectedRowDataset.ssaaMonth || null,

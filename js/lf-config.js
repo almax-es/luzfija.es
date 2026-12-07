@@ -616,11 +616,13 @@
     },
 
     /**
-     * Calcula el bono social para un periodo
+     * Calcula la financiación del bono social que se suma a la factura.
      * @param {number} dias - Días del periodo
+     * @param {boolean} incluyeFinanciacionBonoSocial - La tarifa ya incluye la financiación
      * @returns {number} Importe del bono social
      */
-    calcularBonoSocial: function(dias) {
+    calcularBonoSocial: function(dias, incluyeFinanciacionBonoSocial) {
+      if (incluyeFinanciacionBonoSocial === true) return 0;
       return this.bonoSocial.eurosAnuales / 365 * dias;
     },
 

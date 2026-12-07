@@ -32,6 +32,49 @@ await import('../js/desglose-calculo.js');
 await import('../js/bv/bv-sim-monthly.js');
 
 describe('Redondeo exacto de bases fiscales monetarias', () => {
+  it.each([
+    [true, 0, 44.21],
+    [false, 0.74, 45.16],
+    [undefined, 0.74, 45.16]
+  ])('aplica la financiación adicional antes de impuestos con el campo %s', async (incluida, financiacion, total) => {
+    const tarifa = {
+      nombre: 'Tarifa de prueba',
+      tipo: '1P',
+      p1: 0.1, p2: 0.1, cPunta: 0.1, cLlano: 0.1, cValle: 0.1
+    };
+    if (incluida !== undefined) tarifa.incluyeFinanciacionBonoSocial = incluida;
+    window.LF.cachedTarifas = [tarifa];
+    window.LF.state.useAnnualConsumptionEstimate = false;
+    let payload;
+    window.LF.renderAll = vi.fn((value) => { payload = value; });
+    const zonaFiscal = 'Península';
+    const fechaYmd = '2026-09-30';
+
+    await window.LF.calculateLocal({
+      p1: 4, p2: 4, dias: 30, cPunta: 100, cLlano: 0, cValle: 0,
+      zonaFiscal, fechaYmd, solarOn: false
+    });
+    const bv = window.BVSim.calcMonthForTarifa({
+      month: {
+        key: '2026-09', daysWithData: 30, daysInMonth: 30,
+        importByPeriod: { P1: 100, P2: 0, P3: 0 }, importTotalKWh: 100, exportTotalKWh: 0
+      },
+      tarifa, potenciaP1: 4, potenciaP2: 4, bvSaldoPrev: 0, zonaFiscal
+    });
+    const desglose = window.__LF_DesgloseFactura.calcularDesglose({
+      potenciaP1: 4, potenciaP2: 4, dias: 30, precioP1: 0.1, precioP2: 0.1,
+      consumoPunta: 100, consumoLlano: 0, consumoValle: 0,
+      precioPunta: 0.1, precioLlano: 0.1, precioValle: 0.1,
+      incluyeFinanciacionBonoSocial: incluida, zonaFiscal, fechaYmd
+    });
+
+    // Decimal: bases de 34,00 / 34,74 €. IEE de 1,74 / 1,78 €, contador de 0,80 €
+    // e IVA de 7,67 / 7,84 €, respectivamente.
+    expect(payload.resultados[0].totalNum).toBe(total);
+    expect(bv).toMatchObject({ costeBonoSocial: financiacion, totalPagar: total });
+    expect(desglose).toMatchObject({ tarifaAcceso: financiacion, totalRanking: total });
+  });
+
   it('alinea home, simulador BV y desglose en la frontera IGIC de CHC VE 3P', async () => {
     const tarifa = structuredClone(TARIFA_FRONTERA_IGIC);
     let payload;

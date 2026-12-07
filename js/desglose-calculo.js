@@ -126,6 +126,7 @@
         bateriaVirtual = 0, tieneBV = false,
         precioBV = 0,
         incluyeServiciosAjuste = true, ssaaNum = 0, ssaaRate = 0, ssaaMonth = null,
+        incluyeFinanciacionBonoSocial,
         zonaFiscal = 'Península', esViviendaCanarias = true, solarOn = false
       } = datos;
 
@@ -151,7 +152,7 @@
       const cons = round2(consBase + ssaa);
       // La UI conserva la clave tarifaAcceso por compatibilidad, pero el concepto es
       // la financiación del bono social y se calcula desde la regla centralizada.
-      const costeBonoSocial = round2(CFG.calcularBonoSocial(dias));
+      const costeBonoSocial = round2(CFG.calcularBonoSocial(dias, incluyeFinanciacionBonoSocial));
       const tarifaAcceso = costeBonoSocial;
 
       let consAdj = cons;

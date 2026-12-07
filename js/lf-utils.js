@@ -854,6 +854,7 @@
     if (!tarifa || typeof tarifa !== 'object' || Array.isArray(tarifa)) return false;
     if (typeof tarifa.nombre !== 'string' || !tarifa.nombre.trim()) return false;
     if (tarifa.tipo !== '1P' && tarifa.tipo !== '3P') return false;
+    if (tarifa.incluyeFinanciacionBonoSocial != null && typeof tarifa.incluyeFinanciacionBonoSocial !== 'boolean') return false;
     return TARIFA_CAMPOS_NUMERICOS.every((campo) => (
       typeof tarifa[campo] === 'number' && Number.isFinite(tarifa[campo])
     ));

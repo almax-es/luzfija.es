@@ -121,7 +121,8 @@
 
   const CAMPOS_VERSION_RELEVANTES = [
     'tipo', 'p1', 'p2', 'cPunta', 'cLlano', 'cValle', 'fv', 'requiereFV',
-    'potenciaMaxKw', 'potenciaMinExclusivaKw', 'maxConsumoAnual', 'maxConsumoAnualPorKw', 'minConsumoAnualExclusivo', 'incluyeServiciosAjuste'
+    'potenciaMaxKw', 'potenciaMinExclusivaKw', 'maxConsumoAnual', 'maxConsumoAnualPorKw', 'minConsumoAnualExclusivo',
+    'incluyeServiciosAjuste', 'incluyeFinanciacionBonoSocial'
   ];
 
   function valoresEquivalentes(a, b) {

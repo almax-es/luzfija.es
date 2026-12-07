@@ -255,7 +255,7 @@
         }
         const cons = round2(consBase + (ssaa.eur || 0));
         // Financiación del bono social: fórmula regulada centralizada en LF_CONFIG.
-        const costeBonoSocial = round2(CFG.calcularBonoSocial(dias));
+        const costeBonoSocial = round2(CFG.calcularBonoSocial(dias, t.incluyeFinanciacionBonoSocial));
 
         // Esta rama solo procesa mercado libre: cualquier PVPC válido ya hizo
         // continue con su metaPvpc y uno incompleto quedó marcado como no computable.

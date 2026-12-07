@@ -521,15 +521,18 @@ describe('Sistema de Tarifas (sin caché)', () => {
       expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 
-    it('rechaza la misma versión si conserva nombres pero cambia un precio positivo', async () => {
+    it.each([
+      ['un precio positivo', 'cPunta', 0.01],
+      ['la financiación del bono social', 'incluyeFinanciacionBonoSocial', true]
+    ])('rechaza la misma versión si conserva nombres pero cambia %s', async (_label, campo, valor) => {
       const version = '2026-01-02T00:00:00Z';
-      const cacheSana = [tarifa1P, tarifa3P];
+      const cacheSana = [{ ...tarifa1P, incluyeFinanciacionBonoSocial: false }, tarifa3P];
       global.window.LF.baseTarifasCache = cacheSana;
       global.window.LF.__LF_tarifasMeta = { updatedAt: version };
       fetchMock.mockResolvedValue({
         ok: true,
         json: async () => ({
-          tarifas: [{ ...tarifa1P, cPunta: 0.01 }, tarifa3P],
+          tarifas: [{ ...cacheSana[0], [campo]: valor }, tarifa3P],
           updatedAt: version
         })
       });

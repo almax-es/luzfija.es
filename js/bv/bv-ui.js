@@ -3505,13 +3505,16 @@ ${noCompensableParcial > 0 ? `⚠️ No aplicado por peajes/cargos: ${fEur(noCom
 
         const tipEneNeta = `${fEur(eBruta)} − ${fEur(excMes)} (comp.) = ${fEur(eNeta)}`;
         const taxLabel = String(row.impuestoIndirectoTipo || 'IVA').toUpperCase();
-        const tipImp = `💵 Bono: ${fEur(row.costeBonoSocial)}
+        const tipFinanciacion = t.incluyeFinanciacionBonoSocial === true
+          ? '💵 Financiación del bono social incluida en el precio'
+          : `💵 Bono: ${fEur(row.costeBonoSocial)}`;
+        const tipImp = `${tipFinanciacion}
 📊 IEE: ${fEur(row.impuestoElec)}
 🔢 Alq: ${fEur(row.alquilerContador)}
 💶 ${taxLabel}: ${fEur(row.ivaCuota)}`;
         const tipSub = `⚡ Pot: ${fEur(row.pot)}
 🔌 E.Neta: ${fEur(eNeta)}
-💵 Bono: ${fEur(row.costeBonoSocial)}
+${tipFinanciacion}
 📊 IEE: ${fEur(row.impuestoElec)}
 🔢 Alq: ${fEur(row.alquilerContador)}
 ${costeBV > 0 ? `🔋 Cuota BV: ${fEur(costeBV)}\n` : ''}💶 ${taxLabel}: ${fEur(row.ivaCuota)}
