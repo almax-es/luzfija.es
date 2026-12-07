@@ -69,6 +69,27 @@
       "requiereFV": false
     },
     {
+      "nombre": "DISA Tranquilidad Navidad",
+      "cPunta": 0.129,
+      "cLlano": 0.129,
+      "cValle": 0.129,
+      "p1": 0.099976,
+      "p2": 0.099976,
+      "web": "https://ahorracondisaelectricidad.com/",
+      "tipo": "1P",
+      "promo": "50 € de descuento en la primera factura, para contratos firmados hasta el 10/01/2027.",
+      "incluyeServiciosAjuste": true,
+      "fv": {
+        "exc": 0.0,
+        "tipo": "NO COMPENSA",
+        "tope": "—",
+        "bv": false,
+        "reglaBV": "NO APLICA",
+        "precioBV": 0.0
+      },
+      "requiereFV": false
+    },
+    {
       "nombre": "Loviluz Tarifa 2.0TD",
       "cPunta": 0.1299,
       "cLlano": 0.1299,
@@ -1745,6 +1766,7 @@
       "p2": 0.099606,
       "web": "https://ahorracondisaelectricidad.com/",
       "tipo": "3P",
+      "promo": "50 € de descuento en la primera factura, para contratos firmados hasta el 10/01/2027.",
       "incluyeServiciosAjuste": true,
       "fv": {
         "exc": 0.0,
@@ -2523,5 +2545,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2026-12-06T17:16:55.248Z"
+  "updatedAt": "2026-12-07T12:52:56.703Z"
 }
