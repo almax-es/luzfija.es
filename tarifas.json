@@ -121,7 +121,6 @@
       "web": "https://www.endesa.com/es/luz-y-gas/luz/conecta-de-endesa",
       "tipo": "1P",
       "requisitos": "10% descuento término energía durante 12 meses incluido en el precio.",
-      "promo": "25 € en puntos del programa PARA TI.",
       "incluyeServiciosAjuste": true,
       "fv": {
         "exc": 0.0,
@@ -2545,5 +2544,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2026-12-07T12:52:56.703Z"
+  "updatedAt": "2026-12-07T13:42:29.368Z"
 }
