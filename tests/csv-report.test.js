@@ -459,6 +459,22 @@ describe('showImportError (UI)', () => {
     expect(panel.textContent).toContain('demasiado grande');
     expect(panel.querySelector('.lf-csv-report__ask')).toBeNull();
   });
+
+  it.each([
+    ['home', 'Si es una vivienda, también puedes traer tus datos con el botón "Datadis".'],
+    ['solar', 'Si es una vivienda, también puedes traer tus datos con el botón "Importar desde Datadis".'],
+    ['estadisticas', null]
+  ])('mantiene el aviso sin pedir el archivo y ofrece Datadis solo donde existe (%s)', (context, hint) => {
+    const panel = report.showImportError({
+      context, file: new File(['datos'], 'curva.csv'), errorCode: 'kwh-horarios-excesivos',
+      message: 'Descarga de nuevo el CSV de tu distribuidora.', prependTo: document.body
+    });
+    expect(panel.querySelector('.lf-csv-report__hint')?.textContent ?? null).toBe(hint);
+    expect(panel.querySelector('.lf-csv-report__ask')).toBeNull();
+    expect(window.__LF_trackDetail).toHaveBeenCalledWith(
+      'csv-reporte', [context, 'mostrado', 'kwh-horarios-excesivos'], expect.any(Object)
+    );
+  });
 });
 
 describe('importador real de la home', () => {
@@ -484,8 +500,9 @@ describe('importador real de la home', () => {
     importar(new File([data], 'archivo-privado.csv', { type: 'text/csv' }));
     const panel = await waitFor(() => document.getElementById('lfCsvReport-home'));
     expect(panel.textContent).toContain('372 kWh el 14/10/2026 a la 1:00');
-    expect(panel.textContent).toContain('Descarga de nuevo el CSV de tu distribuidora');
-    expect(panel.textContent).toContain('botón "Datadis"');
+    expect(panel.textContent).toContain('sin abrirlo antes con Excel');
+    expect(panel.textContent).toContain('más de 15 kW contratados');
+    expect(panel.textContent).toContain('Si es una vivienda, también puedes traer tus datos con el botón "Datadis".');
     expect(panel.querySelector('.lf-csv-report__ask')).toBeNull();
     expect(window.__LF_trackDetail.mock.calls.map(([event, detail]) => [event, detail])).toEqual([
       ['csv-import-error', ['home', 'csv', 'kwh-horarios-excesivos']],

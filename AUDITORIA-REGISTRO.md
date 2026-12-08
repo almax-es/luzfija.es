@@ -8322,3 +8322,17 @@ se resuelven antes. La matriz H01..H24 solo identifica horas en sus cabeceras y 
 su politica anterior. El aviso persistente pide volver a descargar el CSV original y omite
 la solicitud de enviarlo. La analitica recibe el codigo fijo `kwh-horarios-excesivos`;
 la lectura de ejemplo solo aparece localmente. Regresiones en `tests/csv-hardening.test.js`.
+
+Fuera de 2.0TD, por ejemplo en un suministro 3.0TD con mas de 15 kW contratados, una
+lectura de consumo de mas de 20 kWh en una hora puede ser real. El rechazo conserva los
+umbrales porque la importacion esta pensada para curvas domesticas. El aviso explica
+primero como recuperar el CSV original si Excel lo altero y luego contempla una lectura
+real de un suministro de mayor potencia o de una instalacion de autoconsumo grande.
+En home y solar, Datadis se ofrece para una vivienda. Los dos formularios validan un
+maximo de 15 kW en P1 y P2 al calcular. El observatorio usa el parser compartido y no
+pide potencia contratada.
+El texto conserva "sin abrirlo antes con Excel": sin esa instruccion, el usuario vuelve a
+bajar el fichero, lo abre con Excel para mirarlo y falla otra vez. Dice "Este archivo" (vale
+para CSV y XLSX), deja el Bloc de notas como opcion solo para CSV y habla del alcance de la
+importacion (curvas de suministros domesticos de hasta 15 kW), no de una potencia que el
+observatorio no comprueba.

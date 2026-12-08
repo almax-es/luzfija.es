@@ -2314,9 +2314,8 @@
       return { factor: 0.001, converted: true };
     }
 
-    const limit = columnIdx === mapping.importIdx
-      ? MAX_KWH_HORA_CONSUMO_DECLARADO
-      : MAX_KWH_HORA_SOLAR_DECLARADO;
+    const isConsumption = columnIdx === mapping.importIdx;
+    const limit = isConsumption ? MAX_KWH_HORA_CONSUMO_DECLARADO : MAX_KWH_HORA_SOLAR_DECLARADO;
     // Se mira la columna ENTERA, no una muestra: las primeras horas pueden ser una madrugada o
     // unas vacaciones por debajo de 100 Wh y hacer pasar un fichero en Wh por kWh (x1000).
     let max = 0;
@@ -2327,12 +2326,17 @@
         if (hourNum < 0 || hourNum > 25 || (hourNum === 25 && !esDiaCambioHorarioOctubre(fecha))) continue;
         const dateLabel = ymdLocal(fecha).split('-').reverse().join('/');
         const minute = getRowMinuteLabel(row, mapping) ?? '00';
+        const energyLabel = isConsumption ? '' : columnIdx === mapping.exportIdx ? ' de excedentes' : ' de autoconsumo';
+        const scopeMessage = isConsumption
+          ? 'Si tienes más de 15 kW contratados, la lectura puede ser real, pero esta importación está pensada para curvas de suministros domésticos de hasta 15 kW.'
+          : 'Si es una instalación de autoconsumo mayor que la de una vivienda, la lectura puede ser real, pero esta importación está pensada para curvas de suministros domésticos.';
         throw new Error(
           'Este archivo dice estar en kWh, pero tiene horas imposibles para una vivienda ' +
-          `(por ejemplo, ${String(value).replace('.', ',')} kWh el ${dateLabel} a ${hourNum === 1 ? 'la' : 'las'} ${hourNum}:${minute}). ` +
-          'Suele pasar cuando se abre o se guarda el CSV con Excel, que convierte "0,372" en 372. ' +
-          'Descarga de nuevo el CSV de tu distribuidora y súbelo tal cual, sin abrirlo antes con Excel. ' +
-          'Si quieres ver su contenido, ábrelo con el Bloc de notas.'
+          `(${String(value).replace('.', ',')} kWh${energyLabel} el ${dateLabel} a ${hourNum === 1 ? 'la' : 'las'} ${hourNum}:${minute}). ` +
+          'Suele pasar al abrirlo o guardarlo con Excel, que convierte "0,372" en 372: ' +
+          'descarga de nuevo el archivo de tu distribuidora y súbelo tal cual, sin abrirlo antes con Excel. ' +
+          'Si es un CSV y quieres ver su contenido, puedes abrirlo con el Bloc de notas. ' +
+          scopeMessage
         );
       }
       if (value > max) max = value;

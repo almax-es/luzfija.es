@@ -647,13 +647,17 @@ describe('Curvas con kWh declarados', () => {
     const { rows, separator, headerRowIndex } = u.parseCSVToRows(lineas.join('\n'));
     return u.parseEnergyTableRows(rows, { separator, headerRowIndex, parseNumber: u.parseNumberFlexibleCSV });
   };
+  const mensajeDeRechazo = (header, row) => {
+    try { parse(header, row); } catch (error) { return error.message; }
+    throw new Error('La curva debía rechazarse');
+  };
 
   it.each([
     [cabecera, ['372;R', '0,47;R', '268;R']],
     [cabeceraSolar, ['372;0;0;R', '0,47;0;0;R', '268;0;0;R']]
   ])('rechaza las escalas mezcladas de e-distribucion (%s)', (header, valores) => {
     expect(() => parse(header, ...valores.map((v, i) => `PRUEBA;14/10/2026;${i + 1};${v}`)))
-      .toThrow(/372 kWh el 14\/10\/2026 a la 1:00.*Excel, que convierte "0,372" en 372.*Descarga de nuevo/);
+      .toThrow(/372 kWh el 14\/10\/2026 a la 1:00.*Excel, que convierte "0,372" en 372.*sin abrirlo antes con Excel/);
   });
 
   it('acepta exactamente 20 kWh de consumo y rechaza 20,001', () => {
@@ -674,8 +678,24 @@ describe('Curvas con kWh declarados', () => {
     expect(res.records[1].autoconsumo).toBe(Number(solar));
   });
 
-  it.each(['0;100,5;0', '0,47;0;100,5'])('rechaza 100,5 kWh solares (%s)', (valores) => {
-    expect(() => parse(cabeceraSolar, `PRUEBA;14/10/2026;1;${valores};R`)).toThrow(/100,5 kWh/);
+  it('explica el consumo real de un suministro de mas de 15 kW y conserva el codigo', () => {
+    const message = mensajeDeRechazo(cabecera, 'PRUEBA;14/10/2026;1;372;R');
+    expect(message).toMatch(/^Este archivo dice estar en kWh/);
+    expect(message).toContain('descarga de nuevo el archivo de tu distribuidora y súbelo tal cual, sin abrirlo antes con Excel');
+    expect(message).toContain('Si es un CSV y quieres ver su contenido, puedes abrirlo con el Bloc de notas.');
+    expect(message).toContain('Si tienes más de 15 kW contratados, la lectura puede ser real, pero esta importación está pensada para curvas de suministros domésticos de hasta 15 kW.');
+    expect(window.LF.csvUtils.csvErrorCodeForTracking(message)).toBe('kwh-horarios-excesivos');
+  });
+
+  it.each([
+    ['excedentes', '0;100,5;0'],
+    ['autoconsumo', '0,47;0;100,5']
+  ])('explica los 100,5 kWh de %s con el mismo codigo y sin citar la potencia contratada', (tipo, valores) => {
+    const message = mensajeDeRechazo(cabeceraSolar, `PRUEBA;14/10/2026;1;${valores};R`);
+    expect(message).toContain(`100,5 kWh de ${tipo} el 14/10/2026 a la 1:00`);
+    expect(message).toContain('Si es una instalación de autoconsumo mayor que la de una vivienda, la lectura puede ser real, pero esta importación está pensada para curvas de suministros domésticos.');
+    expect(message).not.toMatch(/contratad|15\s*kW/i);
+    expect(window.LF.csvUtils.csvErrorCodeForTracking(message)).toBe('kwh-horarios-excesivos');
   });
 
   it('mira tambien las ultimas filas y muestra los minutos si vienen en la curva', () => {
@@ -713,7 +733,7 @@ describe('Unidad por contrato de cabecera (UFD EHCR/EHEX)', () => {
 
   it('rechaza tambien un EHEX imposible', () => {
     expect(() => parse('CUPS;FECHA;HORA;EHCR;EHEX\nES1;01/04/2026;10;0;150\nES1;01/04/2026;11;0;120'))
-      .toThrow(/150 kWh el 01\/04\/2026 a las 10:00/);
+      .toThrow(/150 kWh de excedentes el 01\/04\/2026 a las 10:00/);
   });
 
   it('mantiene el comportamiento con la unidad declarada y con valores normales', () => {

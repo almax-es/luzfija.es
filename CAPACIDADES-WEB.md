@@ -186,7 +186,7 @@ limites de entrada derivan de ese ambito y estan centralizados en `js/lf-config.
 - Ancho minimo de 3 columnas, o 2 si son exactamente `fecha_hora` + consumo.
 - Normalizacion numerica ES/US.
 - Conversion Wh -> kWh con cabecera Wh o, sin unidad, si alguna lectura llega a 100.
-- En curvas por filas con kWh declarados (incluidos EHCR/EHEX), una lectura valida de mas de 20 kWh de consumo o de mas de 100 kWh de excedentes o autoconsumo rechaza el archivo. El aviso pide volver a descargar el CSV original.
+- En curvas por filas con kWh declarados (incluidos EHCR/EHEX), una lectura valida de mas de 20 kWh de consumo o de mas de 100 kWh de excedentes o autoconsumo rechaza el archivo. El aviso explica como recuperar el CSV original si Excel lo altero y contempla lecturas reales fuera del rango domestico.
 - Neteo horario import/export.
 - Cambios horarios normalizados por zona. El CCH-CONS comprimido `1..23` de marzo se
   convierte a las horas reales (`1,2,4..24` en Peninsula/Baleares/Ceuta/Melilla y
@@ -619,7 +619,7 @@ limites de entrada derivan de ese ambito y estan centralizados en `js/lf-config.
 
 - Stack: HTML + CSS + Vanilla JS modular.
 - Modulos JS: 45 (`js/*.{js,mjs}` + `js/bv/*.js`).
-- Lineas JS aproximadas: 40.528.
+- Lineas JS aproximadas: 40.532.
 - Sitio estatico en GitHub Pages.
 - Datasets versionados en repo:
 - `tarifas.json` (122 tarifas).
@@ -721,7 +721,7 @@ limites de entrada derivan de ese ambito y estan centralizados en `js/lf-config.
 
 - Suite Vitest/JSDOM.
 - 160 archivos de test (`tests/*.test.js`).
-- 3159 casos `it()/test()` en la ultima ejecucion completa verificada.
+- 3163 casos `it()/test()` en la ultima ejecucion completa verificada.
 - ESLint (`eslint.config.mjs`, reglas de deteccion de bugs sin estilo) sobre `js/`; se ejecuta en CI antes de los tests.
 - Cobertura de:
 - Calculo fiscal y de energia.

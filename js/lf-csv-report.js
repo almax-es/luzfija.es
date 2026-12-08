@@ -183,8 +183,8 @@
       return 'Descarga la curva horaria (una fila por hora) en lugar de la cuartohoraria.';
     }
     if (errorCode === 'kwh-horarios-excesivos') {
-      if (context === 'home') return 'También puedes traer tus datos con el botón "Datadis".';
-      if (context === 'solar') return 'También puedes traer tus datos con el botón "Importar desde Datadis".';
+      if (context === 'home') return 'Si es una vivienda, también puedes traer tus datos con el botón "Datadis".';
+      if (context === 'solar') return 'Si es una vivienda, también puedes traer tus datos con el botón "Importar desde Datadis".';
     }
     if (errorCode === 'agregado-por-periodo') {
       return `${needs}, no el total por periodos P1/P2/P3.`;
