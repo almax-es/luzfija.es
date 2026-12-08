@@ -559,6 +559,9 @@ mal detectado. Ahora:
   y el flujo exige excedentes (solar y observatorio). Ver seccion siguiente.
 - `agregado-por-periodo`: el fichero esta agregado por P1/P2/P3 y no trae hora, asi
   que no es una curva horaria.
+- `kwh-horarios-excesivos`: una lectura en kWh declarados supera 20 en consumo o 100 en
+  excedentes/autoconsumo. Solo viaja el codigo. El ejemplo de kWh, fecha y hora se queda
+  en el aviso local y el fallo no genera una firma de formato.
 - `cabecera`: se conserva como fallback legacy para mensajes no reclasificados. Para
   ver tendencia historica hay que sumar `cabecera` + `cabecera-no-detectada` +
   `filas-invalidas`: el reparto retroactivo de las filas antiguas no es posible.
@@ -800,8 +803,8 @@ csv-reporte/<contexto>/cerrado
 
 `origen/...` se emite al elegir aunque el usuario no llegue a enviar: es la forma de saber de donde
 salen los ficheros que fallan sin depender del correo. `mostrado` se emite con cualquier error;
-con `archivo-grande`, `sin-archivo` y `rango-fechas` el bloque explica el error pero no pide el
-archivo (no hay nada que analizar), y tampoco lo pide si es un PDF (seria la factura). El enlace "Enviar" lleva `data-lf-no-generic-track` para no contarse ademas
+con `archivo-grande`, `sin-archivo`, `rango-fechas` y `kwh-horarios-excesivos` el bloque explica el error sin pedir el
+archivo, y tampoco lo pide si es un PDF (seria la factura). El enlace "Enviar" lleva `data-lf-no-generic-track` para no contarse ademas
 como `enlace-externo/<pagina>/email`. Lo cubre `tests/csv-report.test.js` (listas cerradas, texto
 libre fuera de analitica, anonimizado de CUPS/DNI/NIE/IBAN/emails/telefonos/direcciones/fichas y
 columnas personales, recorte del mailto a 1.900 caracteres e importador real de la home).

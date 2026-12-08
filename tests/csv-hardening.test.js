@@ -639,7 +639,59 @@ describe('Metadato estructurado unmappedSolarColumns', () => {
   });
 });
 
-// Ronda 29: la unidad de una columna la fija su contrato, no el tamanho de sus numeros.
+describe('Curvas con kWh declarados', () => {
+  const cabecera = 'CUPS;Fecha;Hora;AE_kWh;REAL/ESTIMADO';
+  const cabeceraSolar = 'CUPS;Fecha;Hora;AE_kWh;AS_KWh;AE_AUTOCONS_kWh;REAL/ESTIMADO';
+  const parse = (...lineas) => {
+    const u = window.LF.csvUtils;
+    const { rows, separator, headerRowIndex } = u.parseCSVToRows(lineas.join('\n'));
+    return u.parseEnergyTableRows(rows, { separator, headerRowIndex, parseNumber: u.parseNumberFlexibleCSV });
+  };
+
+  it.each([
+    [cabecera, ['372;R', '0,47;R', '268;R']],
+    [cabeceraSolar, ['372;0;0;R', '0,47;0;0;R', '268;0;0;R']]
+  ])('rechaza las escalas mezcladas de e-distribucion (%s)', (header, valores) => {
+    expect(() => parse(header, ...valores.map((v, i) => `PRUEBA;14/10/2026;${i + 1};${v}`)))
+      .toThrow(/372 kWh el 14\/10\/2026 a la 1:00.*Excel, que convierte "0,372" en 372.*Descarga de nuevo/);
+  });
+
+  it('acepta exactamente 20 kWh de consumo y rechaza 20,001', () => {
+    expect(parse(cabecera, 'PRUEBA;14/10/2026;1;20;R').records[0].kwh).toBe(20);
+    expect(() => parse(cabecera, 'PRUEBA;14/10/2026;1;20,001;R'))
+      .toThrow(/20,001 kWh el 14\/10\/2026 a la 1:00/);
+  });
+
+  it('rechaza una casa casi vacia que Excel ha convertido a valores de 50 a 99', () => {
+    expect(() => parse(cabecera, 'PRUEBA;14/10/2026;1;50;R', 'PRUEBA;14/10/2026;2;99;R'))
+      .toThrow(/50 kWh el 14\/10\/2026 a la 1:00/);
+  });
+
+  it.each(['40', '100'])('acepta %s kWh de excedentes o autoconsumo', (solar) => {
+    const res = parse(cabeceraSolar, `PRUEBA;14/10/2026;1;0;${solar};0;R`,
+      `PRUEBA;14/10/2026;2;0,47;0;${solar};R`);
+    expect(res.records[0].excedente).toBe(Number(solar));
+    expect(res.records[1].autoconsumo).toBe(Number(solar));
+  });
+
+  it.each(['0;100,5;0', '0,47;0;100,5'])('rechaza 100,5 kWh solares (%s)', (valores) => {
+    expect(() => parse(cabeceraSolar, `PRUEBA;14/10/2026;1;${valores};R`)).toThrow(/100,5 kWh/);
+  });
+
+  it('mira tambien las ultimas filas y muestra los minutos si vienen en la curva', () => {
+    const primerasHoras = Array.from({ length: 24 }, (_, i) => `PRUEBA;14/10/2026;${i + 1};0,5;R`);
+    expect(() => parse(cabecera, ...primerasHoras, 'PRUEBA;15/10/2026;0:15;99;R'))
+      .toThrow(/99 kWh el 15\/10\/2026 a las 0:15/);
+  });
+
+  it('ignora el total al pie y las filas sin fecha u hora valida', () => {
+    const res = parse(cabecera, 'PRUEBA;14/10/2026;1;0,47;R', 'PRUEBA;14/10/2026;2;0,5;R',
+      'PRUEBA;14/10/2026;3;0,5;R', 'PRUEBA;14/10/2026;99;372;R', 'Total;;;241,6;');
+    expect(res.records.map(r => r.kwh)).toEqual([0.47, 0.5, 0.5]);
+  });
+});
+
+// Ronda 29: la unidad de una columna la fija su contrato, no el tamano de sus numeros.
 // `detectUnitFactor` deduce Wh cuando la cabecera no declara unidad y algun valor de la columna
 // (entera desde el 31/10/2026, antes las 20 primeras muestras) llega a 100. EHCR y EHEX de UFD
 // son codigos con unidad por contrato (kWh), asi que para ellas esa deduccion solo podia
@@ -654,24 +706,22 @@ describe('Unidad por contrato de cabecera (UFD EHCR/EHEX)', () => {
     return u.parseEnergyTableRows(rows, { separator, headerRowIndex, parseNumber: u.parseNumberFlexibleCSV });
   };
 
-  it('no convierte a Wh un EHCR sin unidad en la cabecera', () => {
-    const res = parse('CUPS;FECHA;HORA;EHCR;EHEX\nES1;01/04/2026;10;128;0\nES1;01/04/2026;11;64;0');
-
-    expect(res.records.map(r => r.kwh)).toEqual([128, 64]);
-    expect((res.warnings || []).join(' ')).not.toContain('Wh detectados');
+  it('rechaza un EHCR imposible, sin volver al heuristico de Wh', () => {
+    expect(() => parse('CUPS;FECHA;HORA;EHCR;EHEX\nES1;01/04/2026;10;128;0\nES1;01/04/2026;11;64;0'))
+      .toThrow(/128 kWh el 01\/04\/2026 a las 10:00/);
   });
 
-  it('tampoco convierte la columna de excedentes EHEX sin unidad', () => {
-    const res = parse('CUPS;FECHA;HORA;EHCR;EHEX\nES1;01/04/2026;10;0;150\nES1;01/04/2026;11;0;120');
-
-    expect(res.records.map(r => r.excedente)).toEqual([150, 120]);
+  it('rechaza tambien un EHEX imposible', () => {
+    expect(() => parse('CUPS;FECHA;HORA;EHCR;EHEX\nES1;01/04/2026;10;0;150\nES1;01/04/2026;11;0;120'))
+      .toThrow(/150 kWh el 01\/04\/2026 a las 10:00/);
   });
 
   it('mantiene el comportamiento con la unidad declarada y con valores normales', () => {
-    const declarada = parse('CUPS;FECHA;HORA;EHCR (kWh);EHEX (kWh)\nES1;01/04/2026;10;128;0\nES1;01/04/2026;11;64;0');
+    const declarada = parse('CUPS;FECHA;HORA;EHCR (kWh);EHEX (kWh)\nES1;01/04/2026;10;12;0\nES1;01/04/2026;11;15;0');
     const normales = parse('CUPS;FECHA;HORA;EHCR;EHEX\nES1;01/04/2026;10;1,5;0\nES1;01/04/2026;11;0,8;0');
 
-    expect(declarada.records.map(r => r.kwh)).toEqual([128, 64]);
+    expect(declarada.records.map(r => r.kwh)).toEqual([12, 15]);
+    expect(declarada.warnings.join(' ')).not.toContain('Wh detectados');
     expect(normales.records.map(r => r.kwh)).toEqual([1.5, 0.8]);
   });
 
@@ -987,11 +1037,12 @@ describe('Columna de excedentes vacía: aviso proporcionado', () => {
     // motivo, asi que no sirve para decidir esto comparandolo con las filas parseadas. Aqui la
     // fila de 20.000 kWh se descarta por fuera de rango: quedan 2 registros, ninguno con dato de
     // excedentes, y eso es lo que decide, no el recuento de vacios.
-    const res = parse([
-      ['ES1', '01/06/2026', '01:00', '0,5', ''],
-      ['ES1', '01/06/2026', '02:00', '20000', ''],
-      ['ES1', '01/06/2026', '03:00', '0,7', '']
-    ]);
+    const res = u.parseEnergyTableRows([
+      ['CUPS', 'Fecha', 'Hora', 'Consumo_Wh', 'AS_KWh'],
+      ['ES1', '01/06/2026', '01:00', '500', ''],
+      ['ES1', '01/06/2026', '02:00', '20000000', ''],
+      ['ES1', '01/06/2026', '03:00', '700', '']
+    ], { parseNumber: u.parseNumberFlexibleCSV, zonaFiscal: 'Península' });
 
     expect(res.records).toHaveLength(2);
     expect(res.warnings).toContain(u.AVISO_VERTIDO_COLUMNA_VACIA);
@@ -1023,11 +1074,12 @@ describe('Columna de excedentes con datos reales y filas descartadas', () => {
   it('NO anuncia ausencia de excedentes cuando hay uno válido', () => {
     // 2 registros aceptados y 2 celdas vacias contadas (una de la fila descartada): con la
     // comparacion antigua esto declaraba la columna vacia pese a conservar el vertido.
-    const res = parse([
-      ['ES1', '01/06/2026', '01:00', '0,5', '1,0'],
-      ['ES1', '01/06/2026', '02:00', '20000', ''],
-      ['ES1', '01/06/2026', '03:00', '0,7', '']
-    ]);
+    const res = u.parseEnergyTableRows([
+      ['CUPS', 'Fecha', 'Hora', 'Consumo_Wh', 'AS_KWh'],
+      ['ES1', '01/06/2026', '01:00', '500', '1,0'],
+      ['ES1', '01/06/2026', '02:00', '20000000', ''],
+      ['ES1', '01/06/2026', '03:00', '700', '']
+    ], { parseNumber: u.parseNumberFlexibleCSV, zonaFiscal: 'Península' });
 
     expect(res.records).toHaveLength(2);
     expect(res.records.reduce((total, r) => total + (r.excedente || 0), 0)).toBeGreaterThan(0);

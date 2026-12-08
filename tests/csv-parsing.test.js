@@ -591,10 +591,10 @@ ES12345;01/01/2024;1;"3,456";Real`;
     expect(totalKwhNum).toBeCloseTo(4.69, 2);
   });
 
-  it('Debe rechazar valores de kWh absurdos (>10000)', async () => {
-    const csvContent = `CUPS;Fecha;Hora;Consumo_kWh;Método
-ES12345;01/01/2024;1;"999999";Real
-ES12345;01/01/2024;2;"1,234";Real`;
+  it('descarta una hora si los Wh declarados superan 10000 kWh tras convertirlos', async () => {
+    const csvContent = `CUPS;Fecha;Hora;Consumo_Wh;Método
+ES12345;01/01/2024;1;"999999999";Real
+ES12345;01/01/2024;2;"1234";Real`;
 
     const blob = new Blob([csvContent], { type: 'text/csv' });
     const file = new File([blob], 'test.csv', { type: 'text/csv' });
@@ -1156,13 +1156,13 @@ describe('parseEnergyTableRows - cambio de octubre en formato 0-23', () => {
       ['FECHA', 'HORA', 'CONSUMO_KWH', 'INV_VER'],
       ['27/10/2024', '0', '9', '0'],   // fuerza hourBase=zero (hora cruda 0 => hora 1)
       ['27/10/2024', '2', '11', '1'],   // 1ª aparición: horario de verano
-      ['27/10/2024', '2', '22', '"0"'] // 2ª aparición: horario de invierno, entrecomillado
+      ['27/10/2024', '2', '12', '"0"'] // 2ª aparición: horario de invierno, entrecomillado
     ];
 
     const result = csvUtils.parseEnergyTableRows(rows, { headerRowIndex: 0 });
 
     const primera = result.records.find((r) => r.kwh === 11);
-    const segunda = result.records.find((r) => r.kwh === 22);
+    const segunda = result.records.find((r) => r.kwh === 12);
 
     expect(primera).toBeDefined();
     expect(segunda).toBeDefined();
@@ -1175,7 +1175,7 @@ describe('parseEnergyTableRows - cambio de octubre en formato 0-23', () => {
       ['FECHA', 'HORA', 'CONSUMO_KWH', 'INV_VER'],
       ['27/10/2024', '0', '9', '1'],
       ['27/10/2024', '1', '11', '1'],
-      ['27/10/2024', '1', '22', '0']
+      ['27/10/2024', '1', '12', '0']
     ];
 
     const result = csvUtils.parseEnergyTableRows(rows, {
@@ -1184,7 +1184,7 @@ describe('parseEnergyTableRows - cambio de octubre en formato 0-23', () => {
     });
 
     expect(result.records.find((r) => r.kwh === 11).hora).toBe(2);
-    expect(result.records.find((r) => r.kwh === 22).hora).toBe(25);
+    expect(result.records.find((r) => r.kwh === 12).hora).toBe(25);
   });
 
   it('desambigua por orden una fecha-hora repetida aunque no exista INV/VER', () => {
@@ -1192,13 +1192,13 @@ describe('parseEnergyTableRows - cambio de octubre en formato 0-23', () => {
       ['FECHA_HORA', 'CONSUMO_KWH'],
       ['27/10/2024 00:00', '9'],
       ['27/10/2024 02:00', '11'],
-      ['27/10/2024 02:00', '22']
+      ['27/10/2024 02:00', '12']
     ];
 
     const result = csvUtils.parseEnergyTableRows(rows, { headerRowIndex: 0 });
 
     expect(result.records.find((r) => r.kwh === 11).hora).toBe(3);
-    expect(result.records.find((r) => r.kwh === 22).hora).toBe(25);
+    expect(result.records.find((r) => r.kwh === 12).hora).toBe(25);
   });
 });
 
@@ -1379,7 +1379,7 @@ describe('Deteccion de periodos duplicados (14/08/2026)', () => {
       ['FECHA', 'HORA', 'CONSUMO_KWH', 'INV_VER'],
       ['27/10/2024', '0', '9', '0'],
       ['27/10/2024', '2', '11', '0'],
-      ['27/10/2024', '2', '22', '0']
+      ['27/10/2024', '2', '12', '0']
     ];
     expect(() => csvUtils.parseEnergyTableRows(rows, { headerRowIndex: 0 })).toThrow(/duplicad/i);
   });

@@ -54,6 +54,8 @@
   // (js/lf-csv-report.js), bajo la barra de acciones. Se resuelve en el momento de usarlo:
   // si ese modulo no cargo, se conserva el toast de siempre y la importacion no se rompe.
   function showImportError(file, message, errorCode) {
+    // En movil el atajo flotante del ultimo calculo puede tapar el aviso de descarga.
+    if (errorCode === 'kwh-horarios-excesivos') window.LF.retirarVerResultados?.();
     try {
       const report = window.LF && window.LF.csvReport;
       if (report && typeof report.showImportError === 'function') {

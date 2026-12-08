@@ -2364,6 +2364,12 @@ describe('importar (fetch simulado)', () => {
       expect(csv).not.toContain(SUM.cups);
       expect(confirmar).not.toHaveBeenCalled();
       expect(r.avisos[0]).toMatch(/^Datos de Datadis: \w+ de \d{4} a \w+ de \d{4}\.$/);
+
+      const solar = { LF: { csvUtils: global.window.LF.csvUtils }, BVSim: {} };
+      new Function('window', fs.readFileSync(path.resolve(__dirname, '../js/bv/bv-import.js'), 'utf8'))(solar);
+      const importado = await solar.BVSim.importFile(Object.assign(r.fichero, { _content: csv }), 'Península');
+      expect(importado.ok, importado.error).toBe(true);
+      expect(importado.meta.hasExcedenteColumn).toBe(true);
     });
 
     it('contrato con excedentes y Datadis sin excedentes: BLOQUEA (nunca ranking a 0)', async () => {

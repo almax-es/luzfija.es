@@ -479,6 +479,20 @@ describe('importador real de la home', () => {
     expect(window.LF.toast).not.toHaveBeenCalled();
   });
 
+  it('un kWh imposible muestra como volver a descargar el CSV y solo registra el codigo', async () => {
+    const data = 'CUPS;Fecha;Hora;AE_kWh\nPRUEBA;14/10/2026;1;372\nPRUEBA;14/10/2026;2;0,47';
+    importar(new File([data], 'archivo-privado.csv', { type: 'text/csv' }));
+    const panel = await waitFor(() => document.getElementById('lfCsvReport-home'));
+    expect(panel.textContent).toContain('372 kWh el 14/10/2026 a la 1:00');
+    expect(panel.textContent).toContain('Descarga de nuevo el CSV de tu distribuidora');
+    expect(panel.textContent).toContain('botón "Datadis"');
+    expect(panel.querySelector('.lf-csv-report__ask')).toBeNull();
+    expect(window.__LF_trackDetail.mock.calls.map(([event, detail]) => [event, detail])).toEqual([
+      ['csv-import-error', ['home', 'csv', 'kwh-horarios-excesivos']],
+      ['csv-reporte', ['home', 'mostrado', 'kwh-horarios-excesivos']]
+    ]);
+  });
+
   it('sin el modulo de reporte vuelve al toast de siempre', async () => {
     const saved = window.LF.csvReport;
     window.LF.csvReport = undefined;

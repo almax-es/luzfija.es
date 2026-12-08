@@ -14,6 +14,11 @@
 
   const DEFAULT_FETCH_TIMEOUT_MS = 15000;
   const MAX_KWH_HORARIOS = 10000;
+  // 2.0TD admite hasta 15 kW. El margen evita rechazar picos reales: no bajar de ~16,
+  // ni subir a 100 (Excel puede convertir 0,099 kWh de una casa casi vacia en 99).
+  const MAX_KWH_HORA_CONSUMO_DECLARADO = 20;
+  // La generacion no esta limitada por la potencia contratada de consumo.
+  const MAX_KWH_HORA_SOLAR_DECLARADO = 100;
 
   /**
    * Ejecuta fetch con un deadline finito sin cambiar la política de HTTP/reintentos
@@ -333,6 +338,11 @@
   //     CUPS;Fecha;Hora;Minuto;ActivaEntrante;ActivaSaliente;R1;R2;R3;R4. Fecha dd/mm/aaaa,
   //     hora 1-24 con Minuto 0, decimal con coma, kWh sin unidad en la cabecera; R1-R4 son
   //     reactiva por cuadrantes y no se usan. tests/csv-parsing.test.js.
+  //   e-distribucion (Endesa, cuenta real, 08/12/2026): solo CSV, kWh con coma y 1-3 decimales.
+  //     CUPS;Fecha;Hora;AE_kWh;REAL/ESTIMADO, o CUPS;Fecha;Hora;AE_kWh;AS_KWh;AE_AUTOCONS_kWh;REAL/ESTIMADO.
+  //   RECHAZADO a proposito: CSV con unidad kWh estropeado por Excel (coma leida como miles).
+  //     Puede mezclar 372 con 0,47: dividir toda la columna corromperia parte de las lecturas.
+  //     tests/csv-hardening.test.js (Curvas con kWh declarados).
   //   e-distribucion (Endesa) en CATALAN (18/11/2026, "..._dades horàries_CCH_CONS.csv"):
   //     CUPS;Data;Hora;AE_kWh;LECTURA REAL/ESTIMADA. Igual que el castellano salvo "Data" (fecha)
   //     y "LECTURA REAL/ESTIMADA" (R/E); fecha dd/mm/aaaa, hora 1-24, decimal con coma.
@@ -1247,6 +1257,7 @@
       // Antes que 'periodo-duplicado': hasta 04/10/2026 una curva cuartohoraria salia con el
       // mensaje y el slug de un periodo duplicado, y en GoatCounter no se podian separar.
       ['datos-subhorarios',    ['varias lecturas dentro de la misma hora']],
+      ['kwh-horarios-excesivos', ['dice estar en kwh, pero tiene horas imposibles']],
       ['periodo-duplicado',    ['fecha y hora', 'dia duplicado en la matriz', 'mes duplicado en el formato mensual']],
       ['valor-invalido',       ['no contiene un numero valido', 'valores no numericos', 'fecha no reconocida', 'pero sin fecha']],
       ['columnas',             ['columna']],
@@ -1916,6 +1927,11 @@
     };
   }
 
+  function getRowMinuteLabel(row, mapping) {
+    if (mapping.minutoIdx != null) return extractMinuteColumnLabel(row[mapping.minutoIdx]);
+    return extractMinuteLabel(row[mapping.fechaHoraIdx ?? mapping.horaIdx]);
+  }
+
   function inferHourBaseFromPeriods(dataRows, mapping, zonaFiscal) {
     if (mapping.periodoIdx === null || mapping.periodoIdx === undefined) return null;
 
@@ -2014,13 +2030,11 @@
     return { base: 'end', reason: 'shapeEnd' };
   }
 
-  function detectHourBase(dataRows, mapping, options = {}) {
-    const rows = dataRows || [];
+  function detectHourBase(timedRows, dataRows, mapping, options = {}) {
     let foundZero = false;
     let found24 = false;
     let parsedHours = 0;
-    for (const row of rows) {
-      const { hourNum } = getRowDateHour(row, mapping);
+    for (const { hourNum } of timedRows) {
       if (hourNum === null) continue;
       parsedHours++;
       if (hourNum === 0) foundZero = true;
@@ -2029,8 +2043,8 @@
     if (foundZero) {
       const esCeutaMelillaZona = getCsvZoneProfiles(options.zonaFiscal).perfilPeriodos === 'ceuta-melilla';
       const hourEnd = esCeutaMelillaZona
-        ? inferHourEndFromShape(rows, mapping)
-        : inferHourEndFromPeriods(rows, mapping, options.zonaFiscal);
+        ? inferHourEndFromShape(dataRows, mapping)
+        : inferHourEndFromPeriods(dataRows, mapping, options.zonaFiscal);
       if (hourEnd) return hourEnd;
       return { base: 'zero', reason: 'explicitZero' };
     }
@@ -2051,7 +2065,7 @@
     // (hora 0 explicita, hora 24/25, columna fecha_hora) siguen aplicando igual arriba; solo se
     // omite esta inferencia debil basada en Periodo.
     const esCeutaMelilla = getCsvZoneProfiles(zonaFiscal).perfilPeriodos === 'ceuta-melilla';
-    const inferredByPeriod = esCeutaMelilla ? null : inferHourBaseFromPeriods(rows, mapping, zonaFiscal);
+    const inferredByPeriod = esCeutaMelilla ? null : inferHourBaseFromPeriods(dataRows, mapping, zonaFiscal);
     if (inferredByPeriod) return inferredByPeriod;
 
     if (parsedHours > 0) {
@@ -2086,13 +2100,12 @@
     });
   }
 
-  function detectCompressedSpringDates(dataRows, mapping, hourBase) {
+  function detectCompressedSpringDates(timedRows, mapping, hourBase) {
     const compressedDates = new Set();
     if (hourBase !== 'cnmc' || mapping.fechaHoraIdx !== null) return compressedDates;
 
     const hoursByDate = new Map();
-    for (const row of dataRows || []) {
-      const { fecha, hourNum } = getRowDateHour(row, mapping);
+    for (const { fecha, hourNum } of timedRows) {
       if (!esDiaCambioHorarioMarzo(fecha) || !Number.isInteger(hourNum)) continue;
       const key = ymdLocal(fecha);
       if (!hoursByDate.has(key)) hoursByDate.set(key, new Set());
@@ -2282,10 +2295,8 @@
   }
 
   // Cabeceras cuya unidad la fija el contrato de la distribuidora aunque el nombre no la
-  // lleve escrita: UFD publica EHCR y EHEX en kWh (SIMULADOR-BV.md). Sin esta lista el
-  // heuristico de magnitud de abajo es la unica regla que las mira, y para ellas solo puede
-  // acertar por casualidad: un valor >= 100 se dividiria por 1000. Con datos de 2.0TD no se
-  // alcanza (una hora no pasa de ~15 kWh), por eso es alineacion defensiva y no un bug observable.
+  // lleve escrita: UFD publica EHCR y EHEX en kWh (SIMULADOR-BV.md). Se validan igual que
+  // una cabecera que dice kWh; una lectura excesiva se rechaza, nunca se convierte a Wh.
   //
   // Solo entran aqui CODIGOS propios de una fuente con unidad documentada. Un nombre generico
   // sin unidad (`consumo`, UFD 31/10/2026) se queda en el heuristico a proposito: cualquier
@@ -2296,23 +2307,38 @@
 
   // `getRecordRows()` devuelve solo las filas con fecha y hora validas: un pie con totales
   // ("Total;;;3456") no es una hora y, al mirar la columna entera, bastaria para dividir por 1000
-  // un fichero en kWh. Es perezoso: solo se recorre si la cabecera no declara la unidad.
-  function detectUnitFactor(headerNorm, getRecordRows, columnIdx, parseNumber) {
-    if (headerNorm.includes('kwh')) return { factor: 1, converted: false };
-    if (CONTRACT_KWH_HEADERS.has(headerNorm)) return { factor: 1, converted: false };
-    if (headerNorm.includes('wh')) {
+  // un fichero en kWh. Las cabeceras kWh se validan y las Wh no necesitan leer la columna.
+  function detectUnitFactor(headerNorm, getRecordRows, columnIdx, parseNumber, mapping) {
+    const declaredKwh = headerNorm.includes('kwh') || CONTRACT_KWH_HEADERS.has(headerNorm);
+    if (!declaredKwh && headerNorm.includes('wh')) {
       return { factor: 0.001, converted: true };
     }
 
+    const limit = columnIdx === mapping.importIdx
+      ? MAX_KWH_HORA_CONSUMO_DECLARADO
+      : MAX_KWH_HORA_SOLAR_DECLARADO;
     // Se mira la columna ENTERA, no una muestra: las primeras horas pueden ser una madrugada o
     // unas vacaciones por debajo de 100 Wh y hacer pasar un fichero en Wh por kWh (x1000).
     let max = 0;
-    for (const row of getRecordRows()) {
+    for (const { row, fecha, hourNum } of getRecordRows()) {
       const value = parseNumber(row[columnIdx]);
-      if (Number.isFinite(value) && value > max) max = value;
+      if (!Number.isFinite(value)) continue;
+      if (declaredKwh && value > limit) {
+        if (hourNum < 0 || hourNum > 25 || (hourNum === 25 && !esDiaCambioHorarioOctubre(fecha))) continue;
+        const dateLabel = ymdLocal(fecha).split('-').reverse().join('/');
+        const minute = getRowMinuteLabel(row, mapping) ?? '00';
+        throw new Error(
+          'Este archivo dice estar en kWh, pero tiene horas imposibles para una vivienda ' +
+          `(por ejemplo, ${String(value).replace('.', ',')} kWh el ${dateLabel} a ${hourNum === 1 ? 'la' : 'las'} ${hourNum}:${minute}). ` +
+          'Suele pasar cuando se abre o se guarda el CSV con Excel, que convierte "0,372" en 372. ' +
+          'Descarga de nuevo el CSV de tu distribuidora y súbelo tal cual, sin abrirlo antes con Excel. ' +
+          'Si quieres ver su contenido, ábrelo con el Bloc de notas.'
+        );
+      }
+      if (value > max) max = value;
     }
     // En 2.0TD (tope 15 kW) ninguna hora llega a 100 kWh: un valor >= 100 solo puede ser Wh.
-    if (max >= 100) {
+    if (!declaredKwh && max >= 100) {
       return { factor: 0.001, converted: true };
     }
     return { factor: 1, converted: false };
@@ -2425,9 +2451,15 @@
       (typeof window !== 'undefined' && window.LF?.getInputValues?.()?.zonaFiscal) ||
       'Península';
     const esCeutaMelilla = getCsvZoneProfiles(zonaFiscal).perfilPeriodos === 'ceuta-melilla';
-    const hourBaseInfo = detectHourBase(dataRows, mapping, { zonaFiscal });
+    // Reutiliza fecha y hora en la deteccion de base, la inspeccion perezosa de unidades y
+    // el bucle de importacion. Validar kWh declarados no requiere volver a interpretar fechas.
+    const timedRows = dataRows.map((row) => {
+      const { fecha, hourNum } = getRowDateHour(row, mapping);
+      return { row, fecha, hourNum };
+    });
+    const hourBaseInfo = detectHourBase(timedRows, dataRows, mapping, { zonaFiscal });
     const hourBase = hourBaseInfo.base;
-    const compressedSpringDates = detectCompressedSpringDates(dataRows, mapping, hourBase);
+    const compressedSpringDates = detectCompressedSpringDates(timedRows, mapping, hourBase);
     if (hourBase === 'end') {
       warnings.push('Marcas horarias interpretadas como hora final (la lectura de las 00:00 pertenece al día anterior).');
     } else if (hourBase === 'zero' && hourBaseInfo.reason === 'explicitZero') {
@@ -2444,20 +2476,16 @@
     let recordRows = null;
     const getRecordRows = () => {
       if (!recordRows) {
-        recordRows = dataRows.filter((row) => {
-          if (!row || !Array.isArray(row)) return false;
-          const { fecha, hourNum } = getRowDateHour(row, mapping);
-          return Boolean(fecha) && Number.isFinite(hourNum);
-        });
+        recordRows = timedRows.filter(({ fecha, hourNum }) => Boolean(fecha) && Number.isFinite(hourNum));
       }
       return recordRows;
     };
-    const importRes = detectUnitFactor(headersNorm[mapping.importIdx], getRecordRows, mapping.importIdx, parseNumber);
+    const importRes = detectUnitFactor(headersNorm[mapping.importIdx], getRecordRows, mapping.importIdx, parseNumber, mapping);
     const exportRes = mapping.exportIdx !== null
-      ? detectUnitFactor(headersNorm[mapping.exportIdx], getRecordRows, mapping.exportIdx, parseNumber)
+      ? detectUnitFactor(headersNorm[mapping.exportIdx], getRecordRows, mapping.exportIdx, parseNumber, mapping)
       : { factor: 1, converted: false };
     const autoRes = mapping.autoconsumoIdx !== null
-      ? detectUnitFactor(headersNorm[mapping.autoconsumoIdx], getRecordRows, mapping.autoconsumoIdx, parseNumber)
+      ? detectUnitFactor(headersNorm[mapping.autoconsumoIdx], getRecordRows, mapping.autoconsumoIdx, parseNumber, mapping)
       : { factor: 1, converted: false };
 
     const importFactor = importRes.factor;
@@ -2522,13 +2550,14 @@
     const isEmptyCell = isNoDataCellValue;
     const columnLabel = (idx) => headersRaw[idx] || headersNorm[idx] || `columna ${idx + 1}`;
 
-    for (const row of dataRows) {
+    for (const timedRow of timedRows) {
+      const { row } = timedRow;
       if (!row || !Array.isArray(row)) continue;
       const hasData = row.some(cell => String(cell ?? '').trim() !== '');
       if (!hasData) continue;
       totalRows++;
 
-      let { fecha, hourNum } = getRowDateHour(row, mapping);
+      let { fecha, hourNum } = timedRow;
       if (hourBase === 'end' && fecha instanceof Date && hourNum === 0) {
         fecha = new Date(fecha.getFullYear(), fecha.getMonth(), fecha.getDate() - 1);
         hourNum = 24;
@@ -2657,13 +2686,7 @@
         periodo = getPeriodoHorarioCSV(fecha, hora, zonaFiscal);
       }
 
-      const minuteLabel = mapping.minutoIdx !== null && mapping.minutoIdx !== undefined
-        ? extractMinuteColumnLabel(row[mapping.minutoIdx])
-        : extractMinuteLabel(
-          mapping.fechaHoraIdx !== null && mapping.fechaHoraIdx !== undefined
-            ? row[mapping.fechaHoraIdx]
-            : row[mapping.horaIdx]
-        );
+      const minuteLabel = getRowMinuteLabel(row, mapping);
       if (seenDateHour.has(dateHourKey)) {
         const previousMinuteLabel = seenDateHour.get(dateHourKey);
         if (previousMinuteLabel !== null && minuteLabel !== null && previousMinuteLabel !== minuteLabel) {

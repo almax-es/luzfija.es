@@ -8305,3 +8305,20 @@ dias, contrastado con la curva horaria del mismo periodo.
 los avisos de Datadis (home y solar), el bloque de avisos del OCR y los dos toasts de "Mi tarifa". Trampa: con los dos
 motores en paralelo contra un solo `python -m http.server`, algunas cargas dan `ERR_CONNECTION_REFUSED` y la home
 muestra "La calculadora no termino de cargarse"; es el servidor local, no la web.
+
+<a id="curvas-kwh-estropeadas-excel-08-12-2026"></a>
+### Curvas En kWh Estropeadas Por Excel (08/12/2026)
+
+Un usuario de Nergiza obtuvo miles de kWh al mes con una curva de e-distribucion abierta en Excel.
+La descarga original de una cuenta real confirma que la distribuidora entrega CSV en kWh con
+coma decimal y entre uno y tres decimales. Con Excel configurado para usar punto decimal,
+`0,372` puede quedar como `372` mientras `0,47` conserva la coma. Dividir la columna por 1000
+estropearia las lecturas que aun estan bien.
+
+El parser por filas rechaza el archivo al encontrar una lectura superior a 20 kWh en consumo
+(15 kW de 2.0TD con margen) o superior a 100 kWh en excedentes o autoconsumo, si la unidad
+kWh figura en la cabecera o la fija el contrato de formato (EHCR/EHEX). Los formatos mensuales
+se resuelven antes. La matriz H01..H24 solo identifica horas en sus cabeceras y conserva
+su politica anterior. El aviso persistente pide volver a descargar el CSV original y omite
+la solicitud de enviarlo. La analitica recibe el codigo fijo `kwh-horarios-excesivos`;
+la lectura de ejemplo solo aparece localmente. Regresiones en `tests/csv-hardening.test.js`.

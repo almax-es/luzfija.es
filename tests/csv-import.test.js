@@ -98,8 +98,9 @@ ES12345;15/01/2025;21;0,962;R`;
     });
 
     it('redondea bien una suma exacta que round2 no sabe (311,525 kWh)', async () => {
-      const csvContent = `CUPS;Fecha;Hora;Consumo_kWh;Método
-ES12345;15/01/2025;12;311,525;R`;
+      const filasPunta = [13, 14, 15, 16, 17].flatMap(dia =>
+        [11, 12, 13, 14].map(hora => `PRUEBA;${dia}/01/2025;${hora};15;R`));
+      const csvContent = ['CUPS;Fecha;Hora;Consumo_kWh;Método', ...filasPunta, 'PRUEBA;20/01/2025;12;11,525;R'].join('\n');
       const result = await procesarCSVConsumos({ name: 'suma-311.csv', _content: csvContent });
       expect(result.punta).toBe('311,53');
     });

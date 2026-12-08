@@ -55,7 +55,7 @@
   };
 
   // Errores en los que el fichero no tiene nada que analizar: no se pide el reporte.
-  const NO_REPORT_CODES = new Set(['archivo-grande', 'sin-archivo', 'rango-fechas']);
+  const NO_REPORT_CODES = new Set(['archivo-grande', 'sin-archivo', 'rango-fechas', 'kwh-horarios-excesivos']);
 
   // Errores de FORMATO: el fichero no es la curva horaria que se esperaba.
   const FORMAT_CODES = new Set([
@@ -181,6 +181,10 @@
     }
     if (errorCode === 'datos-subhorarios') {
       return 'Descarga la curva horaria (una fila por hora) en lugar de la cuartohoraria.';
+    }
+    if (errorCode === 'kwh-horarios-excesivos') {
+      if (context === 'home') return 'También puedes traer tus datos con el botón "Datadis".';
+      if (context === 'solar') return 'También puedes traer tus datos con el botón "Importar desde Datadis".';
     }
     if (errorCode === 'agregado-por-periodo') {
       return `${needs}, no el total por periodos P1/P2/P3.`;
