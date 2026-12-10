@@ -33,7 +33,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: '22.24.0'
+          node-version: '26.15.0'
           cache: 'npm'
           
       - name: Install dependencies
@@ -42,7 +42,7 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: '3.14'
+          python-version: '3.15'
           check-latest: true
 
       - name: Test data producers and freshness guard (sin red)
@@ -56,11 +56,7 @@ jobs:
         # Solo audita dependencias de produccion. Un advisory HIGH/CRITICAL
         # bloquea el job y, por tanto, el despliegue hasta resolverlo o documentar
         # de forma explicita una excepcion temporal en este workflow.
-        # npm 10 (el que trae Node 22) usa el endpoint "quick audit", retirado por
-        # el registro de npm (responde 400 "Invalid package tree" sin relacion con
-        # el lockfile real). npm 11+ usa el endpoint "bulk" vigente. Se invoca via
-        # npx solo para este paso, sin tocar la version de npm usada por `npm ci`.
-        run: npx -y npm@11 audit --omit=dev --audit-level=high
+        run: npm audit --omit=dev --audit-level=high
 
       - name: Lint
         run: npm run lint

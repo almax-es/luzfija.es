@@ -26,8 +26,7 @@ describe('Artefacto publico de GitHub Pages', () => {
     expect(workflow).toMatch(/path:\s*['_"]_site['_"]/);
 
     const auditStep = workflow.match(/      - name: Security Audit[\s\S]*?(?=\n      - name:)/)?.[0] || '';
-    // Admite un npm fijado por version (npx -y npm@11): el npm 10 de Node 22 usa el
-    // endpoint "quick audit" ya retirado por el registro. Lo que se protege son los
+    // Admite un npm fijado por version (npx -y npm@N). Lo que se protege son los
     // flags, no el ejecutable.
     expect(auditStep).toMatch(/npm(@\d+)?\s+audit --omit=dev --audit-level=high/);
     expect(auditStep).not.toContain('continue-on-error: true');

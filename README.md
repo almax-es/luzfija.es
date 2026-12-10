@@ -243,8 +243,8 @@ Notas de tarifas:
 
 ## Testing
 
-Entorno de referencia: Node.js 22 y npm 10, iguales al CI. Tras clonar en un
-checkout limpio, instala con `npx -y npm@10 ci`.
+Entorno de referencia: Node.js 26 y npm 11 (el incluido), iguales al CI. Tras clonar en un
+checkout limpio, instala con `npm ci`.
 
 Ejecutar:
 

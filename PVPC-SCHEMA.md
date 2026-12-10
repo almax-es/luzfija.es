@@ -306,7 +306,7 @@ Tras la descarga, el paso `Verificar frescura e integridad temporal de datos` ej
 La comprobación de salud operativa basada en la fecha actual vive deliberadamente en `pvpc.yml`. El test Vitest del repositorio (`tests/pvpc-dataset-integrity.test.js`) es independiente del reloj: exige continuidad y completitud de todos los días anteriores al último día publicado de cada zona y permite que únicamente ese último día esté parcial. Esto evita que una incidencia temporal del refresco nocturno bloquee despliegues de código ajenos a los datos, sin relajar la integridad del histórico versionado.
 
 Después, si hay cambios en `data/` (14/08/2026):
-- Se instala Node 22 (`actions/setup-node@v6`, misma versión que `tests.yml`) y se ejecuta
+- Se instala Node 26 (`actions/setup-node@v6`, misma versión que `tests.yml`) y se ejecuta
   `npm ci`, solo cuando hubo cambios — no en ejecuciones sin novedades.
 - Se corren específicamente `tests/pvpc-dataset-integrity.test.js`, `tests/ssaa-dataset.test.js` y
   `tests/surplus-dataset-clock.test.js` (reloj civil de cada geo de excedentes, ronda 46)
