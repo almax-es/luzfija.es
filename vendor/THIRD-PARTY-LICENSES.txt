@@ -38,7 +38,7 @@ SheetJS Community Edition (xlsx) 0.20.3 - Apache License 2.0
   Copyright (C) 2012-present SheetJS LLC
   Files: xlsx/xlsx.full.min.js
 
-Chart.js 4.6.2 - MIT License (full text below)
+Chart.js 4.6.3 - MIT License (full text below)
   Copyright (c) 2014-2024 Chart.js Contributors
   Files: chartjs/chart.umd.js
   Bundles @kurkle/color 0.6.6 - MIT License

@@ -24,6 +24,6 @@
     "vitest": "^5.1.2"
   },
   "dependencies": {
-    "chart.js": "^4.6.2"
+    "chart.js": "^4.6.3"
   }
 }

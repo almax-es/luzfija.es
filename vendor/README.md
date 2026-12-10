@@ -2,19 +2,19 @@
 
 Este directorio contiene librerías de terceros alojadas localmente para garantizar la privacidad (evitar peticiones a CDNs externos), la estabilidad y el funcionamiento offline.
 
-**Última actualización del inventario:** 03/12/2026 (Chart.js 4.6.1 → 4.6.2). Antes, 07/11/2026 (PDF.js 6.4.299 -> 6.5.438). Antes, 02/11/2026 (Chart.js 4.5.1 -> 4.6.1; Tesseract core: tres variantes `-lstm` añadidas y `corePath` pasado a directorio. Antes, 07/10/2026: textos de licencia de terceros)
+**Última actualización del inventario:** 10/12/2026 (Chart.js 4.6.2 → 4.6.3). Antes, 03/12/2026 (Chart.js 4.6.1 → 4.6.2). Antes, 07/11/2026 (PDF.js 6.4.299 -> 6.5.438). Antes, 02/11/2026 (Chart.js 4.5.1 -> 4.6.1; Tesseract core: tres variantes `-lstm` añadidas y `corePath` pasado a directorio. Antes, 07/10/2026: textos de licencia de terceros)
 
-**Última comprobación de versiones upstream:** 03/12/2026 (Chart.js 4.6.2, publicada el 23/11/2026, incorporada; SheetJS, PDF.js, Tesseract.js, core, datos de idioma español y jsQR al día; el script oficial de GoatCounter coincide byte a byte con la línea base local). Anterior, 07/11/2026 (todas al día: SheetJS 0.20.3 por CDN propio, Chart.js 4.6.1, Tesseract.js 7.0.0, core 7.0.0, jsQR 1.4.0, PDF.js 6.5.438 incorporada, `count.js` idéntico byte a byte a `count.upstream.js`). Anterior, 02/11/2026 (npm y CDN de SheetJS: SheetJS 0.20.3, Tesseract.js 7.0.0, core 7.0.0 y jsQR 1.4.0 al día; Chart.js 4.6.1, publicada el 22/10/2026, incorporada; PDF.js 6.5.438, publicada el 01/11/2026, **pendiente a propósito**, ver su sección; `gc.zgo.at/count.js` idéntico byte a byte a `count.upstream.js`; tarballs de `chart.js@4.6.1` y `tesseract.js-core@7.0.0` verificados contra su `integrity` de npm). La del 15/10/2026 encontró todas al día. La del 06/10/2026 comparó además byte a byte contra los tarballs oficiales de Tesseract wrapper/core/`spa`, Chart.js y jsQR
+**Última comprobación de versiones upstream:** 10/12/2026 (Chart.js 4.6.3, publicada el 06/12/2026, incorporada; SheetJS, PDF.js, Tesseract.js, core, datos de idioma español y jsQR al día; el script oficial de GoatCounter coincide byte a byte con la línea base local). Anterior, 03/12/2026 (Chart.js 4.6.2, publicada el 23/11/2026, incorporada; SheetJS, PDF.js, Tesseract.js, core, datos de idioma español y jsQR al día; el script oficial de GoatCounter coincide byte a byte con la línea base local). Anterior, 07/11/2026 (todas al día: SheetJS 0.20.3 por CDN propio, Chart.js 4.6.1, Tesseract.js 7.0.0, core 7.0.0, jsQR 1.4.0, PDF.js 6.5.438 incorporada, `count.js` idéntico byte a byte a `count.upstream.js`). Anterior, 02/11/2026 (npm y CDN de SheetJS: SheetJS 0.20.3, Tesseract.js 7.0.0, core 7.0.0 y jsQR 1.4.0 al día; Chart.js 4.6.1, publicada el 22/10/2026, incorporada; PDF.js 6.5.438, publicada el 01/11/2026, **pendiente a propósito**, ver su sección; `gc.zgo.at/count.js` idéntico byte a byte a `count.upstream.js`; tarballs de `chart.js@4.6.1` y `tesseract.js-core@7.0.0` verificados contra su `integrity` de npm). La del 15/10/2026 encontró todas al día. La del 06/10/2026 comparó además byte a byte contra los tarballs oficiales de Tesseract wrapper/core/`spa`, Chart.js y jsQR
 
-**Última consulta de advisories de npm para las versiones vendorizadas:** 03/12/2026. El endpoint de npm no devolvió avisos para Chart.js 4.6.1 ni 4.6.2, PDF.js 6.5.438, Tesseract.js y core 7.0.0, ni jsQR 1.4.0. Los dos avisos devueltos para SheetJS corresponden a rangos anteriores a 0.20.3 (control: 0.18.5). Anterior, 07/11/2026 (mismo endpoint `security/advisories/bulk` con `pdfjs-dist@6.4.299`, `pdfjs-dist@6.5.438`, `chart.js@4.6.1`, `tesseract.js@7.0.0`, `tesseract.js-core@7.0.0` y `jsqr@1.4.0`: cero advisories). Anterior, 02/11/2026 (endpoint `security/advisories/bulk` del registro npm, que sirve los datos de GitHub Advisory Database, con las versiones exactas `pdfjs-dist@6.4.299`, `chart.js@4.6.1`, `tesseract.js@7.0.0`, `tesseract.js-core@7.0.0`, `jsqr@1.4.0` y `xlsx@0.20.3`: cero advisories. Control positivo en la misma consulta: `xlsx@0.18.5` devuelve GHSA-4r6h-8v6p-xvw6 y GHSA-5pgg-2g8v-p4x9, así que una respuesta vacía no es un fallo del método). Revisiones anteriores: 15/10/2026 (igual resultado, con `chart.js@4.5.1`), 06/10/2026, 24/09/2026 y, completa, 17/08/2026 — comprobación de GitHub Advisory Database para las versiones exactas vendorizadas cuando existe paquete versionado, más revisión del repositorio upstream para GoatCounter. PDF.js se volvió a contrastar específicamente con GitHub Advisory Database el 29/08/2026 y el 06/10/2026 al actualizarlo. Es una comprobación fechada, no una garantía permanente.
+**Última consulta de advisories de npm para las versiones vendorizadas:** 10/12/2026. El endpoint de npm no devolvió avisos para Chart.js 4.6.2 ni 4.6.3, PDF.js 6.5.438, Tesseract.js y core 7.0.0, ni jsQR 1.4.0. Los dos avisos devueltos para SheetJS corresponden a rangos anteriores a 0.20.3 (control: 0.18.5). Anterior, 03/12/2026 (mismo endpoint sin avisos para Chart.js 4.6.1 ni 4.6.2, PDF.js 6.5.438, Tesseract.js y core 7.0.0, ni jsQR 1.4.0). Anterior, 07/11/2026 (mismo endpoint `security/advisories/bulk` con `pdfjs-dist@6.4.299`, `pdfjs-dist@6.5.438`, `chart.js@4.6.1`, `tesseract.js@7.0.0`, `tesseract.js-core@7.0.0` y `jsqr@1.4.0`: cero advisories). Anterior, 02/11/2026 (endpoint `security/advisories/bulk` del registro npm, que sirve los datos de GitHub Advisory Database, con las versiones exactas `pdfjs-dist@6.4.299`, `chart.js@4.6.1`, `tesseract.js@7.0.0`, `tesseract.js-core@7.0.0`, `jsqr@1.4.0` y `xlsx@0.20.3`: cero advisories. Control positivo en la misma consulta: `xlsx@0.18.5` devuelve GHSA-4r6h-8v6p-xvw6 y GHSA-5pgg-2g8v-p4x9, así que una respuesta vacía no es un fallo del método). Revisiones anteriores: 15/10/2026 (igual resultado, con `chart.js@4.5.1`), 06/10/2026, 24/09/2026 y, completa, 17/08/2026 — comprobación de GitHub Advisory Database para las versiones exactas vendorizadas cuando existe paquete versionado, más revisión del repositorio upstream para GoatCounter. PDF.js se volvió a contrastar específicamente con GitHub Advisory Database el 29/08/2026 y el 06/10/2026 al actualizarlo. Es una comprobación fechada, no una garantía permanente.
 
-### Estado frente a upstream (03/12/2026)
+### Estado frente a upstream (10/12/2026)
 
 | Librería | Vendorizada | Upstream | Estado |
 |---|---|---|---|
 | SheetJS / xlsx | 0.20.3 | 0.20.3 | ✅ al día |
 | PDF.js (`pdfjs-dist`) | 6.5.438 | 6.5.438 | ✅ al día (actualizada 07/11/2026) |
-| Chart.js | 4.6.2 | 4.6.2 | ✅ al día (actualizada 03/12/2026) |
+| Chart.js | 4.6.3 | 4.6.3 | ✅ al día (actualizada 10/12/2026) |
 | Tesseract.js (wrapper) | 7.0.0 | 7.0.0 | ✅ al día |
 | Tesseract core | 7.0.0 | *ver nota* | ✅ correcta |
 | jsQR | 1.4.0 | 1.4.0 | ✅ al día |
@@ -26,7 +26,7 @@ Este directorio contiene librerías de terceros alojadas localmente para garanti
 |---|---|---|---|
 | SheetJS / xlsx | 0.20.3 | GitHub Advisory Database; revisión de los advisories publicados para `xlsx` | ✅ no afectada por GHSA-4r6h-8v6p-xvw6 (`<0.19.3`) ni GHSA-5pgg-2g8v-p4x9 (`<0.20.2`) |
 | PDF.js (`pdfjs-dist`) | 6.5.438 | GitHub Advisory Database; paquete `pdfjs-dist`, revalidado 07/11/2026 | ✅ no afectada por GHSA-wgrm-67xf-hhpq (`<=4.1.392`) ni por GHSA-hq66-cqwq-w95j / CVE-2026-16633 (rango `>=5.6.83, <6.2.108`); la consulta por la versión exacta 6.5.438 no devolvió advisories |
-| Chart.js | 4.6.2 | Registro de npm (GitHub Advisory Database), 03/12/2026 | ✅ no se localizó un advisory publicado que afecte a 4.6.2 en la revisión fechada |
+| Chart.js | 4.6.3 | Registro de npm (GitHub Advisory Database), 10/12/2026 | ✅ no se localizó un advisory publicado que afecte a 4.6.3 en la revisión fechada |
 | Tesseract.js (wrapper) | 7.0.0 | GitHub Advisory Database + repositorio upstream `naptha/tesseract.js` | ✅ no se localizó un advisory publicado que afecte a 7.0.0 en la revisión fechada |
 | Tesseract core | 7.0.0 | GitHub Advisory Database + repositorio upstream `naptha/tesseract.js-core` | ✅ no se localizó un advisory publicado que afecte a 7.0.0 en la revisión fechada |
 | jsQR | 1.4.0 | GitHub Advisory Database + repositorio upstream `cozmo/jsQR` | ✅ no se localizó un advisory publicado que afecte a 1.4.0 en la revisión fechada |
@@ -85,15 +85,15 @@ Renderizado y lectura de documentos PDF en el navegador.
 ## 📈 Chart.js
 Librería de gráficos interactivos para visualización de datos.
 
-- **Versión:** 4.6.2 (actualizado 03/12/2026 desde 4.6.1). La versión corrige, entre otros aspectos, el redimensionado, los ticks de los ejes y los tooltips. El observatorio usa gráficos `line`, con y sin relleno, en `js/pvpc-stats-ui.js`. [Notas de publicación](https://github.com/chartjs/Chart.js/releases/tag/v4.6.2)
-- **Origen:** `package/dist/chart.umd.js` del tarball oficial de `chart.js@4.6.2`, verificado contra el `integrity` de npm.
-- **Validación (03/12/2026):** Chrome 158 y WebKit 27.2 dibujaron los tres gráficos del observatorio con los mismos datos que 4.6.1. Se comprobó el cambio entre vistas diaria y mensual, el redimensionado, el tooltip y el paso de PVPC a excedentes.
+- **Versión:** 4.6.3 (actualizado 10/12/2026 desde 4.6.2). La versión corrige la contaminación de prototipos en las APIs de rutas de `Chart.defaults` (`#12268`), el hover/tooltip al salir del área del gráfico (`#12579`), la cancelación del `resize` diferido al destruir el gráfico (`#12391`), las escalas lineales/ticks y las leyendas, además de migrar varios módulos internos a TypeScript. El observatorio usa gráficos `line`, con y sin relleno, en `js/pvpc-stats-ui.js`. [Notas de publicación](https://github.com/chartjs/Chart.js/releases/tag/v4.6.3)
+- **Origen:** `package/dist/chart.umd.js` del tarball oficial de `chart.js@4.6.3`, verificado contra el `integrity` de npm (`sha512-KbF9XJ3USE/eqhh5yNJh5fNIu/yDtVabYaNk2SueG86wpmN4XPAp+EAiOsTMQWdvnhUEDfvqd3RJuM37cWEKXg==`).
+- **Validación (10/12/2026):** Chrome real headless sobre `/estadisticas/` comparando `4.6.3` frente a `4.6.2`: los tres gráficos (`trendChart`, `hourlyChart`, `compareChart`) dibujaron exactamente los mismos píxeles no vacíos (160.338, 144.319 y 20.297) sin errores de consola ni excepciones. Se comprobó el cambio diario/mensual, el paso de PVPC a excedentes, el cambio de tema claro/oscuro, el hover/tooltip y el redimensionado móvil.
 - **Paquete npm:** `chart.js` se conserva en `dependencies` como ancla local de versión para comparar y auditar el fichero vendorizado; el frontend no lo importa desde `node_modules`.
 - **Licencia:** MIT. El bundle incluye `@kurkle/color@0.6.6`, también bajo licencia MIT.
 - **Archivos:**
   - `chartjs/chart.umd.js`
-    - **SHA-256:** `6dfb08548aaa3dd2792d8614d087f2f9c69be841b2e21127ccf400f9c66e9619`
-    - **Tamaño:** 207.63 KB (212.615 bytes)
+    - **SHA-256:** `7d1d695f6f0837c5e13dbda1b4935096bd75dd5de766104b0585a41dce46a67b`
+    - **Tamaño:** 217.13 KB (222.339 bytes)
 
 ## 🧠 Tesseract.js (OCR)
 Motor de reconocimiento óptico de caracteres (WASM + JS).
@@ -203,12 +203,12 @@ Los ficheros de `vendor/` son software de terceros con su propia licencia: la Po
 texto de la licencia y el aviso de copyright, y `vendor/` se publica en la web, asi que los textos
 viajan con los ficheros. Anadido el 07/10/2026: hasta entonces solo PDF.js llevaba su aviso dentro del
 fichero. Los textos se tomaron de los tarballs oficiales de npm de cada version (Apache 2.0 identico en
-todos salvo el apendice, MIT de `chart.js@4.6.2` y su dependencia empaquetada `@kurkle/color@0.6.6`); el ISC de `count.js` con el titular del repositorio
+todos salvo el apendice, MIT de `chart.js@4.6.3` y su dependencia empaquetada `@kurkle/color@0.6.6`); el ISC de `count.js` con el titular del repositorio
 de GoatCounter. **Al anadir o actualizar una libreria, actualizar tambien este fichero.**
 
 - **Archivos:**
   - `THIRD-PARTY-LICENSES.txt`
-    - **SHA-256:** `0999e3cf798058e600a1d6e5042786b91014d9193b1afc62a23e15ea462303b3`
+    - **SHA-256:** `bb8e824d31d823804737ee064c7ae9e4b62c3ad1d4c7d61e6bd3d248fc772d2e`
     - **Tamaño:** 15.89 KB
   - `tesseract/tesseract.min.js.LICENSE.txt`
     - **SHA-256:** `cdf963ced7d25a0f98901a547647b4d6e2dbe0197fd78c87a059a87b0e542fe2`
