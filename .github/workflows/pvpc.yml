@@ -4,8 +4,10 @@ on:
   # Una pasada diaria a las 21:01 UTC (22:01 CET / 23:01 CEST en Madrid), despues de la
   # publicacion habitual de los precios de mañana (~20:15 hora de Madrid). GitHub puede retrasar
   # el cron varias horas (medido del 10/10 al 06/11/2026: entre 2 y 6 h); se acepta, los precios
-  # siguen llegando antes del dia al que corresponden. Decision del 06/11/2026: una sola pasada y
-  # sin disparador externo; la segunda pasada de seguridad se retiro por redundante.
+  # siguen llegando antes del dia al que corresponden. Decision del 06/11/2026: una sola pasada; la
+  # segunda pasada de seguridad se retiro por redundante. Mas tarde se anadio una tarea programada
+  # local de Windows (`\LuzFija PVPC dispatch`, `gh workflow run pvpc.yml`) que lo lanza a las 20:45
+  # hora de Madrid para no depender de ese retraso; el cron queda como respaldo.
   # No adelantarla: antes de la publicacion de ESIOS se commitearian datos sin los precios de
   # mañana.
   schedule:
@@ -127,6 +129,7 @@ jobs:
         run: npx vitest run tests/pvpc-dataset-integrity.test.js tests/ssaa-dataset.test.js tests/surplus-dataset-clock.test.js
 
       - name: Commit and push if there are changes
+        id: publish
         if: steps.check_changes.outputs.has_changes == 'true'
         run: |
           git config user.name "github-actions[bot]"
@@ -136,12 +139,17 @@ jobs:
           git commit -m "chore: actualizar precios PVPC, Excedentes y SSAA - $HORA"
           git pull --rebase
           git push
+          echo "pushed_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
+      # `expected_sha` no elige el commit (la API de dispatch solo admite una rama): tests.yml
+      # trae la punta de main y falla si no incluye este commit. Sin ello, el 10/12/2026 GitHub
+      # asocio el run al commit anterior y desplego en verde los datos de la vispera.
       - name: Trigger tests workflow for published data update
         if: steps.check_changes.outputs.has_changes == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          PUSHED_SHA: ${{ steps.publish.outputs.pushed_sha }}
         run: |
           if ! curl --fail-with-body -L \
             --retry 3 \
@@ -152,7 +160,7 @@ jobs:
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "X-GitHub-Api-Version: 2022-11-28" \
             "https://api.github.com/repos/$GH_REPO/actions/workflows/tests.yml/dispatches" \
-            -d '{"ref":"main"}'; then
+            -d "{\"ref\":\"main\",\"inputs\":{\"expected_sha\":\"$PUSHED_SHA\"}}"; then
             echo "::error::No se pudo disparar tests.yml tras publicar los datos; la validación completa no se ha lanzado."
             exit 1
           fi

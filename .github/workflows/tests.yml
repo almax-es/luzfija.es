@@ -6,6 +6,14 @@ on:
   pull_request:
     branches: [ "main", "master" ]
   workflow_dispatch:
+    inputs:
+      expected_sha:
+        # Lo envian pvpc.yml y cnmc-commercializers.yml con el commit que acaban de publicar.
+        # Vacio en un lanzamiento manual desde la web.
+        description: 'Commit que el despliegue debe incluir (opcional)'
+        required: false
+        default: ''
+        type: string
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -18,6 +26,8 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.resolve.outputs.sha }}
     # Un push o dispatch posterior cancela los tests aun en curso de la misma rama: sin esto, un
     # run antiguo cuyos tests terminan despues del nuevo desplegaria detras y dejaria produccion
     # en un commit y un CACHE_VERSION anteriores. Solo afecta a este job: un despliegue ya
@@ -26,10 +36,23 @@ jobs:
       group: tests-${{ github.ref }}
       cancel-in-progress: true
     steps:
+      # En workflow_dispatch NO se usa github.sha. El 10/12/2026 GitHub resolvio `ref: main` de
+      # un dispatch lanzado 3 s despues del push de pvpc.yml al commit ANTERIOR: el run probo y
+      # desplego en verde datos de la vispera y el commit con los precios de manana se quedo sin
+      # publicar. Con `ref: refs/heads/main` el checkout trae la punta real de la rama al
+      # arrancar el job, y build_pages despliega exactamente ese commit (needs.test.outputs.sha).
+      # En push y pull_request, ref vacio = comportamiento por defecto (github.sha).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref || '' }}
+
+      - name: Resolver el commit que se prueba y se despliega
+        id: resolve
+        env:
+          EXPECTED_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_sha || '' }}
+        run: bash scripts/resolve-deploy-sha.sh
+
       - name: Setup Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -95,8 +118,21 @@ jobs:
     if: ${{ needs.test.result == 'success' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref_name == 'main' || github.ref_name == 'master') }}
     runs-on: ubuntu-latest
     steps:
+      # Exactamente el commit que ha pasado los tests, no github.sha (ver el job test).
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.test.outputs.sha }}
+
+      - name: Verificar que se construye el commit probado
+        env:
+          TESTED_SHA: ${{ needs.test.outputs.sha }}
+        run: |
+          ACTUAL_SHA="$(git rev-parse HEAD)"
+          if [ -z "$TESTED_SHA" ] || [ "$ACTUAL_SHA" != "$TESTED_SHA" ]; then
+            echo "::error::build_pages ha obtenido $ACTUAL_SHA, pero los tests se ejecutaron sobre '${TESTED_SHA}'."
+            exit 1
+          fi
 
       - name: Setup Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0

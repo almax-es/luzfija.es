@@ -8336,3 +8336,27 @@ bajar el fichero, lo abre con Excel para mirarlo y falla otra vez. Dice "Este ar
 para CSV y XLSX), deja el Bloc de notas como opcion solo para CSV y habla del alcance de la
 importacion (curvas de suministros domesticos de hasta 15 kW), no de una potencia que el
 observatorio no comprueba.
+
+<a id="dispatch-tests-commit-anterior-10-12-2026"></a>
+### Dispatch De `tests.yml` Asociado Al Commit Anterior (10/12/2026)
+
+`pvpc.yml` hizo push de `c2b7dc1` (precios del 11/12) con `GITHUB_TOKEN` a las 19:46:04Z y 3 s
+despues lanzo `tests.yml` con `{"ref":"main"}`. GitHub asocio el run `48632033615` al commit
+ANTERIOR (`d92a949`, comprobado en la API: `head_sha`). Tests, build y despliegue salieron en verde
+y produccion siguio sin los precios de manana; `c2b7dc1` quedo sin desplegar hasta un dispatch
+manual. `cnmc-commercializers.yml` usaba el mismo patron.
+
+Decision: la API de dispatch solo admite una rama, asi que el commit lo decide el RECEPTOR. En
+`workflow_dispatch`, el checkout del job `test` pide `refs/heads/main` (punta real al arrancar),
+`scripts/resolve-deploy-sha.sh` exige que incluya el `expected_sha` que envian los emisores (vuelve
+a traer la rama hasta 3 veces; si no, falla en rojo) y `build_pages` construye exactamente
+`needs.test.outputs.sha`. Push y pull_request no cambian.
+
+Descartado: un helper en el emisor (borrador de Gemini) que esperaba a que `GET git/ref` mostrara el
+commit, comprobaba el `head_sha` del run y cancelaba/reintentaba. Esa API y la resolucion del
+dispatch pueden ser caches distintas; ademas generaba runs rojos espurios, no reintentaba el 422
+"Unexpected inputs" y fallaba tras aplastar el historial. `workflow_run`, `repository_dispatch` y
+`workflow_call` no lo resuelven por si solos (toman la punta en ese instante o el `github.sha` del
+emisor). Regresiones con repositorios git reales en `tests/ci-workflows.test.js`, validadas por
+mutacion. El panel de entornos puede seguir mostrando el `github.sha` del run; el contenido
+publicado es el del commit resuelto.

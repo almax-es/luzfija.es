@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
+import { execFileSync, spawnSync } from 'child_process';
 
 const repoRoot = path.resolve(__dirname, '..');
 const readRepoFile = (relativePath) => fs.readFileSync(path.join(repoRoot, relativePath), 'utf8');
@@ -23,6 +25,54 @@ describe('CI workflow hardening', () => {
     expect(step).toContain('exit 1');
     expect(step).toContain('/actions/workflows/tests.yml/dispatches');
   });
+
+  // 10/12/2026: pvpc.yml hizo push y 3 s despues lanzo tests.yml con `ref: main`; GitHub asocio
+  // el run al commit ANTERIOR, que probo y desplego en verde datos sin los precios de manana.
+  // La API de dispatch no admite un SHA, asi que el receptor decide: trae la punta de la rama,
+  // exige que incluya el commit publicado y build_pages construye exactamente ese commit.
+  it('despliega el commit probado y no el que GitHub asocia al dispatch', () => {
+    const workflow = readRepoFile('.github/workflows/tests.yml');
+    const onBlock = workflow.slice(0, workflow.indexOf('\njobs:'));
+    expect(onBlock).toMatch(/workflow_dispatch:\s+inputs:\s+expected_sha:[\s\S]*?required: false/);
+
+    const testJob = workflow.slice(workflow.indexOf('\n  test:'), workflow.indexOf('\n  build_pages:'));
+    expect(testJob).toContain('sha: ${{ steps.resolve.outputs.sha }}');
+    expect(testJob).toContain("ref: ${{ github.event_name == 'workflow_dispatch' && github.ref || '' }}");
+    expect(testJob).toContain("EXPECTED_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_sha || '' }}");
+    expect(testJob).toContain('run: bash scripts/resolve-deploy-sha.sh');
+    // El commit se resuelve antes de instalar y probar nada.
+    expect(testJob.indexOf('id: resolve')).toBeLessThan(testJob.indexOf('npm ci'));
+    expect(testJob.indexOf('id: resolve')).toBeGreaterThan(testJob.indexOf('actions/checkout@'));
+
+    const buildJob = workflow.slice(workflow.indexOf('\n  build_pages:'), workflow.indexOf('\n  deploy_pages:'));
+    expect(buildJob).toContain('ref: ${{ needs.test.outputs.sha }}');
+    expect(buildJob).toContain('TESTED_SHA: ${{ needs.test.outputs.sha }}');
+    expect(buildJob).toContain('"$ACTUAL_SHA" != "$TESTED_SHA"');
+    expect(buildJob.indexOf('TESTED_SHA')).toBeLessThan(buildJob.indexOf('Construir artefacto publico'));
+  });
+
+  it.each([
+    ['.github/workflows/pvpc.yml', '- name: Commit and push if there are changes', '- name: Trigger tests workflow for published data update'],
+    ['.github/workflows/cnmc-commercializers.yml', '- name: Commit and push mirrored census', '- name: Trigger tests and Pages deployment']
+  ])('%s envia a tests.yml el commit que acaba de publicar', (file, publishMarker, dispatchMarker) => {
+    const workflow = readRepoFile(file);
+    const publishAt = workflow.indexOf(publishMarker);
+    const dispatchAt = workflow.indexOf(dispatchMarker);
+    const publish = workflow.slice(publishAt, dispatchAt);
+    const dispatchEnd = workflow.indexOf('\n      - name:', dispatchAt + dispatchMarker.length);
+    const dispatch = workflow.slice(dispatchAt, dispatchEnd === -1 ? workflow.length : dispatchEnd);
+
+    expect(publishAt).toBeGreaterThanOrEqual(0);
+    expect(dispatchAt).toBeGreaterThan(publishAt);
+    expect(publish).toContain('id: publish');
+    // Tras el push (y el rebase que lo precede), no antes.
+    expect(publish.indexOf('echo "pushed_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"'))
+      .toBeGreaterThan(publish.indexOf('git push'));
+    expect(dispatch).toContain('PUSHED_SHA: ${{ steps.publish.outputs.pushed_sha }}');
+    expect(dispatch).toContain('"inputs\\":{\\"expected_sha\\":\\"$PUSHED_SHA\\"}');
+    expect(dispatch).not.toContain(`-d '{"ref":"main"}'`);
+  });
+
   it('cancela los tests antiguos de la misma rama sin cancelar nunca un despliegue en curso', () => {
     const workflow = readRepoFile('.github/workflows/tests.yml');
     const testJob = workflow.slice(workflow.indexOf('\n  test:'), workflow.indexOf('\n  build_pages:'));
@@ -121,4 +171,167 @@ describe('CI workflow hardening', () => {
     expect(workflow).not.toContain('git add .');
   });
 
+});
+
+// Git Bash en Windows (no el bash.exe de System32, que es WSL); en Linux/macOS, el del sistema.
+function findBash() {
+  if (process.platform !== 'win32') return 'bash';
+  try {
+    const execPath = execFileSync('git', ['--exec-path'], { encoding: 'utf8' }).trim();
+    const candidate = path.resolve(execPath, '..', '..', '..', 'bin', 'bash.exe');
+    return fs.existsSync(candidate) ? candidate : null;
+  } catch {
+    return null;
+  }
+}
+
+const BASH = findBash();
+const RESOLVE_SCRIPT = path.join(repoRoot, 'scripts', 'resolve-deploy-sha.sh').replace(/\\/g, '/');
+
+// Cada prueba lanza varios `git` reales: en Windows y con la suite completa en paralelo tardan
+// 6-8 s (el .bat del 10/12/2026 cayo en el limite por defecto de 5 s).
+describe.skipIf(!BASH)('scripts/resolve-deploy-sha.sh con repositorios git reales', { timeout: 60_000 }, () => {
+  const makeEnv = (tmp) => {
+    const globalConfig = path.join(tmp, 'gitconfig');
+    if (!fs.existsSync(globalConfig)) fs.writeFileSync(globalConfig, '');
+    return {
+      ...process.env,
+      GIT_CONFIG_NOSYSTEM: '1',
+      GIT_CONFIG_GLOBAL: globalConfig,
+      GIT_AUTHOR_NAME: 'ci', GIT_AUTHOR_EMAIL: 'ci@example.invalid',
+      GIT_COMMITTER_NAME: 'ci', GIT_COMMITTER_EMAIL: 'ci@example.invalid'
+    };
+  };
+
+  // origin (bare) <- dev, que publica commits; runner es el checkout del job.
+  const setup = () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'lf-resolve-sha-'));
+    const env = makeEnv(tmp);
+    const git = (cwd, ...args) => execFileSync('git', args, { cwd, env, encoding: 'utf8' }).trim();
+    const origin = path.join(tmp, 'origin.git');
+    const dev = path.join(tmp, 'dev');
+    git(tmp, 'init', '--quiet', '--bare', '-b', 'main', origin);
+    git(tmp, 'clone', '--quiet', origin, dev);
+    const commit = (name) => {
+      fs.writeFileSync(path.join(dev, `${name}.txt`), name);
+      git(dev, 'add', '.');
+      git(dev, 'commit', '--quiet', '-m', name);
+      git(dev, 'push', '--quiet', 'origin', 'HEAD:main');
+      return git(dev, 'rev-parse', 'HEAD');
+    };
+    const checkoutRunner = () => {
+      const runner = path.join(tmp, `runner-${fs.readdirSync(tmp).length}`);
+      git(tmp, 'clone', '--quiet', origin, runner);
+      return runner;
+    };
+    const run = (cwd, vars) => {
+      const output = path.join(tmp, `out-${Date.now()}-${Math.random()}`);
+      fs.writeFileSync(output, '');
+      const result = spawnSync(BASH, [RESOLVE_SCRIPT], {
+        cwd,
+        env: {
+          ...env,
+          GITHUB_REF: 'refs/heads/main',
+          GITHUB_OUTPUT: output.replace(/\\/g, '/'),
+          LF_RESOLVE_FETCH_ATTEMPTS: '2',
+          LF_RESOLVE_FETCH_DELAY: '0',
+          ...vars
+        },
+        encoding: 'utf8'
+      });
+      return { ...result, out: fs.readFileSync(output, 'utf8') };
+    };
+    return { tmp, git, commit, checkoutRunner, run };
+  };
+
+  it('reproduce el 10/12/2026: GitHub asocia el run al commit anterior y se despliega el publicado', () => {
+    const { tmp, commit, checkoutRunner, run } = setup();
+    try {
+      const viejo = commit('d92a949-datos-hasta-hoy');
+      const nuevo = commit('c2b7dc1-precios-de-manana');
+      const runner = checkoutRunner();
+      const res = run(runner, { GITHUB_SHA: viejo, EXPECTED_SHA: nuevo });
+      expect(res.status, res.stderr + res.stdout).toBe(0);
+      expect(res.out).toBe(`sha=${nuevo}\n`);
+      expect(res.stdout).toContain(`::notice::GitHub asocio este run a ${viejo}`);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('vuelve a traer la rama si el checkout aun no tenia el commit publicado', () => {
+    const { tmp, git, commit, checkoutRunner, run } = setup();
+    try {
+      commit('base');
+      const runner = checkoutRunner();
+      const nuevo = commit('publicado-despues-del-checkout');
+      const res = run(runner, { EXPECTED_SHA: nuevo });
+      expect(res.status, res.stderr + res.stdout).toBe(0);
+      expect(res.out).toBe(`sha=${nuevo}\n`);
+      expect(git(runner, 'rev-parse', 'HEAD')).toBe(nuevo);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('despliega un descendiente del commit publicado (otro push llego antes del checkout)', () => {
+    const { tmp, commit, checkoutRunner, run } = setup();
+    try {
+      const publicado = commit('datos');
+      const posterior = commit('push-manual-posterior');
+      const res = run(checkoutRunner(), { EXPECTED_SHA: publicado });
+      expect(res.status, res.stderr + res.stdout).toBe(0);
+      expect(res.out).toBe(`sha=${posterior}\n`);
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('falla en rojo y sin salida si la rama nunca incluye el commit esperado', () => {
+    const { tmp, git, commit, checkoutRunner, run } = setup();
+    try {
+      commit('main');
+      const runner = checkoutRunner();
+      // Un commit que existe en el runner pero no esta en main (p. ej. historial aplastado).
+      fs.writeFileSync(path.join(runner, 'ajeno.txt'), 'x');
+      git(runner, 'add', '.');
+      git(runner, 'commit', '--quiet', '-m', 'ajeno');
+      const ajeno = git(runner, 'rev-parse', 'HEAD');
+      git(runner, 'checkout', '--quiet', '--detach', 'origin/main');
+      const res = run(runner, { EXPECTED_SHA: ajeno });
+      expect(res.status).toBe(1);
+      expect(res.stdout).toContain(`::error::La rama (`);
+      expect(res.stdout).toContain(`no incluye el commit publicado ${ajeno}`);
+      expect(res.out).toBe('');
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('rechaza un expected_sha que no es un SHA completo y no lo repite en el log', () => {
+    const { tmp, commit, checkoutRunner, run } = setup();
+    try {
+      commit('main');
+      const res = run(checkoutRunner(), { EXPECTED_SHA: 'main::warning::x' });
+      expect(res.status).toBe(1);
+      expect(res.stdout).toContain('::error::expected_sha debe ser un SHA completo');
+      expect(res.stdout).not.toContain('::warning::x');
+      expect(res.out).toBe('');
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('sin expected_sha (push, pull_request o lanzamiento manual) usa el commit del checkout', () => {
+    const { tmp, commit, checkoutRunner, run } = setup();
+    try {
+      const tip = commit('main');
+      const res = run(checkoutRunner(), { GITHUB_SHA: tip, EXPECTED_SHA: '' });
+      expect(res.status, res.stderr + res.stdout).toBe(0);
+      expect(res.out).toBe(`sha=${tip}\n`);
+      expect(res.stdout).not.toContain('::notice::');
+    } finally {
+      fs.rmSync(tmp, { recursive: true, force: true });
+    }
+  });
 });

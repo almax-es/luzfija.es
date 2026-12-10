@@ -109,12 +109,16 @@ jobs:
           git pull --rebase
           git push
           echo "published=true" >> "$GITHUB_OUTPUT"
+          echo "pushed_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
+      # `expected_sha`: tests.yml despliega la punta de main y falla si no incluye este commit
+      # (el 10/12/2026 un dispatch igual lanzado 3 s despues del push se asocio al commit anterior).
       - name: Trigger tests and Pages deployment
         if: steps.publish.outputs.published == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          PUSHED_SHA: ${{ steps.publish.outputs.pushed_sha }}
         run: |
           if ! curl --fail-with-body -L \
             --retry 3 \
@@ -125,7 +129,7 @@ jobs:
             -H "Authorization: Bearer $GH_TOKEN" \
             -H "X-GitHub-Api-Version: 2022-11-28" \
             "https://api.github.com/repos/$GH_REPO/actions/workflows/tests.yml/dispatches" \
-            -d '{"ref":"main"}'; then
+            -d "{\"ref\":\"main\",\"inputs\":{\"expected_sha\":\"$PUSHED_SHA\"}}"; then
             echo "::error::El censo se publicó, pero no se pudo lanzar tests.yml y el despliegue de Pages."
             exit 1
           fi
