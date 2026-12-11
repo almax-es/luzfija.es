@@ -611,27 +611,29 @@
     }
 
     // Cada lista cubre todas las horas de su franja, incluida la hora adicional de octubre.
+    // Las de precio medio no pueden mandar a buscar horas mas baratas: en un dia de precio
+    // plano todas las horas son 'mid' y no hay ninguna verde (lo vigila el test de colores).
     // Los extremos reutilizan las listas de precio bajo y alto, con su propio encabezado.
     const COMENTARIOS_PVPC = {
       madrugada: {
-        low: ['⏲️ Que el temporizador fiche por ti', '🔋 Momento dulce para cargar el coche', '🧺 Vía libre para la colada', '🍽️ Platos limpios a precio bajo', '🚿 Agua caliente a precio de madrugada', '🦉 Los búhos tienen premio', '🌙 La noche da un respiro al bolsillo'],
-        mid: ['🌌 Ni chollo ni susto', '🧊 La nevera a lo suyo, tú a lo tuyo', '🌙 El precio va a media luz', '⏲️ El temporizador puede afinar más', '🦉 Madrugada del montón', '📋 Hay horas más verdes en la lista', '😐 Ni para celebrarlo ni para lamentarlo'],
-        high: ['🌙 La luna no trae rebajas', '⚡ La madrugada tampoco perdona', '⏸️ Que el temporizador espere un poco', '🧺 La colada, en la sala de espera', '🔋 El coche puede esperar a otra hora', '📋 Antes de programar, ojea la lista', '🦉 Esta vez los búhos pagan el pato']
+        low: ['⏲️ Que el temporizador fiche por ti', '🦉 Los búhos tienen premio', '🔋 El coche hace noche en el enchufe', '🧺 La lavadora hace el turno de noche', '🍽️ Los platos se friegan solos y baratos', '🚿 El termo calienta a precio de ganga', '🌙 La noche da un respiro al bolsillo'],
+        mid: ['🌌 Ni chollo ni susto', '🧊 La nevera a lo suyo, tú a lo tuyo', '🌙 El precio va a media luz', '⏲️ El temporizador se encoge de hombros', '🦉 Madrugada del montón', '🌗 Ni luna llena ni luna nueva', '😐 Ni para descorchar ni para llorar'],
+        high: ['🌙 La luna no trae rebajas', '⚡ La madrugada tampoco perdona', '⏸️ Temporizador, quieto parao', '🧺 La colada, en la sala de espera', '🔋 El coche, a dieta un rato', '📋 Antes de programar, ojea la lista', '🦉 Esta vez los búhos pagan el pato']
       },
       manana: {
-        low: ['☀️ La mañana sale baratita', '🧺 Que dé vueltas la colada', '🍞 Si tocaba horno, este es el momento', '🧹 Luz verde para plancha y aspiradora', '🔌 Patinete, portátil y móvil, a cargar', '✅ Tacha una tarea de la lista', '🍲 Vitro o inducción sin mirar el reloj', '🧺 Colada y plancha hacen equipo'],
-        mid: ['🌤️ La mañana va a media marcha', '🗓️ El reloj te deja elegir', '🧺 Si toca colada, esta hora encaja', '⚖️ La barra se queda en tierra de nadie', '🙂 El precio pasa de puntillas', '🔌 Enchufa si te viene bien', '📋 Sigue mirando si buscas el chollo', '☕ Precio templado, como el café de la oficina'],
-        high: ['🍞 El horno puede esperar a otra hora', '🧺 Que la lavadora se tome un respiro', '⏲️ Plancha y secadora, al banquillo', '🍳 Mejor sartén que horno', '🌤️ La mañana se ha puesto cara', '🔌 Lo que más gasta, a otra hora', '🚗 El coche puede buscar otro hueco', '⏳ Lo que no corra prisa, que espere']
+        low: ['☀️ La mañana sale baratita', '🧺 Que dé vueltas la colada', '🍞 Si tocaba horno, este es el momento', '🧹 La plancha deja de dar pereza', '🔌 Patinete, portátil y móvil, a cargar', '🍟 La freidora de aire está de enhorabuena', '🍲 Vitro o inducción sin mirar el reloj', '🤖 El robot aspirador puede salir de paseo'],
+        mid: ['🌤️ La mañana va a media marcha', '🗓️ El reloj te deja elegir', '🧺 Si toca colada, esta hora encaja', '⚖️ La barra se queda en tierra de nadie', '🙂 El precio pasa de puntillas', '🔌 Enchufa si te viene bien', '📰 Una hora sin titulares', '☕ Precio templado, como el café de la oficina'],
+        high: ['🍞 El horno, castigado sin salir', '🧺 Que la lavadora se tome un respiro', '⚽ Plancha y secadora, al banquillo', '😓 El precio aprieta y el bolsillo suda', '💸 La mañana se ha puesto carita', '🔌 Lo que más gasta, a otra hora', '🚗 El coche puede buscar otro hueco', '⏳ Lo que no corra prisa, que espere']
       },
       tarde: {
-        low: ['🍽️ Luz verde para el lavavajillas', '🧺 La colada tiene la tarde a favor', '🍰 Tarde de bizcocho a buen precio', '💨 La secadora puede darlo todo', '🔋 Si el coche está en casa, a enchufarlo', '✅ Buen rato para adelantar tareas'],
-        mid: ['🌤️ La tarde va a medio gas', '📋 Las horas verdes, en la lista', '🙂 Precio de mitad de tabla', '🔌 Si esta hora te encaja, adelante', '⚖️ Ni fu ni fa', '🧺 La colada puede seguir en la agenda'],
-        high: ['💨 La secadora puede esperar su turno', '🍳 El horno se queda de reserva', '⏳ Las tareas pueden tomarse un respiro', '🧺 La cesta aguanta un rato más', '💡 Solo las luces que estés usando', '🔍 Busca un hueco verde en la lista']
+        low: ['🍽️ Luz verde para el lavavajillas', '🧺 La colada tiene la tarde a favor', '🍰 Tarde de bizcocho a buen precio', '💨 La secadora puede darlo todo', '🔋 Si el coche está en casa, a enchufarlo', '😎 El bolsillo ni se despeina'],
+        mid: ['🌤️ La tarde va a medio gas', '🎚️ El ecualizador, en el centro', '🙂 Precio de mitad de tabla', '🔌 Si esta hora te encaja, adelante', '⚖️ Ni fu ni fa', '📺 Tarde de sofá y precio normalito'],
+        high: ['💨 La secadora puede esperar su turno', '🍳 El horno se queda de reserva', '🧘 Tareas domésticas, en modo zen', '🧺 La cesta aguanta un rato más', '💡 Solo las luces que estés usando', '🔍 Busca un hueco verde en la lista']
       },
       noche: {
-        low: ['🍕 Si hay horno, la hora acompaña', '🔋 Buena hora para enchufar el coche', '🌙 El lavavajillas tiene buena noche', '🧺 Última colada a buen precio'],
-        mid: ['🌙 Noche de precio discreto', '📺 El precio se queda en segundo plano', '🍽️ Si cuadra, que ruede el lavavajillas', '📋 Echa un ojo al resto de la noche'],
-        high: ['🍳 Para cenar, sartén antes que horno', '🌃 El lavavajillas puede trasnochar', '🔌 El coche, mejor un poco más tarde', '💡 Lo que más tira del contador, a otra hora']
+        low: ['🍕 Pizza al horno sin cargo de conciencia', '🔋 Buena hora para enchufar el coche', '🌙 El lavavajillas tiene buena noche', '🧺 Última colada a buen precio'],
+        mid: ['🌙 Noche de precio discreto', '🎬 El precio se queda en segundo plano', '🍽️ Si cuadra, que ruede el lavavajillas', '🌛 Noche sin sobresaltos en la barra'],
+        high: ['🍳 Para cenar, sartén antes que horno', '🌃 El lavavajillas puede trasnochar', '🔌 El coche, que espere su momento', '💡 Lo que más tira del contador, a otra hora']
       }
     };
 

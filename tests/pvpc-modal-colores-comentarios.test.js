@@ -405,3 +405,18 @@ describe('Comentarios del consumo', () => {
     expect(filas()).toHaveLength(24);
   });
 });
+
+describe('Catalogo de comentarios del PVPC de consumo', () => {
+  it('las frases de precio medio no mandan a buscar horas mas baratas (dia plano: no las hay)', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { resolve } = await import('node:path');
+    const fuente = readFileSync(resolve(process.cwd(), 'js/index-extra.js'), 'utf8');
+    const catalogo = fuente.slice(fuente.indexOf('const COMENTARIOS_PVPC'), fuente.indexOf('function getComentario'));
+    const listasMid = [...catalogo.matchAll(/\bmid: \[([^\]]*)\]/g)].map((m) => m[1].match(/'[^']*'/g));
+    expect(listasMid).toHaveLength(4);
+    const frases = listasMid.flat();
+    expect(frases.length).toBe(7 + 8 + 6 + 4);
+    const remiteAOtraHora = /\bverdes?\b|\bbusca|más barat|\bafinar|\bresto de|otra hora|más tarde|\bluego\b/i;
+    expect(frases.filter((frase) => remiteAOtraHora.test(frase))).toEqual([]);
+  });
+});
