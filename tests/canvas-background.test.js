@@ -62,3 +62,13 @@ describe('fondo del lienzo', () => {
     });
   });
 });
+
+// Misma causa, otro sintoma (11/12/2026): con `color-scheme: dark light` en tema web oscuro,
+// WebKit pinta el <select> nativo con el tema del sistema. Con el iPhone en claro, la zona
+// fiscal y el selector PVPC/Excedentes de la home salian con fondo blanco bajo texto blanco.
+describe('desplegables nativos en tema web oscuro', () => {
+  it('fuerzan el esquema oscuro mientras la web no este en claro', () => {
+    const css = read('styles.css');
+    expect(css).toMatch(/html:not\(\.light-mode\) select\{\s*color-scheme:\s*dark;\s*\}/);
+  });
+});

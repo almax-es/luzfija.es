@@ -8396,6 +8396,12 @@ en dos vueltas; frases cerradas tras tres rondas cruzadas (Claude, Codex y ChatG
 - Carreras: la apertura comprueba `aperturaVigente()` (secuencia de apertura y token de tipo) antes de
   pintar; antes, el ultimo dia del mes, una respuesta antigua de Manana podia sustituir "Cargando..."
   por un error falso al cambiar a Excedentes.
+- Desplegables en tema web oscuro con el sistema en claro: WebKit movil pintaba el `<select>` nativo
+  con el tema del sistema (`color-scheme` computa `dark light`) y `#zonaFiscal` y `#pvpcTypeSelector`
+  salian con fondo blanco bajo texto blanco. Con el sistema en oscuro se veian bien; los del simulador
+  solar y el observatorio no estaban afectados. Arreglo: `html:not(.light-mode) select{color-scheme:dark}`
+  en `styles.css` (regresion en `tests/canvas-background.test.js`). Comparado a pixel antes y despues en
+  Chrome y WebKit, sistema claro y oscuro, web clara y oscura, home/solar/observatorio: solo cambian esos
+  dos desplegables en WebKit con el sistema en claro. Sin verificar en un iPhone real.
 - Queda fuera: el salto previo de ~0,07 a 320 px al volver de Excedentes a PVPC con la lista bajada
-  (0,081 en la version anterior con los mismos pasos), y los `<select>` blancos sobre blanco en tema
-  oscuro en WebKit para Windows (tambien `#zonaFiscal`; sin verificar en Safari de iOS real).
+  (0,081 en la version anterior con los mismos pasos).

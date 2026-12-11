@@ -857,6 +857,12 @@
     visibility: hidden;
     transition-property: none !important;
   }
+  /* En tema web oscuro, :root computa color-scheme "dark light" (ver AGENTS.md) y WebKit pinta
+     el <select> nativo con el tema del SISTEMA: con el iPhone en claro salia fondo blanco bajo un
+     texto blanco (zona fiscal y PVPC/Excedentes de la home; 11/12/2026). Solo los desplegables. */
+  html:not(.light-mode) select{
+    color-scheme: dark;
+  }
   .pvpc-type-select{
     background: var(--card);
     border: 1px solid var(--border);

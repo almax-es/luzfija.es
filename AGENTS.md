@@ -178,6 +178,9 @@ Una linea por modulo para no confundir ficheros con nombres parecidos (`config.j
   El 21/11/2026 se aisló la causa en Chromium con las hojas de las tres aplicaciones.
   Al retirar el `<meta name="color-scheme">` en la prueba, el valor computado siguió siendo
   `dark light`. Al retirar solo la declaración de `pro.css`, pasó a `dark`.
+  Consecuencia medida el 11/12/2026: WebKit movil pintaba los `<select>` nativos de la home en
+  claro (texto blanco ilegible) con el sistema en claro; `styles.css` fuerza
+  `html:not(.light-mode) select{color-scheme:dark}` (vigilado en `tests/canvas-background.test.js`).
 - **Los resultados de la home se abren justo despues del primer pintado tras el clic en
   Calcular, con espacio reservado.** `calculate()` (`js/lf-app.js`) pinta "Calculando..." y,
   tras `afterNextPaint()` (siguiente frame; respaldo programado a 100 ms), llama a `reserveResultsSpace()`
