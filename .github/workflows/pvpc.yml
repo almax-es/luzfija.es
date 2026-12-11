@@ -1,7 +1,7 @@
 name: PVPC Daily Update
 
 on:
-  # Una pasada diaria a las 21:01 UTC (22:01 CET / 23:01 CEST en Madrid), despues de la
+  # Una pasada diaria a las 21:37 UTC (22:37 CET / 23:37 CEST en Madrid), despues de la
   # publicacion habitual de los precios de mañana (~20:15 hora de Madrid). GitHub puede retrasar
   # el cron varias horas (medido del 10/10 al 06/11/2026: entre 2 y 6 h); se acepta, los precios
   # siguen llegando antes del dia al que corresponden. Decision del 06/11/2026: una sola pasada; la
@@ -9,9 +9,11 @@ on:
   # local de Windows (`\LuzFija PVPC dispatch`, `gh workflow run pvpc.yml`) que lo lanza a las 20:45
   # hora de Madrid para no depender de ese retraso; el cron queda como respaldo.
   # No adelantarla: antes de la publicacion de ESIOS se commitearian datos sin los precios de
-  # mañana.
+  # mañana. Minuto 37 y no 1 (11/12/2026): GitHub recomienda evitar el inicio de la hora, que es
+  # cuando mas se saturan los cron; del 05/12 al 11/12 los retrasos crecieron de 5 h a 13 h 46 min
+  # y la pasada cayo a media mañana. No garantiza menos retraso.
   schedule:
-    - cron: '1 21 * * *'
+    - cron: '37 21 * * *'
 
   workflow_dispatch:
     inputs:

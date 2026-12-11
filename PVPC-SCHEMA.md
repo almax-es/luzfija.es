@@ -13,14 +13,14 @@ Para inventario funcional completo del sitio (incluyendo observatorio, comparado
 - **PVPC**: Tarifa regulada de electricidad cuya metodología se fija normativamente
 - **Indicador ESIOS**: 1001 (Precio de mercado del PVPC)
 - **Fuente**: REE (Red Eléctrica de España) / ESIOS API
-- **Actualización**: Diariamente a las 21:01 UTC (22:01 CET / 23:01 CEST en Madrid)
+- **Actualización**: Diariamente a las 21:37 UTC (22:37 CET / 23:37 CEST en Madrid)
 - **Disponibilidad**: Precios horarios (23, 24 o 25 períodos diarios según cambio horario)
 
 ### ¿Qué son los Excedentes PVPC?
 - **Excedentes PVPC**: Compensación horaria para autoconsumo
 - **Indicador ESIOS**: 1739 (Precio de excedentes)
 - **Fuente**: REE / ESIOS API
-- **Actualización**: Diariamente a las 21:01 UTC (22:01 CET / 23:01 CEST en Madrid)
+- **Actualización**: Diariamente a las 21:37 UTC (22:37 CET / 23:37 CEST en Madrid)
 - **Disponibilidad**: Precios horarios (23, 24 o 25 períodos diarios según cambio horario)
 
 ### Arquitectura del Proyecto PVPC
@@ -36,7 +36,7 @@ Para inventario funcional completo del sitio (incluyendo observatorio, comparado
 │  GitHub Pages (hosting)                                 │
 ├─────────────────────────────────────────────────────────┤
 │  GitHub Actions (CI/CD)                                 │
-│  └─ pvpc_auto_fill.py cada día 21:01 UTC              │
+│  └─ pvpc_auto_fill.py cada día 21:37 UTC              │
 ├─────────────────────────────────────────────────────────┤
 │  ESIOS API (REE) — datos oficiales                     │
 └─────────────────────────────────────────────────────────┘
@@ -111,7 +111,7 @@ Para inventario funcional completo del sitio (incluyendo observatorio, comparado
 
 **Cobertura Histórica:**
 - Desde **Junio 2021** (inicio tarifa 2.0TD) hasta la fecha actual.
-- Actualización diaria automática a las 21:01 UTC (22:01 CET / 23:01 CEST en Madrid).
+- Actualización diaria automática a las 21:37 UTC (22:37 CET / 23:37 CEST en Madrid).
 
 ---
 
@@ -279,12 +279,12 @@ en el mismo instante.
 
 **Archivo**: `.github/workflows/pvpc.yml`
 
-El workflow se ejecuta diariamente a las 21:01 UTC (GitHub puede retrasarlo varias horas) y descarga los tres datasets (PVPC, Excedentes, SSAA). Dispone de un desplegable manual para backfill completo desde la UI de GitHub Actions:
+El workflow se ejecuta diariamente a las 21:37 UTC (GitHub puede retrasarlo varias horas) y descarga los tres datasets (PVPC, Excedentes, SSAA). Dispone de un desplegable manual para backfill completo desde la UI de GitHub Actions:
 
 ```yaml
 on:
   schedule:
-    - cron: '1 21 * * *'  # 21:01 UTC = 22:01 CET / 23:01 CEST en Madrid
+    - cron: '37 21 * * *'  # 21:37 UTC = 22:37 CET / 23:37 CEST en Madrid
   workflow_dispatch:
     inputs:
       rango:
