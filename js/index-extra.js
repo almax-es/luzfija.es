@@ -227,7 +227,7 @@
       const hh = String(hour).padStart(2, '0');
       const label = total > 1 ? `${hh}:00 (${seen})` : `${hh}:00`;
 
-      return { epoch, price, hour, label };
+      return { epoch, price, hour, label, repeated: seen > 1 };
     });
 
     return entries;
@@ -319,6 +319,7 @@
       // 01:11 y las 04:09). No es un error ni se arregla reintentando al momento.
       let pvpcHoyPendiente = false;
       let pvpcManana = null;
+      let cargaManana = null;
       let pvpcCacheKey = null;
       let modalType = 'pvpc';
       let diaActivo = 'hoy';
@@ -357,7 +358,11 @@
             title: 'Excedentes - Precios por hora',
             icon: '☀️',
             headline: 'Precio de excedentes (autoconsumo)',
+            planTitle: '☀️ Lo que vale tu excedente',
             showComments: false,
+            // Al reves que el consumo: la hora mas cara es la que mejor paga lo vertido, asi que
+            // va en verde y la mas barata en rojo (barras y Min/Max de la cabecera).
+            higherIsBetter: true,
             // Sin reloj propio: el dia y las horas de excedentes van en la hora civil de la
             // zona, como el PVPC (data/surplus/8742 en hora canaria desde la ronda 46).
             tzOverride: null
@@ -368,7 +373,9 @@
           title: 'PVPC - Precios por hora',
           icon: '⚡',
           headline: 'Precio regulado de la luz',
+          planTitle: '💡 Planifica tus consumos',
           showComments: true,
+          higherIsBetter: false,
           tzOverride: null
         };
       }
@@ -379,6 +386,19 @@
         if (modalPVPCTitleText) modalPVPCTitleText.textContent = cfg.title;
         if (modalPVPCTypeIcon) modalPVPCTypeIcon.textContent = cfg.icon;
         if (modalPVPCHeadline) modalPVPCHeadline.textContent = cfg.headline;
+        const planTitle = document.getElementById('pvpcPlanTitle');
+        if (planTitle) planTitle.textContent = cfg.planTitle;
+        // Min/Max de la cabecera con el mismo criterio que las barras: verde lo que conviene.
+        const minLabel = document.getElementById('modalPVPCMinLabel');
+        const maxLabel = document.getElementById('modalPVPCMaxLabel');
+        if (minLabel) {
+          minLabel.classList.toggle('u-color-green', !cfg.higherIsBetter);
+          minLabel.classList.toggle('u-color-red', !!cfg.higherIsBetter);
+        }
+        if (maxLabel) {
+          maxLabel.classList.toggle('u-color-red', !cfg.higherIsBetter);
+          maxLabel.classList.toggle('u-color-green', !!cfg.higherIsBetter);
+        }
       }
 
       // Los precios del resumen (ahora, minimo y maximo) solo los reescribe cambiarTab() cuando
@@ -407,13 +427,13 @@
         pvpcHoy = null;
         pvpcHoyPendiente = false;
         pvpcManana = null;
+        cargaManana = null;
         diaActivo = 'hoy';
         limpiarResumen();
         // El boton "Mañana" solo se muestra cuando cargarManana() tiene datos (mas abajo);
         // sin este reset, cambiar de tipo/zona a un estado que TODAVIA no tiene "mañana"
         // dejaba el boton visible de la carga anterior, aunque pvpcManana ya sea null.
-        const tabManana = document.getElementById('tabManana');
-        if (tabManana) tabManana.style.display = 'none';
+        if (tabManana) tabManana.hidden = true;
         // Invalida cualquier cargarHoy()/cargarManana() todavia en vuelo de un estado
         // anterior (cambio de tipo PVPC/Excedentes, o de zona/cache key): su respuesta, si
         // llega despues, se descarta en vez de escribir sobre el estado actual.
@@ -467,6 +487,7 @@
         const idxMax = precios.indexOf(precioMax);
 
         pvpcHoy = {
+          fechaStr,
           entries,
           tz: day.tz,
           geo: day.geo,
@@ -522,6 +543,7 @@
         const idxMax = precios.indexOf(precioMax);
 
         pvpcManana = {
+          fechaStr,
           entries,
           tz: day.tz,
           geo: day.geo,
@@ -533,8 +555,7 @@
         };
 
         // Mostrar el botón de mañana si se cargaron los datos
-        const tabManana = document.getElementById('tabManana');
-        if (tabManana) tabManana.style.display = 'block';
+        if (tabManana) tabManana.hidden = false;
       } catch (e) {
         // Dia aun no publicado: estado normal, sin aviso (la pestanha simplemente no aparece).
         // Cualquier otro error (red, timeout, HTTP no-ok, dataset corrupto) SI se avisa: de lo
@@ -550,29 +571,79 @@
       }
     }
 
-    // Función para obtener comentario gracioso
-    function getComentario(precio, hora, precioMin, precioMax) {
-      const rango = precioMax - precioMin;
-      const umbralBajo = precioMin + (rango * 0.25);
-      const umbralAlto = precioMax - (rango * 0.25);
+    function comprobarManana() {
+      if (pvpcManana || cargaManana) return;
+      const token = __pvpcTypeToken;
+      cargaManana = cargarManana().finally(() => {
+        if (token === __pvpcTypeToken) cargaManana = null;
+      });
+    }
 
-      if (precio === precioMin) {
-        return ["🌟 <strong>HORA MÁS BARATA</strong> - Esto es una ganga", "💰 <strong>CHOLLO MÁXIMO</strong> - ¡A cargar todo!", "🎉 <strong>PRECIO MÍNIMO</strong> - Aprovecha ahora"][hora % 3];
+    async function cargarDias(aperturaVigente) {
+      const token = __pvpcTypeToken;
+      listaHoras.innerHTML = '<p class="u-loading-text">⏳ Cargando...</p>';
+      await cargarHoy();
+      if (token !== __pvpcTypeToken) return;
+
+      if (aperturaVigente()) {
+        cambiarTab(diaActivo);
+        if (diaActivo === 'hoy' && !pvpcHoy) listaHoras.innerHTML = mensajeSinPreciosHoy();
+        modalPVPCInfo.classList.remove('is-changing-price-type');
       }
-      if (precio === precioMax) {
-        return ["🔴 <strong>HORA MÁS CARA</strong> - Modo supervivencia", "💸 <strong>PRECIO MÁXIMO</strong> - Apaga hasta la nevera", "⛔ <strong>CARÍSIMO</strong> - Netflix y a oscuras", "🕯️ <strong>RÉCORD</strong> - Velas románticas obligatorias"][hora % 4];
+      // Hoy se pinta en cuanto llega. Mañana puede requerir otro mes y se comprueba aparte.
+      // Si se cerró sin cambiar de tipo, completa la caché para la próxima apertura.
+      comprobarManana();
+    }
+
+    // Tramo de cada hora dentro del dia, compartido por el color de la barra y el comentario
+    // para que nunca se contradigan (barra verde con "hora cara"). Un tercio del rango por
+    // cada lado; con todas las horas al mismo precio no hay minimo ni maximo que destacar.
+    const TRAMOS_INVERSOS = { min: 'max', low: 'high', mid: 'mid', high: 'low', max: 'min' };
+
+    function getTramoPrecio(precio, precioMin, precioMax) {
+      const rango = precioMax - precioMin;
+      if (!(rango > 0)) return 'mid';
+      if (precio === precioMin) return 'min';
+      if (precio === precioMax) return 'max';
+      if (precio < precioMin + rango / 3) return 'low';
+      if (precio > precioMax - rango / 3) return 'high';
+      return 'mid';
+    }
+
+    // Cada lista cubre todas las horas de su franja, incluida la hora adicional de octubre.
+    // Los extremos reutilizan las listas de precio bajo y alto, con su propio encabezado.
+    const COMENTARIOS_PVPC = {
+      madrugada: {
+        low: ['⏲️ Que el temporizador fiche por ti', '🔋 Momento dulce para cargar el coche', '🧺 Vía libre para la colada', '🍽️ Platos limpios a precio bajo', '🚿 Agua caliente a precio de madrugada', '🦉 Los búhos tienen premio', '🌙 La noche da un respiro al bolsillo'],
+        mid: ['🌌 Ni chollo ni susto', '🧊 La nevera a lo suyo, tú a lo tuyo', '🌙 El precio va a media luz', '⏲️ El temporizador puede afinar más', '🦉 Madrugada del montón', '📋 Hay horas más verdes en la lista', '😐 Ni para celebrarlo ni para lamentarlo'],
+        high: ['🌙 La luna no trae rebajas', '⚡ La madrugada tampoco perdona', '⏸️ Que el temporizador espere un poco', '🧺 La colada, en la sala de espera', '🔋 El coche puede esperar a otra hora', '📋 Antes de programar, ojea la lista', '🦉 Esta vez los búhos pagan el pato']
+      },
+      manana: {
+        low: ['☀️ La mañana sale baratita', '🧺 Que dé vueltas la colada', '🍞 Si tocaba horno, este es el momento', '🧹 Luz verde para plancha y aspiradora', '🔌 Patinete, portátil y móvil, a cargar', '✅ Tacha una tarea de la lista', '🍲 Vitro o inducción sin mirar el reloj', '🧺 Colada y plancha hacen equipo'],
+        mid: ['🌤️ La mañana va a media marcha', '🗓️ El reloj te deja elegir', '🧺 Si toca colada, esta hora encaja', '⚖️ La barra se queda en tierra de nadie', '🙂 El precio pasa de puntillas', '🔌 Enchufa si te viene bien', '📋 Sigue mirando si buscas el chollo', '☕ Precio templado, como el café de la oficina'],
+        high: ['🍞 El horno puede esperar a otra hora', '🧺 Que la lavadora se tome un respiro', '⏲️ Plancha y secadora, al banquillo', '🍳 Mejor sartén que horno', '🌤️ La mañana se ha puesto cara', '🔌 Lo que más gasta, a otra hora', '🚗 El coche puede buscar otro hueco', '⏳ Lo que no corra prisa, que espere']
+      },
+      tarde: {
+        low: ['🍽️ Luz verde para el lavavajillas', '🧺 La colada tiene la tarde a favor', '🍰 Tarde de bizcocho a buen precio', '💨 La secadora puede darlo todo', '🔋 Si el coche está en casa, a enchufarlo', '✅ Buen rato para adelantar tareas'],
+        mid: ['🌤️ La tarde va a medio gas', '📋 Las horas verdes, en la lista', '🙂 Precio de mitad de tabla', '🔌 Si esta hora te encaja, adelante', '⚖️ Ni fu ni fa', '🧺 La colada puede seguir en la agenda'],
+        high: ['💨 La secadora puede esperar su turno', '🍳 El horno se queda de reserva', '⏳ Las tareas pueden tomarse un respiro', '🧺 La cesta aguanta un rato más', '💡 Solo las luces que estés usando', '🔍 Busca un hueco verde en la lista']
+      },
+      noche: {
+        low: ['🍕 Si hay horno, la hora acompaña', '🔋 Buena hora para enchufar el coche', '🌙 El lavavajillas tiene buena noche', '🧺 Última colada a buen precio'],
+        mid: ['🌙 Noche de precio discreto', '📺 El precio se queda en segundo plano', '🍽️ Si cuadra, que ruede el lavavajillas', '📋 Echa un ojo al resto de la noche'],
+        high: ['🍳 Para cenar, sartén antes que horno', '🌃 El lavavajillas puede trasnochar', '🔌 El coche, mejor un poco más tarde', '💡 Lo que más tira del contador, a otra hora']
       }
-      if (precio < umbralBajo) {
-        return ["🧺 Pon la lavadora - Ahorro garantizado", "🔋 Carga el coche eléctrico - Precio ideal", "💦 Lavavajillas a full - Aprovecha", "🌡️ Termo eléctrico al máximo", "❄️ Haz cubitos de hielo para todo el mes", "🍳 Cocina en batch para toda la semana", "💨 Secadora sin remordimientos", "⚡ Máxima potencia - No mires el contador", "🎮 Gaming intensivo sin culpa"][hora % 9];
-      }
-      if (precio > umbralAlto) {
-        return ["⚠️ Evita consumos grandes - Ahorra", "🚫 Nada de hornos ni secadoras", "💡 Modo ahorro activado", "⛔ Solo lo imprescindible", "🕯️ Ambiente romántico obligatorio", "📱 Móvil en modo avión (bueno, casi)", "🥶 Apaga la calefacción, ponte un jersey", "🌙 Mejor una siesta que gastar luz"][hora % 8];
-      }
-      if (hora >= 0 && hora < 6) return "💤 A dormir mientras ahorras";
-      if (hora >= 6 && hora < 9) return "☕ Buenos días - Precio razonable";
-      if (hora >= 14 && hora < 17) return "☀️ Ideal para placas solares";
-      if (hora >= 22) return "🌙 Buenas noches - Todo tranquilo";
-      return "📺 Consumos normales OK";
+    };
+
+    function getComentario(tramo, { hour: hora, repeated: repetida }, semillaDia) {
+      const franja = hora < 6 ? 'madrugada' : hora < 14 ? 'manana' : hora < 20 ? 'tarde' : 'noche';
+      const lista = COMENTARIOS_PVPC[franja][tramo === 'min' ? 'low' : tramo === 'max' ? 'high' : tramo];
+      // La segunda ocurrencia del cambio de hora ocupa un hueco libre en la madrugada.
+      const posicion = repetida ? 6 : hora;
+      const frase = lista[(posicion + semillaDia) % lista.length];
+      if (tramo === 'min') return `🏆 <strong>HORA MÁS BARATA</strong> · ${frase}`;
+      if (tramo === 'max') return `🚨 <strong>HORA MÁS CARA</strong> · ${frase}`;
+      return frase;
     }
 
     // Renderizar lista (grid 2 columnas)
@@ -600,16 +671,13 @@
         document.getElementById('modalPVPCNowHour').textContent = '';
       }
 
-      const labelMin = (entries && entries[idxMin] && entries[idxMin].label) || '--:--';
-      const labelMax = (entries && entries[idxMax] && entries[idxMax].label) || '--:--';
-
+      const rango = precioMax - precioMin;
       document.getElementById('modalPVPCMin').textContent = `${precioMin.toFixed(3).replace('.', ',')}`;
-      document.getElementById('modalPVPCMinHour').textContent = `${labelMin}h`;
+      document.getElementById('modalPVPCMinHour').textContent = rango > 0 ? `${entries[idxMin].label}h` : '';
       document.getElementById('modalPVPCMax').textContent = `${precioMax.toFixed(3).replace('.', ',')}`;
-      document.getElementById('modalPVPCMaxHour').textContent = `${labelMax}h`;
+      document.getElementById('modalPVPCMaxHour').textContent = rango > 0 ? `${entries[idxMax].label}h` : '';
 
       // Grid 2 columnas
-      const rango = precioMax - precioMin;
       let col1 = '', col2 = '';
 
       // Dia en curso al que todavia le faltan horas por publicar: sin este aviso, la lista y
@@ -632,41 +700,43 @@
       `;
 
         const cfg = getModalConfig(modalType);
+        // La fecha civil del dataset da la misma semilla en Peninsula y Canarias.
+        const semillaDia = Date.parse(datos.fechaStr) / 86400000;
         entries.forEach((e, idx) => {
         const precio = e.price;
         const hora = e.hour;   // hora local (0-23), puede repetirse en DST
         const horaLabel = e.label;
 
         const isNow = esHoy && idx === nowIdx;
-        const porcentaje = rango > 0 ? ((precio - precioMin) / rango) * 100 : 50;
+        // Suelo del 4 %: la hora minima media 0 y su barra (la del color mas significativo)
+        // no se veia.
+        const porcentaje = rango > 0 ? Math.max(4, ((precio - precioMin) / rango) * 100) : 50;
 
-        let color = '#eab308';
-        if (precio === precioMin) color = '#10b981';
-        else if (precio === precioMax) color = '#ef4444';
-        else if (precio < precioMin + rango * 0.33) color = '#22c55e';
-        else if (precio > precioMax - rango * 0.33) color = '#f97316';
+        // Consumo: barato en verde, caro en rojo. Excedentes: al reves (higherIsBetter).
+        const tramo = getTramoPrecio(precio, precioMin, precioMax);
+        const tramoColor = cfg.higherIsBetter ? TRAMOS_INVERSOS[tramo] : tramo;
 
-          const comentario = cfg.showComments ? getComentario(precio, hora, precioMin, precioMax) : '';
+          const comentario = cfg.showComments ? getComentario(tramo, e, semillaDia) : '';
           const comentarioHtml = cfg.showComments
             ? `${isNow ? '<strong style="color: var(--accent-text); font-size: 10px;">← AHORA</strong> • ' : ''}${comentario}`
             : (isNow ? '<strong style="color: var(--accent-text); font-size: 10px;">← AHORA</strong>' : '');
 
         const item = `
-          <div style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.06); ${isNow ? 'background: rgba(255,180,50,.06); border-bottom: 1px solid rgba(255,180,50,.2);' : ''}" data-is-now="${isNow ? 'true' : 'false'}">
-            <div style="display: grid; grid-template-columns: 64px 1fr 80px; gap: 8px; align-items: center;">
+          <div style="padding: 10px 0; border-bottom: 1px solid var(--border); ${isNow ? 'background: rgba(255,180,50,.06); border-bottom: 1px solid rgba(255,180,50,.2);' : ''}" data-is-now="${isNow ? 'true' : 'false'}">
+            <div style="display: grid; grid-template-columns: 60px minmax(4px, 1fr) 64px; gap: 8px; align-items: center;">
               <div style="font-weight: 700; font-size: ${isNow ? '14px' : '13px'}; color: ${isNow ? 'var(--accent-text)' : 'var(--text)'};">
                 ${horaLabel}
               </div>
-              <div style="height: 6px; background: rgba(255,255,255,.08); border-radius: 999px; overflow: hidden;">
-                <div style="height: 100%; width: ${porcentaje}%; background: ${color}; border-radius: 999px;"></div>
+              <div style="height: 6px; background: var(--border); border-radius: 999px; overflow: hidden;">
+                <div style="height: 100%; width: ${porcentaje}%; min-width: 4px; background: var(--pvpc-bar-${tramoColor}); border-radius: 999px;"></div>
               </div>
               <div class="u-fw-700 u-text-right u-text-12">
                 ${precio.toFixed(3).replace('.', ',')}
               </div>
             </div>
-            <div style="font-size: 11px; color: var(--muted); margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.03); line-height: 1.3;">
+            ${comentarioHtml ? `<div style="font-size: 11px; color: var(--muted); margin-top: 6px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.03); line-height: 1.3;">
                 ${comentarioHtml}
-              </div>
+              </div>` : ''}
             </div>
           `;
 
@@ -674,7 +744,7 @@
         else col2 += item;
       });
 
-      // Cada hora necesita ~160 px (64 + barra + 80). Con `1fr 1fr` fijo, por debajo de
+      // Cada hora necesita ~160 px (hora, barra y precio). Con `1fr 1fr` fijo, por debajo de
       // ~430 px de pantalla la columna 12:00-23:00 se salia del modal y quedaba cortada
       // (360 px: 38 px fuera; medido el 12/11/2026). Con auto-fit pasa a una columna.
       const html = `
@@ -712,6 +782,7 @@
     // Cambiar tab
     function cambiarTab(tab) {
       diaActivo = tab;
+      if (!tabHoy || !tabManana) return;
 
       // Estilos tabs
       if (tab === 'hoy') {
@@ -734,10 +805,12 @@
     }
 
       if (tabHoy) tabHoy.addEventListener('click', () => cambiarTab('hoy'));
-      if (tabManana) tabManana.addEventListener('click', () => cambiarTab('manana'));
+      if (tabManana) tabManana.addEventListener('click', () => {
+        if (pvpcManana) cambiarTab('manana');
+      });
 
       if (pvpcTypeSelector) {
-        pvpcTypeSelector.addEventListener('change', async () => {
+        pvpcTypeSelector.addEventListener('change', () => {
           // Mantén la caja y el espacio visible de los precios hasta cerrar,
           // incluso si la respuesta solo trae un aviso de error.
           if (modalContent && zonaPrecios && !modalContent.style.height) {
@@ -753,21 +826,8 @@
           applyModalType(pvpcTypeSelector.value || 'pvpc');
           resetModalData({ mantenerAltura: true });
           pvpcCacheKey = null;
-          const myTypeToken = __pvpcTypeToken;
-          try {
-            listaHoras.innerHTML = '<p class="u-loading-text">⏳ Cargando...</p>';
-            await cargarHoy();
-            if (myTypeToken !== __pvpcTypeToken) return;
-            await cargarManana();
-            if (myTypeToken !== __pvpcTypeToken) return;
-            if (pvpcHoy) {
-              cambiarTab('hoy');
-            } else {
-              listaHoras.innerHTML = mensajeSinPreciosHoy();
-            }
-          } finally {
-            if (myTypeToken === __pvpcTypeToken) modalPVPCInfo.classList.remove('is-changing-price-type');
-          }
+          const myOpenSeq = modalOpenSeq;
+          void cargarDias(() => myOpenSeq === modalOpenSeq);
         });
         applyModalType(pvpcTypeSelector.value || 'pvpc');
       }
@@ -785,7 +845,7 @@
     let elementoAnterior = null;
     let modalAbriendo = false;
     let modalHideTimer = 0;
-    let modalFocusTimer = 0;
+    let modalReadyTimer = 0;
     let modalOpenSeq = 0;
 
     const modalCloseDelay = () => {
@@ -844,44 +904,21 @@
         modalPVPCInfo.scrollTop = 0;
         if (modalContent) modalContent.scrollTop = 0;
 
-        // Cargar datos en la siguiente microtarea
-        (async () => {
-          if (!pvpcHoy) {
-            document.getElementById('modalPVPCHoursList').innerHTML = '<p class="u-loading-text">⏳ Cargando...</p>';
-            await cargarHoy();
-            await cargarManana();
-            if (myOpenSeq !== modalOpenSeq || modalPVPCInfo.getAttribute('aria-hidden') === 'true') return;
-            if (pvpcHoy) {
-              cambiarTab(diaActivo);
-            } else {
-              document.getElementById('modalPVPCHoursList').innerHTML = mensajeSinPreciosHoy();
-            }
-          } else {
-            cambiarTab(diaActivo);
-          }
+        // El diálogo ya está abierto y tiene el foco, aunque siga esperando a la red.
+        if (modalReadyTimer) clearTimeout(modalReadyTimer);
+        modalReadyTimer = setTimeout(() => {
+          modalReadyTimer = 0;
+          if (myOpenSeq !== modalOpenSeq || !modalPVPCInfo.classList.contains('show')) return;
+          modalAbriendo = false;
+          modalReadyToClose = true;
+        }, 150);
 
-          // Scroll arriba tras carga
-          const forceScroll = () => {
-            modalPVPCInfo.scrollTop = 0;
-            if (modalContent) modalContent.scrollTop = 0;
-            const lista = document.getElementById('modalPVPCHoursList');
-            if (lista) lista.scrollTop = 0;
-          };
-          forceScroll();
-          requestAnimationFrame(forceScroll);
-
-          // Mantener la temporización histórica que habilita el cierre por
-          // backdrop y libera el estado "abriendo", pero sin volver a robar
-          // el foco si el usuario ya se movió dentro del diálogo.
-          if (modalFocusTimer) clearTimeout(modalFocusTimer);
-          modalFocusTimer = setTimeout(() => {
-            modalFocusTimer = 0;
-            if (myOpenSeq !== modalOpenSeq || !modalPVPCInfo.classList.contains('show')) return;
-            modalAbriendo = false;
-            modalReadyToClose = true;
-          }, 150);
-
-        })();
+        if (pvpcHoy) {
+          cambiarTab(diaActivo);
+          comprobarManana();
+        } else {
+          void cargarDias(() => myOpenSeq === modalOpenSeq);
+        }
       });
     });
 
@@ -890,9 +927,9 @@
       const closeSeq = ++modalOpenSeq;
       modalAbriendo = false;
       modalReadyToClose = false; // Resetear flag
-      if (modalFocusTimer) {
-        clearTimeout(modalFocusTimer);
-        modalFocusTimer = 0;
+      if (modalReadyTimer) {
+        clearTimeout(modalReadyTimer);
+        modalReadyTimer = 0;
       }
       modalPVPCInfo.classList.remove('show');
       modalPVPCInfo.setAttribute('aria-hidden', 'true');

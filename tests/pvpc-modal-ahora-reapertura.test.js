@@ -88,7 +88,7 @@ beforeAll(async () => {
       <span id="modalPVPCTypeIcon"></span>
       <span id="modalPVPCHeadline"></span>
       <button id="tabHoy">Hoy</button>
-      <button id="tabManana" style="display:none">Mañana</button>
+      <button id="tabManana" hidden>Mañana</button>
       <span id="modalPVPCLabel"></span>
       <span id="modalPVPCNow"></span>
       <span id="modalPVPCNowHour"></span>

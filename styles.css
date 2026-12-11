@@ -809,6 +809,49 @@
   }
 
   /* Modal PVPC/Excedentes */
+  #modalPVPCInfo{
+    --pvpc-bar-min: #10b981;
+    --pvpc-bar-low: #22c55e;
+    --pvpc-bar-mid: #eab308;
+    --pvpc-bar-high: #f97316;
+    --pvpc-bar-max: #ff5a70;
+  }
+  html.light-mode #modalPVPCInfo{
+    --pvpc-bar-min: #047857;
+    --pvpc-bar-low: #15803d;
+    --pvpc-bar-mid: #9a6700;
+    --pvpc-bar-high: #b45309;
+    --pvpc-bar-max: #dc2626;
+  }
+  /* Reserva desde el primer pintado la altura permitida por el max-height del modal. */
+  #modalPVPCInfo > .modal-content{
+    height: 100vh;
+    height: 100dvh;
+  }
+  #pvpcTabs #tabManana[hidden]{
+    display: block !important;
+    visibility: hidden;
+    transition-property: none !important;
+  }
+  #pvpcTabs:has(#tabManana[hidden]){
+    background: transparent !important;
+  }
+  #modalPVPCNowHour{
+    min-height: 1.5em;
+  }
+  @media (max-width: 360px){
+    #modalPVPCNow{ min-height: 2lh; }
+  }
+  /* Cerrar queda fijo bajo la lista (dentro de .body saltaba al llegar los datos). Compacto:
+     en un movil de 320 px el boton original de 18 px de relleno ocupaba un 15 % de pantalla. */
+  .pvpc-modal-footer{
+    padding: 8px 20px 12px;
+  }
+  .pvpc-modal-footer .btn.primary{
+    padding-top: 11px;
+    padding-bottom: 11px;
+    min-height: 46px;
+  }
   #modalPVPCInfo.is-changing-price-type #pvpcSummary > *,
   #modalPVPCInfo.is-changing-price-type #pvpcDayControls > *{
     visibility: hidden;

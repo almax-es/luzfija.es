@@ -100,7 +100,7 @@ describe('Modal PVPC/Excedentes: no mezcla datos de un tipo abandonado (14/08/20
         <span id="modalPVPCTypeIcon"></span>
         <span id="modalPVPCHeadline"></span>
         <button id="tabHoy">Hoy</button>
-        <button id="tabManana" style="display:none">Mañana</button>
+        <button id="tabManana" hidden>Mañana</button>
         <span id="modalPVPCLabel"></span>
         <span id="modalPVPCNow"></span>
         <span id="modalPVPCNowHour"></span>
@@ -176,7 +176,7 @@ describe('Modal Excedentes en Canarias usa la hora canaria del dataset', () => {
         <span id="modalPVPCTypeIcon"></span>
         <span id="modalPVPCHeadline"></span>
         <button id="tabHoy">Hoy</button>
-        <button id="tabManana" style="display:none">Mañana</button>
+        <button id="tabManana" hidden>Mañana</button>
         <span id="modalPVPCLabel"></span>
         <span id="modalPVPCNow"></span>
         <span id="modalPVPCNowHour"></span>
@@ -251,7 +251,7 @@ describe('Modal: una carga fallida al cambiar de tipo no deja precios del tipo a
           <span id="modalPVPCTypeIcon"></span>
           <span id="modalPVPCHeadline"></span>
           <button id="tabHoy">Hoy</button>
-          <button id="tabManana" style="display:none">Mañana</button>
+          <button id="tabManana" hidden>Mañana</button>
           <span id="modalPVPCLabel"></span>
           <span id="modalPVPCNow"></span>
           <span id="modalPVPCNowHour"></span>
