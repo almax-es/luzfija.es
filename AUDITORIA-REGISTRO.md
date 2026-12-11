@@ -8360,3 +8360,42 @@ dispatch pueden ser caches distintas; ademas generaba runs rojos espurios, no re
 emisor). Regresiones con repositorios git reales en `tests/ci-workflows.test.js`, validadas por
 mutacion. El panel de entornos puede seguir mostrando el `github.sha` del run; el contenido
 publicado es el del commit resuelto.
+
+<a id="modal-precios-por-hora-excedentes-frases-cls-11-12-2026"></a>
+### Modal De Precios Por Hora: Excedentes, Frases Y CLS De Apertura (11/12/2026)
+
+Origen: hilo de Nergiza sobre la subida del precio de los excedentes. En modo Excedentes el modal
+heredaba la escala del consumo y pintaba en rojo la hora que mejor paga lo vertido; el titulo
+seguia diciendo "Planifica tus consumos". Implementado por Claude, revisado y ampliado por Codex
+en dos vueltas; frases cerradas tras tres rondas cruzadas (Claude, Codex y ChatGPT).
+
+- Escala: `getModalConfig()` lleva `higherIsBetter` (true en excedentes) y `planTitle`. Barras y
+  etiquetas Min/Max se invierten con `TRAMOS_INVERSOS`; `getTramoPrecio()` (tercios del rango) es
+  la unica fuente del tramo para el color y el comentario, que antes usaban 33 % y 25 % y podian
+  contradecirse. Dia de precio plano: todo 'mid' y la cabecera no muestra horas de Min/Max.
+- Paleta por tema en `styles.css` (`--pvpc-bar-*`): contraste no textual >= 3:1 en claro y oscuro
+  (el amarillo en claro daba 1,43:1). Barra con suelo del 4 % y `min-width: 4px` (la hora minima
+  media 0 y, a 398 px, la rejilla dejaba todas las barras a 0 px).
+- Frases (`COMENTARIOS_PVPC`): 75, por franja (madrugada 0-5, manana 6-13, tarde 14-19, noche 20-23)
+  y tramo; min/max reutilizan las listas low/high con su encabezado. Cada lista tiene al menos tantas
+  frases como horas su franja (7 en madrugada por la hora repetida de octubre) y la semilla es la
+  fecha civil del dataset (`fechaStr`), igual en Peninsula y Canarias. Reglas que no deben romperse:
+  (1) nada de "hoy", "ahora" ni "esta noche": el catalogo tambien se usa en la pestana Manana;
+  (2) nada que suene a oferta real ("descuento", "gratis"); (3) las de tramo medio no remiten a otras
+  horas ("busca", "verdes", "otra hora"): en un dia plano todas son 'mid' y no hay horas mas baratas
+  (lo vigila un test de catalogo en `tests/pvpc-modal-colores-comentarios.test.js`); (4) frases
+  validas para cualquier hora de su franja (ni "buenos dias" a las 13 ni dar por hecho que duermes).
+- CLS de apertura (ya existia): con datos lentos (650 ms, CPU x4) la tarjeta centrada crecia al llegar
+  los datos y se desplazaba entera: 0,44 a 390 px, 0,22 a 320 px y 0,07-0,08 en escritorio, identico
+  en la version anterior. Arreglo: `.modal-content` reserva `height: 100dvh` (limitado por su
+  `max-height`), el boton Cerrar va en `.pvpc-modal-footer`, fuera del `.body` que scrollea (dentro de
+  la lista saltaba al llegar los datos), el hueco de "Manana" queda reservado (`hidden` +
+  `visibility`) y Hoy se pinta sin esperar a Manana (`cargarDias`, `comprobarManana`). Medido despues:
+  0 a 390 y 1440 px y 0,0021 a 320 px. El pie se compacto (relleno de 11 px) porque a 320 px ocupaba
+  ~15 % de la pantalla. No vuelvas a meter Cerrar en la lista ni a esperar a Manana para pintar Hoy.
+- Carreras: la apertura comprueba `aperturaVigente()` (secuencia de apertura y token de tipo) antes de
+  pintar; antes, el ultimo dia del mes, una respuesta antigua de Manana podia sustituir "Cargando..."
+  por un error falso al cambiar a Excedentes.
+- Queda fuera: el salto previo de ~0,07 a 320 px al volver de Excedentes a PVPC con la lista bajada
+  (0,081 en la version anterior con los mismos pasos), y los `<select>` blancos sobre blanco en tema
+  oscuro en WebKit para Windows (tambien `#zonaFiscal`; sin verificar en Safari de iOS real).

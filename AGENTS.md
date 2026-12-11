@@ -252,6 +252,11 @@ Una linea por modulo para no confundir ficheros con nombres parecidos (`config.j
   pantallas altas. Solo >= 521 px (en un movil no se veia y costaba FCP). Si tocas `DEFAULTS`,
   `loadInputs()` o `updateKwhHint()`, manten la paridad: `tests/arranque-usuario-vuelve.test.js`.
   Ver `ARRANQUE-CARGA.md` 4.2b.
+- **Modal de precios por hora de la home: la tarjeta no salta al llegar los datos** (11/12/2026; con red
+  lenta saltaba 0,44 a 390 px). `.modal-content` reserva `100dvh` desde el primer pintado, Cerrar va en
+  `.pvpc-modal-footer` fuera de la lista, el hueco de "Manana" queda reservado y Hoy se pinta sin esperar
+  a Manana. Las frases por hora no dicen "hoy" ni "esta noche" (valen en la pestana Manana) y las de
+  precio medio no remiten a otras horas (dia plano). Detalle en `AUDITORIA-REGISTRO.md` (11/12/2026).
 - **Simulador solar y observatorio: nada cambia de tamano al llegar el JS o los datos** (20/11/2026;
   CLS de carga 0,065 y 0,08 en escritorio alto). Solar: preload de Outfit 900 solo >= 769 px y
   `#bv-manual-grid` reserva las 12 filas por encima de 520 px (802 px a zoom normal, calculados a
