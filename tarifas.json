@@ -1130,6 +1130,29 @@
       "requiereFV": false
     },
     {
+      "nombre": "Nufri Sin Horarios",
+      "cPunta": 0.182735,
+      "cLlano": 0.182735,
+      "cValle": 0.182735,
+      "p1": 0.088231,
+      "p2": 0.088289,
+      "web": "https://www.energianufri.com/es/tarifas-luz",
+      "tipo": "1P",
+      "requisitos": "Consumo máximo de 800 kWh/año por cada kW de potencia contratada.",
+      "incluyeServiciosAjuste": true,
+      "incluyeFinanciacionBonoSocial": false,
+      "fv": {
+        "exc": 0.04,
+        "tipo": "SIMPLE + BV",
+        "tope": "ENERGIA",
+        "bv": true,
+        "reglaBV": "BV MES ANTERIOR",
+        "precioBV": 0.0
+      },
+      "requiereFV": false,
+      "maxConsumoAnualPorKw": 800.0
+    },
+    {
       "nombre": "Holaluz Clásica",
       "cPunta": 0.189,
       "cLlano": 0.189,
@@ -1170,29 +1193,6 @@
         "precioBV": 0.0
       },
       "requiereFV": true
-    },
-    {
-      "nombre": "Nufri Sin Horarios",
-      "cPunta": 0.191699,
-      "cLlano": 0.191699,
-      "cValle": 0.191699,
-      "p1": 0.088231,
-      "p2": 0.088289,
-      "web": "https://www.energianufri.com/es/tarifas-luz",
-      "tipo": "1P",
-      "requisitos": "Consumo máximo de 800 kWh/año por cada kW de potencia contratada.",
-      "incluyeServiciosAjuste": true,
-      "incluyeFinanciacionBonoSocial": false,
-      "fv": {
-        "exc": 0.04,
-        "tipo": "SIMPLE + BV",
-        "tope": "ENERGIA",
-        "bv": true,
-        "reglaBV": "BV MES ANTERIOR",
-        "precioBV": 0.0
-      },
-      "requiereFV": false,
-      "maxConsumoAnualPorKw": 800.0
     },
     {
       "nombre": "Bassols Hogar Solar 24 horas",
@@ -1365,6 +1365,27 @@
       "requiereFV": false
     },
     {
+      "nombre": "Nufri Universal Sin Horarios",
+      "cPunta": 0.228778,
+      "cLlano": 0.228778,
+      "cValle": 0.228778,
+      "p1": 0.08373,
+      "p2": 0.009815,
+      "web": "https://www.energianufri.com/es/tarifas-luz",
+      "tipo": "1P",
+      "incluyeServiciosAjuste": true,
+      "incluyeFinanciacionBonoSocial": false,
+      "fv": {
+        "exc": 0.04,
+        "tipo": "SIMPLE + BV",
+        "tope": "ENERGIA",
+        "bv": true,
+        "reglaBV": "BV MES ANTERIOR",
+        "precioBV": 0.0
+      },
+      "requiereFV": false
+    },
+    {
       "nombre": "CHC Plan Ahorro Solar",
       "cPunta": 0.23,
       "cLlano": 0.23,
@@ -1444,27 +1465,6 @@
         "tope": "—",
         "bv": false,
         "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false
-    },
-    {
-      "nombre": "Nufri Universal Sin Horarios",
-      "cPunta": 0.237742,
-      "cLlano": 0.237742,
-      "cValle": 0.237742,
-      "p1": 0.08373,
-      "p2": 0.009815,
-      "web": "https://www.energianufri.com/es/tarifas-luz",
-      "tipo": "1P",
-      "incluyeServiciosAjuste": true,
-      "incluyeFinanciacionBonoSocial": false,
-      "fv": {
-        "exc": 0.04,
-        "tipo": "SIMPLE + BV",
-        "tope": "ENERGIA",
-        "bv": true,
-        "reglaBV": "BV MES ANTERIOR",
         "precioBV": 0.0
       },
       "requiereFV": false
@@ -2191,6 +2191,29 @@
       "requiereFV": false
     },
     {
+      "nombre": "Nufri Con Horarios 3P",
+      "cPunta": 0.25631,
+      "cLlano": 0.170081,
+      "cValle": 0.134696,
+      "p1": 0.088231,
+      "p2": 0.088289,
+      "web": "https://www.energianufri.com/es/tarifas-luz",
+      "tipo": "3P",
+      "requisitos": "Consumo máximo de 800 kWh/año por cada kW de potencia contratada.",
+      "incluyeServiciosAjuste": true,
+      "incluyeFinanciacionBonoSocial": false,
+      "fv": {
+        "exc": 0.04,
+        "tipo": "SIMPLE + BV",
+        "tope": "ENERGIA",
+        "bv": true,
+        "reglaBV": "BV MES ANTERIOR",
+        "precioBV": 0.0
+      },
+      "requiereFV": false,
+      "maxConsumoAnualPorKw": 800.0
+    },
+    {
       "nombre": "Seneo Tarifa 2 Tramos Horarios 3P",
       "cPunta": 0.258,
       "cLlano": 0.187,
@@ -2361,29 +2384,6 @@
         "precioBV": 0.0
       },
       "requiereFV": true
-    },
-    {
-      "nombre": "Nufri Con Horarios 3P",
-      "cPunta": 0.270035,
-      "cLlano": 0.181338,
-      "cValle": 0.138463,
-      "p1": 0.088231,
-      "p2": 0.088289,
-      "web": "https://www.energianufri.com/es/tarifas-luz",
-      "tipo": "3P",
-      "requisitos": "Consumo máximo de 800 kWh/año por cada kW de potencia contratada.",
-      "incluyeServiciosAjuste": true,
-      "incluyeFinanciacionBonoSocial": false,
-      "fv": {
-        "exc": 0.04,
-        "tipo": "SIMPLE + BV",
-        "tope": "ENERGIA",
-        "bv": true,
-        "reglaBV": "BV MES ANTERIOR",
-        "precioBV": 0.0
-      },
-      "requiereFV": false,
-      "maxConsumoAnualPorKw": 800.0
     },
     {
       "nombre": "Iner La Clásica 3P",
@@ -2561,6 +2561,27 @@
       "potenciaMinExclusivaKw": 5.0
     },
     {
+      "nombre": "Nufri Universal Con Horarios 3P",
+      "cPunta": 0.302354,
+      "cLlano": 0.216122,
+      "cValle": 0.180739,
+      "p1": 0.08373,
+      "p2": 0.009815,
+      "web": "https://www.energianufri.com/es/tarifas-luz",
+      "tipo": "3P",
+      "incluyeServiciosAjuste": true,
+      "incluyeFinanciacionBonoSocial": false,
+      "fv": {
+        "exc": 0.04,
+        "tipo": "SIMPLE + BV",
+        "tope": "ENERGIA",
+        "bv": true,
+        "reglaBV": "BV MES ANTERIOR",
+        "precioBV": 0.0
+      },
+      "requiereFV": false
+    },
+    {
       "nombre": "Fenie Fijo 3P",
       "cPunta": 0.306884,
       "cLlano": 0.225616,
@@ -2582,31 +2603,10 @@
       "requiereFV": false
     },
     {
-      "nombre": "Nufri Universal Con Horarios 3P",
-      "cPunta": 0.316077,
-      "cLlano": 0.227382,
-      "cValle": 0.184506,
-      "p1": 0.08373,
-      "p2": 0.009815,
-      "web": "https://www.energianufri.com/es/tarifas-luz",
-      "tipo": "3P",
-      "incluyeServiciosAjuste": true,
-      "incluyeFinanciacionBonoSocial": false,
-      "fv": {
-        "exc": 0.04,
-        "tipo": "SIMPLE + BV",
-        "tope": "ENERGIA",
-        "bv": true,
-        "reglaBV": "BV MES ANTERIOR",
-        "precioBV": 0.0
-      },
-      "requiereFV": false
-    },
-    {
       "nombre": "Nufri Solar 3P",
-      "cPunta": 0.330338,
-      "cLlano": 0.241643,
-      "cValle": 0.198767,
+      "cPunta": 0.316615,
+      "cLlano": 0.230383,
+      "cValle": 0.195,
       "p1": 0.111519,
       "p2": 0.037604,
       "web": "https://www.energianufri.com/es/tarifas-luz",
@@ -2666,5 +2666,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2026-12-11T08:22:35.694Z"
+  "updatedAt": "2026-12-11T09:30:23.248Z"
 }
