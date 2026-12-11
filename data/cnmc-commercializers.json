@@ -2,9 +2,9 @@
   "_meta": {
     "schema": 1,
     "source": "https://sede.cnmc.gob.es/listado/censo/2",
-    "syncedAt": "2026-12-03",
-    "count": 956,
-    "sourceRows": 959,
+    "syncedAt": "2026-12-11",
+    "count": 957,
+    "sourceRows": 960,
     "duplicateCodes": [
       "R2-222",
       "R2-518",
@@ -50,6 +50,7 @@
       "R2-1053",
       "R2-1060",
       "R2-1067",
+      "R2-1068",
       "R2-1072",
       "R2-1081",
       "R2-1090",
@@ -1426,6 +1427,11 @@
       "name": "CLARUX ENERGIA 2025 SL",
       "phone": "900 732 824",
       "website": "https://www.claruxenergia.com/"
+    },
+    "R2-1175": {
+      "name": "ODARA RENOVABLES, S.L.",
+      "phone": "900 670 048",
+      "website": "https://www.odararenovables.com/"
     },
     "R2-119": {
       "name": "ALPIQ ENERGIA ESPAÑA SAU",
