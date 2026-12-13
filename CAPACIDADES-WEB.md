@@ -32,7 +32,7 @@ Si vas a hacer una auditoria tecnica, lee completo `AUDITORIA-IA.md` antes de cl
 2. `/estadisticas/` (observatorio PVPC)
 - Analisis historico PVPC y excedentes (tipo `pvpc|surplus`).
 - KPIs, tendencia diaria/mensual, perfil horario y comparativa multianual.
-- Importador CSV/XLSX de excedentes del usuario con calculo economico mensual/anual.
+- Importador CSV/XLSX de excedentes del usuario con compensacion estimada por mes y total del archivo.
 
 3. `/comparador-tarifas-solares.html` (simulador BV independiente)
 - Simulacion mensual para tarifas con excedentes remunerados.
@@ -301,7 +301,7 @@ limites de entrada derivan de ese ambito y estan centralizados en `js/lf-config.
 - Formatos: la documentacion fija `AAAA/MM/DD` y `HH:MM`; las fechas `AAAA-MM-DD` se normalizan (sin ello se descartaria todo el periodo) y las horas `HH:MM:SS` se leen igual. Tras un cambio de comercializadora, el contrato y la fecha de alta del suministro solo reflejan el contrato nuevo aunque Datadis siga sirviendo los consumos anteriores (medido en real): el periodo pedido NUNCA se limita por esas fechas; el contrato solo elige el vigente (potencia y tipo de autoconsumo).
 - Suministro dado de baja (`validDateTo` anterior al inicio del periodo): se corta antes de pedir consumos y se explica con la fecha. Ambas herramientas ofrecen "Probar otro periodo" con hasta tres meses completos anteriores a la baja. Si solo queda un mes parcial dentro del historico permitido, el selector propone ese tramo. Si la baja queda fuera del historico, el aviso indica la alternativa del CSV. El selector de suministros muestra "de baja desde el dd/mm/aaaa".
 - Botones en el HTML (no creados por JS), para no mover la pagina al arrancar: medido en produccion el 30/10/2026, crearlos por JS daba CLS de carga 0,13-0,29 en 769-1.180 px (ya pasaba con "Importar CSV"); en el HTML, 0. Si su modulo no los conecta, se ocultan. Ver `ARRANQUE-CARGA.md`.
-- Simulador solar (`comparador-tarifas-solares.html`, boton secundario `#bvImportarDatadis` bajo "Seleccionar archivo CSV"): usa el mismo selector y formulario de periodo que la home: "Ultimos 12 meses" u "Otro periodo" con dos fechas (maximo 365 dias). El predeterminado pide los 12 ultimos meses naturales COMPLETOS mas DOS anteriores (`MESES_MARGEN`, misma consulta) y SIEMPRE el contrato. Si los ultimos meses cerrados (hasta dos) no tienen aun los excedentes publicados y los anteriores si, simula los 12 meses que terminan en el ultimo publicado y lo avisa nombrandolos; si todo esta publicado, los meses de margen no entran. Un periodo personalizado se pide con las fechas elegidas, sin margen ni desplazamiento. El CSV generado entra por `BVSim.importarFichero` (= `handleFile` de `bv-ui.js`, el mismo camino que un fichero elegido a mano). Regla: nunca un ranking como si no hubiera excedentes cuando puede haberlos, ni con un ano incompleto sin decirlo.
+- Simulador solar (`comparador-tarifas-solares.html`, boton secundario `#bvImportarDatadis` bajo "Elegir archivo"): usa el mismo selector y formulario de periodo que la home: "Ultimos 12 meses" u "Otro periodo" con dos fechas (maximo 365 dias). El predeterminado pide los 12 ultimos meses naturales COMPLETOS mas DOS anteriores (`MESES_MARGEN`, misma consulta) y SIEMPRE el contrato. Si los ultimos meses cerrados (hasta dos) no tienen aun los excedentes publicados y los anteriores si, simula los 12 meses que terminan en el ultimo publicado y lo avisa nombrandolos; si todo esta publicado, los meses de margen no entran. Un periodo personalizado se pide con las fechas elegidas, sin margen ni desplazamiento. El CSV generado entra por `BVSim.importarFichero` (= `handleFile` de `bv-ui.js`, el mismo camino que un fichero elegido a mano). Regla: nunca un ranking como si no hubiera excedentes cuando puede haberlos, ni con un ano incompleto sin decirlo.
   - Consumo (`evaluarCobertura`): se compara con las horas que DEBERIAN existir (dias x 24, -1 h el ultimo domingo de marzo, +1 h el de octubre), no con las que llegan. Meses vacios al PRINCIPIO (suministro dado de alta hace menos de un ano), mas un primer mes parcial, se omiten y se simulan los meses restantes avisando; el validador del simulador acepta a proposito menos de 12 meses consecutivos. Cualquier otro mes por debajo del 98 % (vacio en medio o al final, o con dias de menos) BLOQUEA nombrando mes y porcentaje; entre el 98 % y el 100 % se importa avisando de las horas que faltan.
   - Contrato (`leerAutoconsumo`, sobre el contrato VIGENTE): primero la DESCRIPCION ("con/sin excedentes", "sin autoconsumo"); despues el CODIGO de la tabla 113 de los formatos CNMC, con sus dos codificaciones oficiales en vigor (antigua: 31-33 sin excedentes, 41-43/51-58/61-64/71-74 con excedentes; nueva: 11 sin excedentes, 12 con excedentes; 00 sin autoconsumo en ambas; 0C y los tipos del regimen anterior 01/2A/2B/2G quedan como "no se sabe"); por ultimo indicios (`installedCapacityKW`, CAU). "Sin autoconsumo" exige prueba positiva (codigo 0 o descripcion); un contrato que no dice nada es "no se sabe", nunca "sin placas".
   - Decision (`decidirSolar`): excedentes en todos los meses -> importa con ellos; algun mes entero sin dato entre abril y septiembre -> BLOQUEA (con placas es muy improbable no verter nada); solo meses de octubre a marzo sin dato -> PREGUNTA (puede ser un cero no enviado); un mes entero a 0 mientras otros vierten -> PREGUNTA; contrato "con excedentes" sin un solo kWh vertido -> BLOQUEA (o PREGUNTA si llegan ceros explicitos todo el ano); "sin excedentes" o sin autoconsumo -> importa solo el consumo; no se sabe -> PREGUNTA. Todo lo importado a 0 por confirmacion se repite en los avisos.
@@ -468,8 +468,8 @@ limites de entrada derivan de ese ambito y estan centralizados en `js/lf-config.
 - Importa curvas horarias de excedentes desde CSV/XLSX locales. Los resúmenes
   mensuales se rechazan porque falta la hora a la que corresponde cada vertido.
 - Calcula:
-- Excedentes anuales (kWh).
-- Compensacion anual estimada (EUR).
+- Excedentes del archivo (kWh), con la primera y la ultima fecha de sus registros validos.
+- Compensacion estimada del archivo (EUR).
 - Precio medio efectivo (EUR/kWh).
 - Mejor/peor mes.
 - Hora pico y top horas.
@@ -619,7 +619,7 @@ limites de entrada derivan de ese ambito y estan centralizados en `js/lf-config.
 
 - Stack: HTML + CSS + Vanilla JS modular.
 - Modulos JS: 45 (`js/*.{js,mjs}` + `js/bv/*.js`).
-- Lineas JS aproximadas: 40.571.
+- Lineas JS aproximadas: 40.593.
 - Sitio estatico en GitHub Pages.
 - Datasets versionados en repo:
 - `tarifas.json` (122 tarifas).
@@ -721,7 +721,7 @@ limites de entrada derivan de ese ambito y estan centralizados en `js/lf-config.
 
 - Suite Vitest/JSDOM.
 - 161 archivos de test (`tests/*.test.js`).
-- 3186 casos `it()/test()` en la ultima ejecucion completa verificada.
+- 3187 casos `it()/test()` en la ultima ejecucion completa verificada.
 - ESLint (`eslint.config.mjs`, reglas de deteccion de bugs sin estilo) sobre `js/`; se ejecuta en CI antes de los tests.
 - Cobertura de:
 - Calculo fiscal y de energia.

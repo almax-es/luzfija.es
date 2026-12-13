@@ -754,6 +754,24 @@
     return `${day} ${fmtMonth(month - 1).toLowerCase()}`;
   }
 
+  function formatCsvFilePeriod(records) {
+    let first = Infinity;
+    let last = -Infinity;
+    for (const { fecha } of records) {
+      const timestamp = fecha.getTime();
+      first = Math.min(first, timestamp);
+      last = Math.max(last, timestamp);
+    }
+    if (!Number.isFinite(first)) return '';
+
+    const format = new Intl.DateTimeFormat('es-ES', {
+      day: '2-digit', month: '2-digit', year: 'numeric'
+    });
+    const start = format.format(first);
+    const end = format.format(last);
+    return start === end ? start : `${start} – ${end}`;
+  }
+
   function getMonthlyExtremes(monthly, isSurplus) {
     const pairs = monthly.values
       .map((v, i) => ({ m: i, v }))
@@ -1130,6 +1148,7 @@
       kpis: document.getElementById('csvExcedentesKpis'),
       pending: document.getElementById('csvRecalculating'),
       totalKwh: document.getElementById('csvTotalKwh'),
+      period: document.getElementById('csvFilePeriod'),
       totalEur: document.getElementById('csvTotalEur'),
       avgEurKwh: document.getElementById('csvAvgEurKwh'),
       bestMonth: document.getElementById('csvBestMonth'),
@@ -1163,6 +1182,7 @@
 
     const csvState = {
       records: null,
+      period: '',
       canaryClock: null,
       importNotice: '',
       calculation: 0
@@ -1194,6 +1214,7 @@
       if (!csvEls.kpis) return;
       const hasData = stats && Number.isFinite(stats.totalKwh) && stats.totalKwh > 0;
       csvEls.kpis.hidden = !hasData;
+      if (csvEls.period) csvEls.period.textContent = hasData ? csvState.period : '';
       csvEls.summary.hidden = !hasData;
       csvEls.tableWrap.hidden = !hasData;
       if (csvEls.note) csvEls.note.hidden = false;
@@ -1321,6 +1342,7 @@
           const parsed = await parseCsvOrXlsx(file, geoNames[importGeo] || 'Península');
           const records = Array.isArray(parsed.records) ? parsed.records : [];
           csvState.records = records;
+          csvState.period = formatCsvFilePeriod(records);
           csvState.canaryClock = importGeo === '8742';
           // Todos los avisos del importador, como en la home (#csvImportNotices), no solo los
           // descartes: el neteo horario cambia los kWh vertidos respecto a los del fichero, y sin

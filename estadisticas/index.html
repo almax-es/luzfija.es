@@ -40,18 +40,18 @@
        especulativo y cada recurso del head se pediria en serie. frame-guard se
        adelanta porque se descarga igualmente dentro de un iframe ajeno; el resto
        va detras de frame-guard para no descargarlo alli. Ver ARRANQUE-CARGA.md 4.8. -->
-  <link rel="preload" href="/js/frame-guard.js?v=20261213-093307" as="script">
-  <script src="/js/error-bootstrap.js?v=20261213-093307"></script>
-  <script src="/js/frame-guard.js?v=20261213-093307"></script>
-  <link rel="preload" href="/js/config.js?v=20261213-093307" as="script">
-  <link rel="preload" href="/js/theme.js?v=20261213-093307" as="script">
-  <link rel="preload" href="/fonts.css?v=20261213-093307" as="style">
-  <link rel="preload" href="/styles.css?v=20261213-093307" as="style">
-  <link rel="preload" href="/pro.css?v=20261213-093307" as="style">
-  <link rel="preload" href="/estadisticas/estadisticas.css?v=20261213-093307" as="style">
-  <link rel="preload" href="/estadisticas/estadisticas-mejorado.css?v=20261213-093307" as="style">
-  <script src="/js/config.js?v=20261213-093307"></script>
-  <script src="/js/theme.js?v=20261213-093307"></script>
+  <link rel="preload" href="/js/frame-guard.js?v=20261213-094941" as="script">
+  <script src="/js/error-bootstrap.js?v=20261213-094941"></script>
+  <script src="/js/frame-guard.js?v=20261213-094941"></script>
+  <link rel="preload" href="/js/config.js?v=20261213-094941" as="script">
+  <link rel="preload" href="/js/theme.js?v=20261213-094941" as="script">
+  <link rel="preload" href="/fonts.css?v=20261213-094941" as="style">
+  <link rel="preload" href="/styles.css?v=20261213-094941" as="style">
+  <link rel="preload" href="/pro.css?v=20261213-094941" as="style">
+  <link rel="preload" href="/estadisticas/estadisticas.css?v=20261213-094941" as="style">
+  <link rel="preload" href="/estadisticas/estadisticas-mejorado.css?v=20261213-094941" as="style">
+  <script src="/js/config.js?v=20261213-094941"></script>
+  <script src="/js/theme.js?v=20261213-094941"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"/>
   <meta name="color-scheme" content="dark light"/>
@@ -79,11 +79,11 @@
   <link rel="preconnect" href="https://luzfija.goatcounter.com">
   <link rel="alternate" type="text/plain" title="LuzFija.es - LLM reference" href="https://luzfija.es/llms.txt">
   <link rel="alternate" type="text/plain" title="LuzFija.es - Extended LLM reference" href="https://luzfija.es/llms-full.txt">
-  <link rel="stylesheet" href="/fonts.css?v=20261213-093307">
-  <link rel="stylesheet" href="/styles.css?v=20261213-093307">
-  <link rel="stylesheet" href="/pro.css?v=20261213-093307">
-  <link rel="stylesheet" href="/estadisticas/estadisticas.css?v=20261213-093307">
-  <link rel="stylesheet" href="/estadisticas/estadisticas-mejorado.css?v=20261213-093307">
+  <link rel="stylesheet" href="/fonts.css?v=20261213-094941">
+  <link rel="stylesheet" href="/styles.css?v=20261213-094941">
+  <link rel="stylesheet" href="/pro.css?v=20261213-094941">
+  <link rel="stylesheet" href="/estadisticas/estadisticas.css?v=20261213-094941">
+  <link rel="stylesheet" href="/estadisticas/estadisticas-mejorado.css?v=20261213-094941">
 </head>
 
 <body>
@@ -314,9 +314,9 @@
     <!-- 3.5) CSV EXCEDENTES -->
     <section id="csv-excedentes" class="obs-section" hidden>
       <div class="obs-section__head">
-        <h2>Tu CSV de excedentes</h2>
+        <h2>Tus excedentes horarios</h2>
         <p class="muted">
-          Sube tu CSV/XLSX con excedentes horarios y calcula cuánto te habrían compensado (mes a mes y total anual).
+          Sube un CSV o Excel con tus excedentes y consulta la compensación estimada por mes y en total.
         </p>
       </div>
 
@@ -331,19 +331,19 @@
           <div class="csv-kpis" id="csvExcedentesKpis" hidden>
             <div class="csv-recalculating muted" id="csvRecalculating" role="status" aria-atomic="true"></div>
             <div class="csv-kpi">
-              <div class="csv-kpi__label">Excedentes anuales</div>
+              <div class="csv-kpi__label">Excedentes</div>
               <div class="csv-kpi__value" id="csvTotalKwh">—</div>
-              <div class="csv-kpi__sub">Vertidos</div>
+              <div class="csv-kpi__sub" id="csvFilePeriod"></div>
             </div>
             <div class="csv-kpi">
-              <div class="csv-kpi__label">Compensación anual</div>
+              <div class="csv-kpi__label">Compensación</div>
               <div class="csv-kpi__value" id="csvTotalEur">—</div>
-              <div class="csv-kpi__sub">Estimados</div>
+              <div class="csv-kpi__sub">Estimación del archivo</div>
             </div>
             <div class="csv-kpi">
-              <div class="csv-kpi__label">Precio medio efectivo</div>
+              <div class="csv-kpi__label">Precio medio</div>
               <div class="csv-kpi__value" id="csvAvgEurKwh">—</div>
-              <div class="csv-kpi__sub">Media anual</div>
+              <div class="csv-kpi__sub">Por kWh valorado</div>
             </div>
             <div class="csv-kpi">
               <div class="csv-kpi__label">Mejor mes</div>
@@ -530,17 +530,17 @@
     </main>
   </div>
 
-  <script src="/js/tracking.js?v=20261213-093307"></script>
-  <script src="/js/lf-sw-update.js?v=20261213-093307" defer></script>
-  <script src="/js/shell-lite.js?v=20261213-093307" defer></script>
-  <script src="/vendor/chartjs/chart.umd.js?v=20261213-093307"></script>
-  <script src="/js/lf-config.js?v=20261213-093307"></script>
-  <script src="/js/lf-csv-utils.js?v=20261213-093307"></script>
-  <script src="/js/lf-csv-report.js?v=20261213-093307"></script>
-  <script src="/js/lf-surplus-prices.js?v=20261213-093307"></script>
-  <script src="/js/pvpc-stats-engine.js?v=20261213-093307"></script>
-  <script src="/js/pvpc-stats-csv.js?v=20261213-093307"></script>
-  <script src="/js/pvpc-stats-ui.js?v=20261213-093307"></script>
+  <script src="/js/tracking.js?v=20261213-094941"></script>
+  <script src="/js/lf-sw-update.js?v=20261213-094941" defer></script>
+  <script src="/js/shell-lite.js?v=20261213-094941" defer></script>
+  <script src="/vendor/chartjs/chart.umd.js?v=20261213-094941"></script>
+  <script src="/js/lf-config.js?v=20261213-094941"></script>
+  <script src="/js/lf-csv-utils.js?v=20261213-094941"></script>
+  <script src="/js/lf-csv-report.js?v=20261213-094941"></script>
+  <script src="/js/lf-surplus-prices.js?v=20261213-094941"></script>
+  <script src="/js/pvpc-stats-engine.js?v=20261213-094941"></script>
+  <script src="/js/pvpc-stats-csv.js?v=20261213-094941"></script>
+  <script src="/js/pvpc-stats-ui.js?v=20261213-094941"></script>
 
   <script type="application/ld+json">
   {

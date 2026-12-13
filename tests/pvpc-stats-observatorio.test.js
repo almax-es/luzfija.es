@@ -186,6 +186,30 @@ describe('Observatorio: comparación interanual por fechas comunes', () => {
 const csvResult = (totalEur) => ({ totalEur, totalKwh: 20, monthlyRows: [] });
 
 describe('Observatorio: valoración del CSV al seleccionar otra zona', () => {
+  it('muestra el periodo del archivo con las fechas válidas, incluidos los días sin vertido', async () => {
+    const records = [
+      { fecha: new Date(2026, 0, 3), excedente: 0 },
+      { fecha: new Date(2025, 11, 30), excedente: 0 },
+      { fecha: new Date(2026, 0, 1), excedente: 20 }
+    ];
+    const parseCsvOrXlsx = vi.fn()
+      .mockResolvedValueOnce({ records })
+      .mockResolvedValueOnce({ records: [records[2]] });
+    const computeCsvCompensation = vi.fn().mockResolvedValue(csvResult(1.38));
+    const { element, upload } = await openObservatorio({
+      query: '?type=surplus', parseCsvOrXlsx, computeCsvCompensation
+    });
+
+    upload();
+    await vi.waitFor(() => expect(element('csvFilePeriod').textContent).toBe('30/12/2025 – 03/01/2026'));
+    expect(element('csvFilePeriod').closest('.csv-kpi').querySelector('.csv-kpi__label').textContent).toBe('Excedentes');
+    expect(element('csvTotalEur').nextElementSibling.textContent).toBe('Estimación del archivo');
+    expect(element('csvTotalEur').textContent).toBe('1,38 €');
+
+    upload({ name: 'enero.xlsx' });
+    await vi.waitFor(() => expect(element('csvFilePeriod').textContent).toBe('01/01/2026'));
+  });
+
   it('reconoce la energía importada de mayo de 2021 aunque no exista ningún precio', async () => {
     const { element, upload } = await openObservatorio({ query: '?type=surplus', useRealCsv: true });
     const csv = [
