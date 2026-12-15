@@ -2,7 +2,7 @@
   "_meta": {
     "schema": 1,
     "source": "https://sede.cnmc.gob.es/listado/censo/2",
-    "syncedAt": "2026-12-11",
+    "syncedAt": "2026-12-15",
     "count": 957,
     "sourceRows": 960,
     "duplicateCodes": [
@@ -915,7 +915,7 @@
       "website": "https://sinergye.wordpress.com/"
     },
     "R2-1073": {
-      "name": "LUZYGAS IBERIA, S.L.",
+      "name": "LG IBERIA ENERGY, S.L.",
       "phone": "900 333 900",
       "website": "https://luzygasiberia.es/"
     },
