@@ -668,29 +668,6 @@
       "requiereFV": false
     },
     {
-      "nombre": "Iberdrola Online",
-      "cPunta": 0.1549,
-      "cLlano": 0.1549,
-      "cValle": 0.1549,
-      "p1": 0.108192,
-      "p2": 0.108192,
-      "web": "https://www.iberdrola.es/luz/plan-online",
-      "tipo": "1P",
-      "requisitos": "Precio válido para potencia ≤ 10 kW.",
-      "incluyeServiciosAjuste": true,
-      "incluyeFinanciacionBonoSocial": false,
-      "fv": {
-        "exc": 0.03,
-        "tipo": "SIMPLE + BV",
-        "tope": "ENERGIA",
-        "bv": true,
-        "reglaBV": "BV MES ANTERIOR",
-        "precioBV": 3.446281
-      },
-      "requiereFV": false,
-      "potenciaMaxKw": 10.0
-    },
-    {
       "nombre": "Fenie Fijo Energético",
       "cPunta": 0.154926,
       "cLlano": 0.154926,
@@ -845,6 +822,29 @@
       },
       "requiereFV": false,
       "potenciaMinExclusivaKw": 10.0
+    },
+    {
+      "nombre": "Iberdrola Online",
+      "cPunta": 0.1649,
+      "cLlano": 0.1649,
+      "cValle": 0.1649,
+      "p1": 0.112301,
+      "p2": 0.112301,
+      "web": "https://www.iberdrola.es/luz/plan-online",
+      "tipo": "1P",
+      "requisitos": "Precio válido para potencia ≤ 10 kW.",
+      "incluyeServiciosAjuste": true,
+      "incluyeFinanciacionBonoSocial": false,
+      "fv": {
+        "exc": 0.03,
+        "tipo": "SIMPLE + BV",
+        "tope": "ENERGIA",
+        "bv": true,
+        "reglaBV": "BV MES ANTERIOR",
+        "precioBV": 3.446281
+      },
+      "requiereFV": false,
+      "potenciaMaxKw": 10.0
     },
     {
       "nombre": "Imagina Base Sin Horas 8000",
@@ -2666,5 +2666,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2026-12-15T07:46:16.841Z"
+  "updatedAt": "2026-12-16T08:14:56.778Z"
 }

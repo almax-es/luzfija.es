@@ -10,7 +10,7 @@ Para inventario funcional completo de producto (todas las páginas y flujos), ve
 **Ubicación**: `/tarifas.json`
 **Tamaño**: ~73 KB
 **Estructura**: Objeto raíz con aviso `_meta`, array de tarifas en `tarifas` y sello `updatedAt`
-**Última actualización**: 2026-12-15 (`updatedAt`: `2026-12-15T07:46:16.841Z`)
+**Última actualización**: 2026-12-16 (`updatedAt`: `2026-12-16T08:14:56.778Z`)
 **Total tarifas documentadas**: 122
 
 ### Esquema de Estructura
