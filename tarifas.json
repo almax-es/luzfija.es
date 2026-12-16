@@ -801,29 +801,6 @@
       "requiereFV": false
     },
     {
-      "nombre": "Iberdrola Online +10kW",
-      "cPunta": 0.1649,
-      "cLlano": 0.1649,
-      "cValle": 0.1649,
-      "p1": 0.108192,
-      "p2": 0.108192,
-      "web": "https://www.iberdrola.es/luz/plan-online",
-      "tipo": "1P",
-      "requisitos": "Precio válido para potencia > 10 kW. Permanencia de 12 meses.",
-      "incluyeServiciosAjuste": true,
-      "incluyeFinanciacionBonoSocial": false,
-      "fv": {
-        "exc": 0.03,
-        "tipo": "SIMPLE + BV",
-        "tope": "ENERGIA",
-        "bv": true,
-        "reglaBV": "BV MES ANTERIOR",
-        "precioBV": 3.446281
-      },
-      "requiereFV": false,
-      "potenciaMinExclusivaKw": 10.0
-    },
-    {
       "nombre": "Iberdrola Online",
       "cPunta": 0.1649,
       "cLlano": 0.1649,
@@ -977,6 +954,29 @@
         "precioBV": 2.99
       },
       "requiereFV": true
+    },
+    {
+      "nombre": "Iberdrola Online +10kW",
+      "cPunta": 0.1749,
+      "cLlano": 0.1749,
+      "cValle": 0.1749,
+      "p1": 0.112301,
+      "p2": 0.112301,
+      "web": "https://www.iberdrola.es/luz/plan-online",
+      "tipo": "1P",
+      "requisitos": "Precio válido para potencia > 10 kW. Permanencia de 12 meses.",
+      "incluyeServiciosAjuste": true,
+      "incluyeFinanciacionBonoSocial": false,
+      "fv": {
+        "exc": 0.03,
+        "tipo": "SIMPLE + BV",
+        "tope": "ENERGIA",
+        "bv": true,
+        "reglaBV": "BV MES ANTERIOR",
+        "precioBV": 3.446281
+      },
+      "requiereFV": false,
+      "potenciaMinExclusivaKw": 10.0
     },
     {
       "nombre": "Contigo Tarifa Fácil",
@@ -1577,29 +1577,6 @@
       "requiereFV": false
     },
     {
-      "nombre": "Iberdrola Online +10kW 3P",
-      "cPunta": 0.191986,
-      "cLlano": 0.165602,
-      "cValle": 0.15241,
-      "p1": 0.108192,
-      "p2": 0.108192,
-      "web": "https://www.iberdrola.es/luz/plan-online-tres-periodos",
-      "tipo": "3P",
-      "requisitos": "Precio válido para potencia > 10 kW. Permanencia de 12 meses.",
-      "incluyeServiciosAjuste": true,
-      "incluyeFinanciacionBonoSocial": false,
-      "fv": {
-        "exc": 0.03,
-        "tipo": "SIMPLE + BV",
-        "tope": "ENERGIA",
-        "bv": true,
-        "reglaBV": "BV MES ANTERIOR",
-        "precioBV": 3.446281
-      },
-      "requiereFV": false,
-      "potenciaMinExclusivaKw": 10.0
-    },
-    {
       "nombre": "Imagina Noche y Findes 3P",
       "cPunta": 0.195808,
       "cLlano": 0.135127,
@@ -1773,6 +1750,29 @@
         "precioBV": 0.0
       },
       "requiereFV": false
+    },
+    {
+      "nombre": "Iberdrola Online +10kW 3P",
+      "cPunta": 0.203386,
+      "cLlano": 0.175402,
+      "cValle": 0.16141,
+      "p1": 0.112301,
+      "p2": 0.112301,
+      "web": "https://www.iberdrola.es/luz/plan-online-tres-periodos",
+      "tipo": "3P",
+      "requisitos": "Precio válido para potencia > 10 kW. Permanencia de 12 meses.",
+      "incluyeServiciosAjuste": true,
+      "incluyeFinanciacionBonoSocial": false,
+      "fv": {
+        "exc": 0.03,
+        "tipo": "SIMPLE + BV",
+        "tope": "ENERGIA",
+        "bv": true,
+        "reglaBV": "BV MES ANTERIOR",
+        "precioBV": 3.446281
+      },
+      "requiereFV": false,
+      "potenciaMinExclusivaKw": 10.0
     },
     {
       "nombre": "Enersa Confort 3P",
@@ -2666,5 +2666,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2026-12-16T08:14:56.778Z"
+  "updatedAt": "2026-12-16T09:30:51.207Z"
 }
