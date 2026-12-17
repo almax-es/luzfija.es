@@ -46,6 +46,7 @@ Las tarifas con **batería virtual** acumulan los excedentes solares sobrantes (
 ### ✅ Importación de Datos
 
 - **Formatos soportados**: CSV y XLSX/XLS
+- **Meses del archivo**. Si el CSV o Excel contiene varios meses, elige el primero y el último antes de pulsar «Aplicar periodo». Los desplegables muestran los meses con lecturas y su año. La selección inicial abarca todo el archivo. El simulador conserva las lecturas del tramo elegido, exige meses consecutivos y aplica sus reglas de cobertura de excedentes y ajuste de periodos de 13 meses. Los meses parciales usan los días disponibles. Si el tramo carece de datos de vertido y el resto del archivo sí los contiene, el simulador pide elegir otro periodo.
 - **Datadis**: ofrece "Últimos 12 meses" y "Otro periodo" con dos fechas, hasta 365 días, igual que el comparador principal. El rango predeterminado usa los 12 meses naturales completos más recientes; el personalizado se consulta tal cual, sin añadir meses ni mover sus fechas. El simulador agrega y compara los meses recibidos, aunque el periodo elegido no complete un año.
 - **Fuentes compatibles**:
   - e-distribución (formato estándar)
@@ -56,9 +57,9 @@ Las tarifas con **batería virtual** acumulan los excedentes solares sobrantes (
   - Extensión permitida (`.csv`, `.xlsx`, `.xls`); el MIME se trata de forma tolerante porque los navegadores y portales de distribuidoras no lo informan de manera uniforme
   - Validación de rangos (kWh, horas)
   - En la matriz horaria: celda vacía o con marcador conocido se interpreta como 0 kWh conservando la hora; texto, negativo o >10.000 kWh descarta esa hora con aviso; si la mitad o más de las celdas no vacías son inválidas, o no hay ninguna numérica, se rechaza el archivo. Implementación compartida con la home en `lf-csv-utils.js` (`parseHourlyMatrixRows`), que el solar invoca con `computePeriodo:false` porque `bucketizeByMonth` respeta `record.periodo` si viene relleno y al importar todavía no se conoce la zona definitiva.
-  - En CSV/XLSX por filas: una fila con fecha u hora no reconocidas, hora fuera de 1-25, o consumo/excedente no numérico o negativo se descarta con aviso y su recuento (ronda 43, 17/09/2026); una fila sin fecha ni hora (pie de totales) se ignora sin aviso. Si se importa menos de la mitad de las filas con contenido, se rechaza el archivo, y el mensaje nombra la causa si los recuentos la explican. En el simulador los avisos salen en el toast (visible: no hay modal delante); en la home van dentro de la vista previa.
-- **Mes cosido (13 meses, 11/09/2026)**: el simulador exige 12 meses, y un año descargado a mitad
-  de mes (11/09/2025 → 10/09/2026) llega partido en 13. Antes se descartaba el extremo con menos
+  - En CSV/XLSX por filas: una fila con fecha u hora no reconocidas, hora fuera de 1-25, o consumo/excedente no numérico o negativo se descarta con aviso y su recuento (ronda 43, 17/09/2026); una fila sin fecha ni hora (pie de totales) se ignora sin aviso. Si se importa menos de la mitad de las filas con contenido, se rechaza el archivo, y el mensaje nombra la causa si los recuentos la explican. En el simulador los avisos de importación se muestran al aplicar el periodo. La home los muestra dentro de la vista previa.
+- **Mes cosido (13 meses, 11/09/2026)**: un año descargado a mitad de mes
+  (11/09/2025 → 10/09/2026) abarca 13 meses naturales. Antes se descartaba el extremo con menos
   cobertura, lo que tiraba entre 9 y 20 días reales y dejaba el periodo por debajo del año. Ahora
   los dos tramos del mismo mes natural se **cosen en una sola fila mensual**. Reglas:
   - **Manda el tramo reciente**: si un día del mes aparece en los dos años, o no cabe en el mes
@@ -107,6 +108,7 @@ Si una tarifa con compensación parcial también tiene BV, el excedente no aplic
 
 El usuario puede elegir el mes desde el que empieza la simulación de la tarifa. Esto modela el caso real de cambiar de comercializadora con la BV empezando desde el saldo inicial indicado (normalmente 0 €).
 
+- El selector ofrece los meses con datos en la tabla y se activa a partir de dos meses. Si el tramo importado deja fuera el mes de inicio anterior, vuelve a «Orden de la tabla» y la simulación empieza por el primer mes disponible.
 - Los kWh y excedentes de cada mes no cambian.
 - Solo se reordena el ciclo antes de llamar al motor mensual.
 - Ejemplo con 12 meses enero-diciembre y contrato en mayo: `may → jun → jul → ago → sep → oct → nov → dic → ene → feb → mar → abr`.
@@ -492,6 +494,8 @@ Parseo (CSV o XLSX)
 Validación de datos (horas, kWh, fechas)
     ↓
 Periodificación P1/P2/P3 (festivos + horarios)
+    ↓
+Elección de meses si el archivo local abarca varios meses
     ↓
 { ok: true, records: [...], meta: {...} }
 ```
@@ -1250,7 +1254,7 @@ aceptada: el toast permanente de arranque roto ya no se puede seleccionar con el
 **Paso a paso**:
 1. Descarga tu CSV de consumos horarios de la web de tu distribuidora
 2. Si es posible, descarga también la columna de excedentes; si falta, podrás completarla en la tabla manual
-3. Arrastra el CSV al simulador
+3. Pulsa «Elegir archivo», abre el CSV y aplica los meses que quieras comparar
 4. Introduce tus potencias P1/P2
 5. Selecciona tu zona fiscal
 6. Haz clic en "Comparar Tarifas y Ver Ahorro →"

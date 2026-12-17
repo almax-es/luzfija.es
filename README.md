@@ -31,7 +31,7 @@ LuzFija.es es un proyecto `source-available`: el código está publicado para tr
 
 Las versiones anteriores del repositorio pudieron publicarse bajo otros términos. Esta licencia aplica desde la versión que introduce este cambio en adelante, sin revocar permisos concedidos válidamente para versiones previas.
 
-## Estado Actual (2026-12-16)
+## Estado Actual (2026-12-17)
 
 - 39 paginas HTML publicas:
   - 11 en raiz.
@@ -39,9 +39,9 @@ Las versiones anteriores del repositorio pudieron publicarse bajo otros término
   - 26 en `guias/` (indice + 25 guias).
   - 1 en otras rutas de compatibilidad.
 - 45 modulos JavaScript en `js/` (incluye `js/bv/`).
-- 40.593 lineas JS aproximadas.
+- 40.752 lineas JS aproximadas.
 - 122 tarifas en `tarifas.json`.
-- Suite de tests Vitest con 161 archivos y 3187 casos.
+- Suite de tests Vitest con 161 archivos y 3193 casos.
 
 ## Que Incluye La Web (Inventario Completo)
 
@@ -60,7 +60,7 @@ Las versiones anteriores del repositorio pudieron publicarse bajo otros término
 - Extrae datos de factura PDF (texto + QR + OCR opcional).
 - Importa consumos desde CSV/XLSX (incluye clasificacion P1/P2/P3 y soporte formatos distribuidoras).
 - Importacion opcional directa desde la cuenta de Datadis del usuario (navegador -> datadis.es, sin servidor propio): hasta un ano en la home y los 12 ultimos meses completos con excedentes en el simulador solar. Ver `CAPACIDADES-WEB.md` 3.4b.
-- Modal de aplicacion CSV con opcion de aplicar solo consumos o consumos+excedentes.
+- Vista previa CSV/XLSX con selector Desde/Hasta para elegir meses del archivo y aplicar solo consumos o consumos con excedentes.
 - Opcion de comparar PVPC usando precios horarios del periodo importado.
 - Tabla con filtros, ordenacion por columnas, top 5 visual y modal de desglose.
 - Menu de opciones:
@@ -91,7 +91,7 @@ Las versiones anteriores del repositorio pudieron publicarse bajo otros término
 
 - Simulacion mes a mes con datos reales de autoconsumo.
 - Modo hibrido:
-- importas CSV/XLSX,
+- importas CSV/XLSX y puedes elegir un tramo de meses del archivo,
 - se auto-rellena tabla manual mensual,
 - puedes editar y simular escenarios.
 - Ranking del periodo simulado:

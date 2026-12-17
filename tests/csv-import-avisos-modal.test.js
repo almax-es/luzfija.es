@@ -65,6 +65,32 @@ describe('Avisos de la importacion CSV de la home dentro de la vista previa', ()
     expect(window.LF.csvHelpers.buildImportNoticesHTML(['', '  ', null])).toBe('');
   });
 
+  it('permite corregir el orden de los meses sin perder las opciones de la vista previa', async () => {
+    await importar(csv(['ES1;01/05/2026;1;2,000;0', 'ES1;01/06/2026;1;3,000;0']));
+    const desde = document.querySelector('[data-csv-desde]');
+    const hasta = document.querySelector('[data-csv-hasta]');
+    const pvpc = document.getElementById('csvPvpcPeriodo');
+    const aplicar = document.getElementById('btnAplicarCSV');
+    const elegir = (select, value) => {
+      select.value = value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    pvpc.checked = false;
+    elegir(hasta, '2026-05');
+    elegir(desde, '2026-06');
+    expect(aplicar.disabled).toBe(true);
+    expect(desde.getAttribute('aria-invalid')).toBe('true');
+    elegir(hasta, '2026-06');
+    expect(aplicar.disabled).toBe(false);
+    expect(desde.getAttribute('aria-invalid')).toBe('false');
+    expect(pvpc.checked).toBe(false);
+    expect(document.querySelector('.lf-csv-range-status').textContent).toContain('1 de junio de 2026');
+    const resumen = document.querySelector('[data-csv-preview-details]').textContent;
+    expect(resumen).toContain('1 día (CSV)');
+    expect(resumen).toContain('3,00 kWh');
+    document.getElementById('btnCerrarCSVX').click();
+  });
+
   it('escapa el texto: un aviso puede citar una cabecera del archivo', () => {
     const html = window.LF.csvHelpers.buildImportNoticesHTML(['Columna "<img src=x onerror=alert(1)>" ignorada.']);
     const host = document.createElement('div');

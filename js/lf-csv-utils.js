@@ -843,7 +843,9 @@
       warnings,
       hasExcedenteColumn: true,
       hasAutoconsumoColumn: true,
-      isDatadisMonthly: true
+      isDatadisMonthly: true,
+      mesesDeclarados: [...seenMonths],
+      avisoHuecos
     };
   }
 
@@ -1001,7 +1003,9 @@
       warnings,
       hasExcedenteColumn: false,
       hasAutoconsumoColumn: false,
-      isDatadisMonthly: true
+      isDatadisMonthly: true,
+      mesesDeclarados: [...seenMonths],
+      avisoHuecos
     };
   }
 
@@ -3508,7 +3512,7 @@
    * - `otros`: meses ENTEROS sin vertido al principio o en medio.
    * - `sueltas`: celdas vacias del resto. Un 0 explicito es un dato.
    */
-  function analizarVertidoPublicado(coberturaDias) {
+  function analizarVertidoPublicado(coberturaDias, coberturaReferencia = coberturaDias) {
     if (!coberturaDias || typeof coberturaDias !== 'object') return null;
     const dias = Object.keys(coberturaDias).sort();
     if (!dias.length) return null;
@@ -3540,14 +3544,18 @@
     // empieza despues). Un dia entero en blanco o ausente cuenta como no probado.
     const inicioTramo = tramoCola > 0 ? publicados[inicioCola] : null;
     let diasVentana = 0;
-    let referencia = [];
+    let cerosFinal = 0;
     if (inicioTramo) {
       const limite = addDaysYmd(inicioTramo, -VENTANA_REFERENCIA);
-      const desdeVentana = limite > dias[0] ? limite : dias[0];
+      // Al filtrar meses, los días anteriores pueden probar cómo escribe los ceros la
+      // distribuidora. Esa evidencia no añade consumos ni vertidos al periodo elegido.
+      const primerDiaReferencia = coberturaReferencia === coberturaDias ? dias[0] : Object.keys(coberturaReferencia).sort()[0];
+      const desdeVentana = limite > primerDiaReferencia ? limite : primerDiaReferencia;
       diasVentana = Math.round((Date.parse(`${inicioTramo}T00:00:00Z`) - Date.parse(`${desdeVentana}T00:00:00Z`)) / 86400000);
-      referencia = publicados.filter((k) => k >= desdeVentana && k < inicioTramo);
+      for (let k = desdeVentana; k < inicioTramo; k = siguienteDia(k)) {
+        if (coberturaReferencia[k]?.ultimaHoraCero === true) cerosFinal++;
+      }
     }
-    const cerosFinal = referencia.filter((k) => coberturaDias[k].ultimaHoraCero === true).length;
     const escribeCerosNocturnos = tramoCola > 0 && tramoCola <= MAX_DIAS_PARCIALES &&
       cerosFinal >= MIN_REFERENCIA && cerosFinal >= diasVentana * 0.9;
 
@@ -3609,6 +3617,85 @@
     if (idx === -1) return;
     if (sueltas > 0) warnings[idx] = exportEmptyWarning.replace(/^Se encontraron \d+/, `Se encontraron ${sueltas}`);
     else warnings.splice(idx, 1);
+  }
+
+  // Trabaja sobre las fechas civiles ya normalizadas por el parser, incluida la hora final
+  // de las 00:00 y la hora repetida de octubre. Cada selección parte del fichero original.
+  function crearSeleccionMeses(parsed, evaluar) {
+    if (!parsed.records?.length) return null;
+    const mesDe = (r) => ymdLocal(r.fecha).slice(0, 7);
+    const meses = [...new Set(parsed.records.map(mesDe))].sort();
+    if (meses.length < 2) return null;
+
+    const primero = meses[0];
+    const ultimo = meses[meses.length - 1];
+    const cobertura = Object.entries(parsed.exportCoberturaDias || {});
+    const hayVertidoPublicado = cobertura.some(([, dia]) => dia.horas > dia.vacias);
+    const inicial = evaluar(parsed);
+
+    return {
+      meses, inicial,
+      evaluar(desde, hasta) {
+        if (desde > hasta) return { ok: false, error: 'El mes inicial debe ser anterior o igual al mes final.' };
+        if (desde === primero && hasta === ultimo) return inicial;
+        const dentro = (mes) => mes >= desde && mes <= hasta;
+        const records = parsed.records.filter((row) => dentro(mesDe(row)));
+        const dias = cobertura.filter(([fecha]) => dentro(fecha.slice(0, 7)));
+        const warnings = [...(parsed.warnings || [])];
+        // Los meses con una fila incompleta siguen declarados: el aviso de filas que faltan
+        // debe distinguirlos y limitarse a las fechas elegidas.
+        const idxHuecos = warnings.indexOf(parsed.avisoHuecos);
+        if (idxHuecos >= 0 && parsed.mesesDeclarados) {
+          const aviso = avisoMesesSinFila(new Set(parsed.mesesDeclarados.filter(dentro)), hasta);
+          if (aviso) warnings[idxHuecos] = aviso;
+          else warnings.splice(idxHuecos, 1);
+        }
+        const vacias = dias.reduce((total, [, dia]) => total + dia.vacias, 0);
+        const sinVertidoPublicado = hayVertidoPublicado && !dias.some(([, dia]) => dia.horas > dia.vacias);
+        const idxAvisoVertido = warnings.indexOf(parsed.exportEmptyWarning);
+        const celdasSinDato = sinVertidoPublicado ? 0 : vacias;
+        rehacerAvisoVertidoVacio(warnings, parsed.exportEmptyWarning, celdasSinDato);
+        const exportEmptyWarning = idxAvisoVertido >= 0 && celdasSinDato ? warnings[idxAvisoVertido] : null;
+        return evaluar({
+          ...parsed, records, warnings, sinVertidoPublicado, exportEmptyWarning,
+          exportCoberturaDias: parsed.exportCoberturaDias ? Object.fromEntries(dias) : null,
+          exportCoberturaReferencia: parsed.exportCoberturaDias || undefined
+        });
+      }
+    };
+  }
+
+  // Los dos importadores montan estos controles solo al abrir su vista previa.
+  function montarSeleccionMeses(host, seleccion, actualizar) {
+    host.innerHTML = `
+      <fieldset class="lf-csv-range">
+        <legend>Meses del archivo</legend>
+        <div class="lf-csv-range-fields">
+          <label>Desde<select data-csv-desde></select></label>
+          <label>Hasta<select data-csv-hasta></select></label>
+        </div>
+        <p class="lf-csv-range-status" role="status" aria-atomic="true"></p>
+      </fieldset>`;
+    const desde = host.querySelector('[data-csv-desde]');
+    const hasta = host.querySelector('[data-csv-hasta]');
+    const estado = host.querySelector('[role="status"]');
+    for (const mes of seleccion.meses) {
+      const texto = formatMonthYear(mes);
+      const etiqueta = texto.charAt(0).toUpperCase() + texto.slice(1);
+      desde.add(new Option(etiqueta, mes));
+      hasta.add(new Option(etiqueta, mes));
+    }
+    hasta.selectedIndex = seleccion.meses.length - 1;
+
+    const mostrar = (resultado) => {
+      const invertido = desde.value > hasta.value;
+      for (const campo of [desde, hasta]) campo.setAttribute('aria-invalid', String(invertido));
+      estado.classList.toggle('is-error', !resultado.ok);
+      const resumen = actualizar(resultado);
+      estado.textContent = resultado.ok ? resumen : resultado.error;
+    };
+    host.addEventListener('change', () => mostrar(seleccion.evaluar(desde.value, hasta.value)));
+    mostrar(seleccion.inicial);
   }
 
   function monthsAgoCutoff(today, months) {
@@ -4243,6 +4330,8 @@
     ymdLocal,
     spanDaysInclusiveFromTimestamps,
     validateCsvSpanFromRecords,
+    crearSeleccionMeses,
+    montarSeleccionMeses,
     monthsAreConsecutive,
     calculateMonthCoverage,
     buildEdgeStitchPlan,

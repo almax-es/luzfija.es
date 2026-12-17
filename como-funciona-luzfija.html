@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8"/>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://luzfija.goatcounter.com; connect-src 'self' https://luzfija.goatcounter.com; form-action 'self';">
-<script src="/js/frame-guard.js?v=20261214-105850"></script>
-<script src="/js/config.js?v=20261214-105850"></script>
-<script src="/js/theme.js?v=20261214-105850"></script>
+<script src="/js/frame-guard.js?v=20261217-064038"></script>
+<script src="/js/config.js?v=20261217-064038"></script>
+<script src="/js/theme.js?v=20261217-064038"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"/>
 <meta name="color-scheme" content="dark light"/>
@@ -62,7 +62,7 @@
   "name": "Qué hace LuzFija.es y cómo funciona",
   "description": "Explicación pública de las herramientas, métodos, datos, independencia y límites de LuzFija.es.",
   "url": "https://luzfija.es/como-funciona-luzfija.html",
-  "dateModified": "2026-11-06",
+  "dateModified": "2026-12-17",
   "inLanguage": "es",
   "isPartOf": {
     "@type": "WebSite",
@@ -168,7 +168,7 @@
 </script>
 
 <link rel="preload" href="/fonts/outfit-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/fonts.css?v=20261214-105850">
+<link rel="stylesheet" href="/fonts.css?v=20261217-064038">
 
 <style>
 :root{--bg:#0B1020;--surface:#141b2e;--card:rgba(255,255,255,.06);--border:rgba(255,255,255,.10);--text:#F7F7FB;--muted:rgba(247,247,251,.72);--accent:#8B5CF6;--accent2:#22C55E;--warn:#F59E0B;--danger:#EF4444;--gradient:linear-gradient(135deg,#8B5CF6,#EC4899,#22C55E);color-scheme:dark}
@@ -327,7 +327,8 @@ html.light-mode{--accent-text:#5B21B6;--ok-text:#166534;--warn-text:#92400E;--da
           <ul class="list">
             <li>El parser CSV/XLSX detecta cabeceras, separadores, formatos ES/US, conversión Wh a kWh y casos de hora 25 por cambio horario.</li>
             <li>Clasifica el consumo por P1, P2 y P3 según calendario y zona.</li>
-            <li>En la home puede cruzar la curva importada con precios PVPC del periodo para una comparación más fiel.</li>
+            <li>Al cargar un CSV o Excel con varios meses, el comparador principal y el simulador solar permiten elegir un tramo con «Desde» y «Hasta». Los desplegables muestran los meses y años con datos en el archivo.</li>
+            <li>Al importar una curva horaria en el comparador principal, la casilla «PVPC con precios del período» permite cruzar las lecturas elegidas con los precios de esas fechas.</li>
             <li>De forma opcional, el consumo horario se puede importar directamente desde tu cuenta de Datadis, sin descargar el CSV: el comparador y el simulador solar permiten elegir fechas hasta un año. En el solar, la opción predeterminada son los 12 últimos meses completos. Tu navegador se conecta con datadis.es sin pasar por ningún servidor de LuzFija.es.</li>
           </ul>
         </div>
@@ -444,6 +445,6 @@ html.light-mode{--accent-text:#5B21B6;--ok-text:#166534;--warn-text:#92400E;--da
     <p>LuzFija.es explica, compara y simula tarifas de luz en España con cálculo local en navegador.</p>
   </div>
 </footer>
-<script src="/js/tracking.js?v=20261214-105850" defer></script>
+<script src="/js/tracking.js?v=20261217-064038" defer></script>
 </body>
 </html>

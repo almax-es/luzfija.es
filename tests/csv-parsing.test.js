@@ -31,6 +31,17 @@ describe('Resumen mensual de i-DE', () => {
       });
   });
 
+  it('aplica un CSV de un solo mes sin abrir el selector ni crear curva horaria', async () => {
+    const texto = `${cabecera}\n2024-02;5,75;5,75;12;13;14`;
+    const archivo = new File([texto], 'consumo_electricidad.csv');
+    const home = await window.LF.procesarCSVConsumos(archivo, true);
+    const solar = await window.BVSim.importFile(archivo, 'Península', true);
+    expect(home).toMatchObject({ ok: true, dias: 29, spanEndYmd: '2024-02-29', totalKwh: '39,00', consumosHorarios: null });
+    expect(solar).toMatchObject({ ok: true, meta: { months: 1, rows: 3, isDatadisMonthly: true } });
+    expect(home.seleccion).toBeUndefined();
+    expect(solar.seleccion).toBeUndefined();
+  });
+
   it('rechaza una cabecera con dos columnas de consumo punta', async () => {
     const texto = `${cabecera};consumo_punta_kWh\n2025-01;5,75;5,75;12;13;14;999`;
     expect(await window.LF.procesarCSVConsumos(new File([texto], 'consumo_electricidad.csv')))
