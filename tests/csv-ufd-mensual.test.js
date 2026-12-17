@@ -77,6 +77,24 @@ describe('UFD mensual: importacion completa con un XLSX real', () => {
     expect(r.meta.hasExcedenteColumn).toBe(false);
     expect(r.records.every((rec) => rec.excedente === 0)).toBe(true);
   });
+
+  it('aplica solo los meses del XLSX elegidos y permite dejar un hueco fuera del tramo solar', async () => {
+    const fichero = ficheroXlsx(MUESTRA.filter((_, indice) => indice !== 3)); // No trae febrero.
+    const home = await window.LF.procesarXLSXConsumos(fichero, true);
+    const solar = await window.BVSim.importFile(fichero, 'Península', true);
+    expect(home.seleccion.meses).toEqual(['2025-11', '2025-12', '2026-01', '2026-03', '2026-04']);
+    const h = home.seleccion.evaluar('2026-01', '2026-03');
+    expect(h).toMatchObject({
+      ok: true, dias: 62, spanDays: 90, totalKwh: '1357,96', consumosHorarios: null,
+      warnings: expect.arrayContaining([expect.stringContaining('Faltan en el fichero: febrero de 2026.')])
+    });
+    expect(solar.seleccion.evaluar('2026-01', '2026-03')).toMatchObject({ ok: false, error: expect.stringContaining('falta al menos un mes') });
+
+    const continuo = home.seleccion.evaluar('2026-03', '2026-04');
+    expect(continuo).toMatchObject({ ok: true, dias: 61, totalKwh: '748,31' });
+    expect(continuo.warnings.join('\n')).not.toContain('Faltan en el fichero');
+    expect(solar.seleccion.evaluar('2026-03', '2026-04')).toMatchObject({ ok: true, meta: { months: 2, rows: 6, isDatadisMonthly: true } });
+  });
 });
 
 describe('UFD mensual: parser', () => {

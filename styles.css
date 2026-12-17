@@ -1814,6 +1814,116 @@ body.lf-share-open { overflow: hidden; }
   overflow-anchor: none;
 }
 
+/* Leer un CSV/XLSX puede durar más que la ventana de entrada reciente del CLS. */
+#btnSubirCSV[aria-busy="true"] { position: relative; }
+#btnSubirCSV[aria-busy="true"] > * { opacity: 0; transition-property: none !important; }
+#btnSubirCSV[aria-busy="true"]::before {
+  content: '⏳' / '';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.modal-content.lf-csv-preview {
+  block-size: min(760px, calc(100dvh - 24px));
+  max-block-size: calc(100dvh - 24px);
+  padding: clamp(12px, 4vw, 24px);
+  box-sizing: border-box;
+}
+.lf-csv-preview-scroll { display: contents; }
+.lf-csv-preview .lf-csv-preview-scroll {
+  display: block;
+  flex: 1;
+  min-block-size: 0;
+  overflow: auto;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.lf-csv-preview-scroll > [data-csv-range-host]:empty { display: none; }
+.lf-csv-preview-scroll > [data-csv-preview-details] { display: contents; }
+.lf-csv-preview .lf-csv-preview-actions {
+  flex: none;
+}
+.lf-csv-preview-actions .btn { justify-content: center; }
+.lf-csv-range {
+  min-inline-size: 0;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  background: var(--card);
+}
+.lf-csv-range legend {
+  padding: 0 6px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 800;
+}
+.lf-csv-range-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 112px), 1fr));
+  gap: 8px;
+}
+.lf-csv-range-fields label {
+  display: grid;
+  overflow: visible;
+  min-inline-size: 0;
+}
+.lf-csv-range-fields select {
+  inline-size: 100%;
+  min-block-size: 44px;
+  margin: 0;
+  padding-inline: 8px 4px;
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  background: var(--bg1);
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+}
+.lf-csv-range-fields select:focus-visible { outline: 2px solid var(--accent-text); }
+.lf-csv-range-fields select[aria-invalid="true"] { border-color: var(--danger-text); }
+.lf-csv-range-status {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: pre-line;
+}
+.lf-csv-range-status.is-error { color: var(--danger-text); }
+
+.lf-csv-period-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  inline-size: min(460px, calc(100% - 24px));
+  max-block-size: calc(100dvh - 24px);
+  padding: clamp(12px, 4vw, 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  background: var(--bg1);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+.lf-csv-period-dialog::backdrop { background: rgba(0,0,0,.65); }
+.lf-csv-period-dialog h2 { margin: 0 0 16px; font-size: 20px; }
+.lf-csv-period-dialog .lf-csv-range-status { min-block-size: 2.8em; }
+.lf-csv-period-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 8px; }
+.lf-csv-period-actions .btn {
+  inline-size: 100%;
+  justify-content: center;
+  padding: 8px;
+  font-size: 14px;
+  line-height: 1.2;
+  text-align: center;
+}
+
 /* El diálogo de compartir de la home replica la jerarquía visual del solar:
    título acentuado, texto introductorio respirado y una tarjeta autocontenida. */
 .share-config-modal { background: rgba(0, 0, 0, 0.7); }

@@ -154,6 +154,7 @@ Published on https://luzfija.es/ and fetchable directly:
 ### C) CSV/XLSX import in main comparator
 
 - Accepts CSV and Excel (`.csv`, `.xlsx`, `.xls`).
+- The import preview can limit the comparison to a contiguous range of months found in the file. The menu shows each available month and year, and the preview shows the dates with readings in that range.
 - Robust parser handles:
 - header detection,
 - separator detection,
@@ -164,7 +165,7 @@ Published on https://luzfija.es/ and fetchable directly:
 - Computes billing days and period totals from hourly curves.
 - Can auto-fill solar surplus fields.
 - CSV apply modal can apply only consumption or consumption+surplus.
-- Includes a toggle to use PVPC prices from the imported dates. With the toggle off, the comparator averages the latest closed days using the billing-days field.
+- Includes a toggle to use PVPC prices from the selected dates. With the toggle off, the comparator averages the latest closed days using the billing-days field.
 
 ### D) PVPC observatory (`/estadisticas/`)
 
@@ -192,7 +193,7 @@ Published on https://luzfija.es/ and fetchable directly:
 - Ranking uses paid cost for the simulated period first, then final BV balance as tie-break; it is annual only with 12 reasonably complete months.
 - Shows secondary net cost for BV tariffs when final BV balance remains (paid cost minus final balance), without reordering the ranking.
 - Hybrid mode:
-- import real data,
+- import real data and, for CSV/XLSX files spanning several months, choose a consecutive range from the months and years in the file,
 - then edit monthly manual grid for what-if planning.
 - Ranking and output:
 - annual paid total,
@@ -208,7 +209,7 @@ Published on https://luzfija.es/ and fetchable directly:
 
 ## Data model and updates
 
-- `tarifas.json`: commercial tariffs dataset (122 tariffs; dataset updated 2026-12-13).
+- `tarifas.json`: commercial tariffs dataset (122 tariffs; dataset updated 2026-12-17).
 - `/data/pvpc/`: official hourly PVPC dataset (REE/ESIOS indicator 1001).
 - `/data/surplus/`: official hourly surplus dataset (REE/ESIOS indicator 1739).
 - `/data/ssaa/`: official monthly system-adjustment cost dataset (REE/ESIOS indicator 10328), applied when a tariff price does not already include those services.

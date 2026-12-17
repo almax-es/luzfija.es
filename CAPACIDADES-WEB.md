@@ -232,6 +232,7 @@ limites de entrada derivan de ese ambito y estan centralizados en `js/lf-config.
   venir desordenados. Los huecos se avisan y los duplicados se rechazan. Las columnas de
   potencia del archivo de i-DE no rellenan la potencia contratada. Los resúmenes no permiten
   usar el PVPC horario ni valorar excedentes en el observatorio.
+- En los resúmenes mensuales, elegir Desde/Hasta conserva los totales y días naturales de los meses elegidos. El aviso de meses sin fila se limita a ese tramo. Si solo hay un mes válido, se aplica directamente al confirmar la vista previa, sin desplegables de meses.
 - Matriz horaria `Fecha` + `H01..H24` implementada una sola vez y compartida con el
   simulador solar. Politica de celdas: vacia o marcador conocido -> 0 con aviso
   (conserva la hora); texto, negativo o >10.000 kWh -> se descarta esa hora con
@@ -268,6 +269,7 @@ limites de entrada derivan de ese ambito y estan centralizados en `js/lf-config.
 - Puede activar solar y cargar excedentes.
 - Muestra warnings de calidad de datos.
 - Modal de aplicacion con control explicito:
+- Desde/Hasta al importar CSV/XLSX con varios meses. Los desplegables muestran los meses y años con datos en el archivo y, por defecto, abarcan el archivo completo. El recorte por meses naturales se aplica antes de calcular los días con lecturas, los kWh, los excedentes y la curva para PVPC. La vista previa muestra las fechas con datos. Si el tramo supera el límite o los meses están invertidos, pide corregir la selección antes de aplicar.
 - Aplicar solo consumos o consumos+excedentes.
 - Activar/desactivar PVPC con precios horarios del periodo importado.
 - El cruce PVPC conserva el calculo horario cuando la cobertura ausente es residual (maximo 10% de horas y 10% de kWh) y estima solo esos huecos con su media P1/P2/P3.
@@ -499,6 +501,7 @@ limites de entrada derivan de ese ambito y estan centralizados en `js/lf-config.
 - Tabla manual mensual (12 meses) siempre disponible.
 - Modo hibrido:
 - Importa CSV.
+- Si el archivo trae varios meses, permite elegir Desde/Hasta antes de rellenar la tabla. El tramo elegido debe ser continuo y sigue las reglas habituales de cobertura de excedentes y ajuste de 13 a 12 meses. Si los únicos datos de vertido quedan fuera del tramo, pide elegir otro periodo.
 - Rellena tabla manual por mes.
 - Permite editar manualmente y simular escenarios futuros.
 
@@ -619,7 +622,7 @@ limites de entrada derivan de ese ambito y estan centralizados en `js/lf-config.
 
 - Stack: HTML + CSS + Vanilla JS modular.
 - Modulos JS: 45 (`js/*.{js,mjs}` + `js/bv/*.js`).
-- Lineas JS aproximadas: 40.593.
+- Lineas JS aproximadas: 40.752.
 - Sitio estatico en GitHub Pages.
 - Datasets versionados en repo:
 - `tarifas.json` (122 tarifas).
@@ -721,7 +724,7 @@ limites de entrada derivan de ese ambito y estan centralizados en `js/lf-config.
 
 - Suite Vitest/JSDOM.
 - 161 archivos de test (`tests/*.test.js`).
-- 3187 casos `it()/test()` en la ultima ejecucion completa verificada.
+- 3193 casos `it()/test()` en la ultima ejecucion completa verificada.
 - ESLint (`eslint.config.mjs`, reglas de deteccion de bugs sin estilo) sobre `js/`; se ejecuta en CI antes de los tests.
 - Cobertura de:
 - Calculo fiscal y de energia.

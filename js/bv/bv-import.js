@@ -225,7 +225,7 @@ window.BVSim = window.BVSim || {};
       warnings[iColumnaVacia] = `${AVISO_VERTIDO_COLUMNA_VACIA} Si sabes cuántos kWh vertiste cada mes, puedes introducirlos a mano en la tabla mensual.`;
     }
     if (typeof analizarVertidoPublicado !== 'function') return records;
-    const an = analizarVertidoPublicado(parsed && parsed.exportCoberturaDias);
+    const an = analizarVertidoPublicado(parsed.exportCoberturaDias, parsed.exportCoberturaReferencia);
     if (!an || (!an.finales && !an.otros.length)) return records;
     rehacerAvisoVertidoVacio(warnings, parsed.exportEmptyWarning, an.sueltas);
 
@@ -258,14 +258,96 @@ window.BVSim = window.BVSim || {};
     return resultado;
   }
 
+  function prepararPeriodoSolar(parsed) {
+    if (parsed.sinVertidoPublicado) {
+      return {
+        ok: false,
+        error: 'El archivo no trae datos de excedentes en los meses elegidos, aunque sí en otras fechas. Elige otro periodo para poder valorar la energía vertida.'
+      };
+    }
+    const warnings = Array.isArray(parsed.warnings) ? parsed.warnings.slice() : [];
+    // Antes de validar el periodo: un tramo final descartado aqui no debe contar para el cosido
+    // de 13 meses ni para el descarte por cobertura.
+    const records = revisarVertidoPublicado(parsed, parsed.records, warnings);
+    let filteredRecords = records;
+    let stitchPlan = null;
+    if (typeof validateCsvSpanFromRecords === 'function') {
+      // Comparador solar: acepta hasta 12 meses; si llegan 13, cose los dos extremos.
+      const spanCheck = validateCsvSpanFromRecords(records, {
+        maxDays: 370,
+        requireExactly12Months: true,  // ← Modo solar: máximo 13 meses, ajuste a 12 si procede
+        coverageThreshold: 80,         // ← 80% mínimo de cobertura por mes
+        isDatadisMonthly: parsed.isDatadisMonthly || false
+      });
+
+      if (!spanCheck.ok) {
+        return { ok: false, error: spanCheck.error };
+      }
+
+      // Cosido de los dos tramos del mismo mes natural (año que empieza a mitad de mes).
+      // El recorte se aplica aqui, sobre los registros horarios, porque este mismo array
+      // alimenta la traza que valora los excedentes indexados hora a hora: recortar solo al
+      // agregar por mes dejaria la traza con dias duplicados.
+      if (spanCheck.stitch && typeof applyEdgeStitchPlan === 'function') {
+        const stitched = applyEdgeStitchPlan(records, spanCheck.stitch);
+        if (!Array.isArray(stitched) || stitched.length === 0) {
+          return {
+            ok: false,
+            error: 'Tras componer el mes partido en dos tramos, no quedan registros válidos para procesar.'
+          };
+        }
+        filteredRecords = stitched;
+        stitchPlan = spanCheck.stitch;
+        if (spanCheck.warning) warnings.push(spanCheck.warning);
+      }
+
+      // Aplicar filtro de meses si es necesario
+      if (Array.isArray(spanCheck.monthsToDrop) && spanCheck.monthsToDrop.length > 0) {
+        const monthsToDrop = new Set(spanCheck.monthsToDrop);
+        const filtered = records.filter((record) => {
+          const fecha = record && record.fecha;
+          if (!(fecha instanceof Date) || isNaN(fecha.getTime())) return false;
+          return !monthsToDrop.has(ymLocal(fecha));
+        });
+        if (filtered.length === 0) {
+          return {
+            ok: false,
+            error: 'Tras aplicar el recorte a 12 meses, no quedan registros válidos para procesar.'
+          };
+        }
+        filteredRecords = filtered;
+        if (spanCheck.warning) warnings.push(spanCheck.warning);
+      }
+    }
+
+    const meta = buildMeta(filteredRecords, parsed.hasExcedenteColumn, parsed.hasAutoconsumoColumn, parsed.isDatadisMonthly || false);
+    if (stitchPlan) meta.stitch = stitchPlan;
+    if (!meta.isDatadisMonthly && meta.lecturasEstimadas > 0) {
+      const { rows, lecturasReales, lecturasEstimadas } = meta;
+      const sinIndicar = rows - lecturasReales - lecturasEstimadas;
+      const reales = lecturasReales === 1 ? '1 lectura real' : `${lecturasReales} lecturas reales`;
+      const estimadas = lecturasEstimadas === 1 ? '1 estimada' : `${lecturasEstimadas} estimadas`;
+      const resumen = sinIndicar ? `${reales}, ${estimadas} y ${sinIndicar} sin indicar` : `${reales} y ${estimadas}`;
+      warnings.push(`Consumo horario: ${resumen}. La simulación incluye las estimaciones.`);
+    }
+
+    return {
+      ok: true,
+      records: filteredRecords,
+      meta,
+      warnings
+    };
+  }
+
   // ===== INTERFAZ PÚBLICA =====
   /**
    * Importa archivo CSV/XLSX con datos de consumo.
    * @param {File} file - Archivo a importar
    * @param {string} zona - Zona CNMC ('Península'|'Canarias'|'CeutaMelilla'). Opcional.
+   * @param {boolean} elegirMeses - Prepara una vista previa para elegir el periodo.
    * @returns {Promise<Object>} {ok, records, warnings, error}
    */
-  window.BVSim.importFile = async function (file, zona = null) {
+  window.BVSim.importFile = async function (file, zona = null, elegirMeses = false) {
     if (!file) {
       return { ok: false, error: 'No se ha seleccionado ningún archivo.' };
     }
@@ -315,7 +397,7 @@ window.BVSim = window.BVSim || {};
         parsed = await parseXLSXConsumos(buffer, zona);
       }
 
-      let records = Array.isArray(parsed.records) ? parsed.records : [];
+      const records = Array.isArray(parsed.records) ? parsed.records : [];
       if (records.length === 0) {
         const message = buildImportError
           ? buildImportError('El archivo no contiene datos de consumo válidos o reconocibles.').message
@@ -323,79 +405,8 @@ window.BVSim = window.BVSim || {};
         return { ok: false, error: message };
       }
 
-      const warnings = Array.isArray(parsed.warnings) ? parsed.warnings.slice() : [];
-      // Antes de validar el periodo: un tramo final descartado aqui no debe contar para el cosido
-      // de 13 meses ni para el descarte por cobertura.
-      records = revisarVertidoPublicado(parsed, records, warnings);
-      parsed.records = records;
-      let stitchPlan = null;
-      if (typeof validateCsvSpanFromRecords === 'function') {
-        // Comparador solar: acepta hasta 12 meses; si llegan 13, cose los dos extremos.
-        const spanCheck = validateCsvSpanFromRecords(records, {
-          maxDays: 370,
-          requireExactly12Months: true,  // ← Modo solar: máximo 13 meses, ajuste a 12 si procede
-          coverageThreshold: 80,         // ← 80% mínimo de cobertura por mes
-          isDatadisMonthly: parsed.isDatadisMonthly || false
-        });
-
-        if (!spanCheck.ok) {
-          return { ok: false, error: spanCheck.error };
-        }
-
-        // Cosido de los dos tramos del mismo mes natural (año que empieza a mitad de mes).
-        // El recorte se aplica aqui, sobre los registros horarios, porque este mismo array
-        // alimenta la traza que valora los excedentes indexados hora a hora: recortar solo al
-        // agregar por mes dejaria la traza con dias duplicados.
-        if (spanCheck.stitch && typeof applyEdgeStitchPlan === 'function') {
-          const stitched = applyEdgeStitchPlan(records, spanCheck.stitch);
-          if (!Array.isArray(stitched) || stitched.length === 0) {
-            return {
-              ok: false,
-              error: 'Tras componer el mes partido en dos tramos, no quedan registros válidos para procesar.'
-            };
-          }
-          parsed.records = stitched;
-          stitchPlan = spanCheck.stitch;
-          if (spanCheck.warning) warnings.push(spanCheck.warning);
-        }
-
-        // Aplicar filtro de meses si es necesario
-        if (Array.isArray(spanCheck.monthsToDrop) && spanCheck.monthsToDrop.length > 0) {
-          const monthsToDrop = new Set(spanCheck.monthsToDrop);
-          const filtered = records.filter((record) => {
-            const fecha = record && record.fecha;
-            if (!(fecha instanceof Date) || isNaN(fecha.getTime())) return false;
-            return !monthsToDrop.has(ymLocal(fecha));
-          });
-          if (filtered.length === 0) {
-            return {
-              ok: false,
-              error: 'Tras aplicar el recorte a 12 meses, no quedan registros válidos para procesar.'
-            };
-          }
-          parsed.records = filtered;
-          if (spanCheck.warning) warnings.push(spanCheck.warning);
-        }
-      }
-
-      const filteredRecords = Array.isArray(parsed.records) ? parsed.records : [];
-      const meta = buildMeta(filteredRecords, parsed.hasExcedenteColumn, parsed.hasAutoconsumoColumn, parsed.isDatadisMonthly || false);
-      if (stitchPlan) meta.stitch = stitchPlan;
-      if (!meta.isDatadisMonthly && meta.lecturasEstimadas > 0) {
-        const { rows, lecturasReales, lecturasEstimadas } = meta;
-        const sinIndicar = rows - lecturasReales - lecturasEstimadas;
-        const reales = lecturasReales === 1 ? '1 lectura real' : `${lecturasReales} lecturas reales`;
-        const estimadas = lecturasEstimadas === 1 ? '1 estimada' : `${lecturasEstimadas} estimadas`;
-        const resumen = sinIndicar ? `${reales}, ${estimadas} y ${sinIndicar} sin indicar` : `${reales} y ${estimadas}`;
-        warnings.push(`Consumo horario: ${resumen}. La simulación incluye las estimaciones.`);
-      }
-
-      return {
-        ok: true,
-        records: filteredRecords,
-        meta,
-        warnings
-      };
+      const seleccion = elegirMeses && window.LF.csvUtils?.crearSeleccionMeses?.(parsed, prepararPeriodoSolar);
+      return seleccion ? { ...seleccion.inicial, seleccion } : prepararPeriodoSolar(parsed);
     } catch (error) {
       console.error('Error importando fichero:', error);
       return {

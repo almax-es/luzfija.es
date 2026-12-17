@@ -254,7 +254,7 @@
     const warnings = Array.isArray(parsed?.warnings) ? parsed.warnings.slice() : [];
     const { analizarVertidoPublicado, rehacerAvisoVertidoVacio, listaMesesTexto, rangoFechasTexto } = window.LF.csvUtils || {};
     if (typeof analizarVertidoPublicado !== 'function') return warnings;
-    const an = analizarVertidoPublicado(parsed.exportCoberturaDias);
+    const an = analizarVertidoPublicado(parsed.exportCoberturaDias, parsed.exportCoberturaReferencia);
     if (!an || (!an.finales && !an.otros.length)) return warnings;
     rehacerAvisoVertidoVacio(warnings, parsed.exportEmptyWarning, an.sueltas);
     if (an.finales) {
@@ -455,135 +455,74 @@
     };
   }
 
-  async function procesarCSVConsumos(file) {
-    const sizeError = fileSizeLimitResult(file);
-    if (sizeError) return sizeError;
-    return new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const content = e.target.result;
-          const parsed = parseCSVConsumos(content);
-          let consumos = parsed.records || [];
-          if (consumos.length === 0) {
-            resolve({
-              ok: false,
-              error: (buildImportError ? buildImportError('No se encontraron datos válidos en el CSV.') : new Error('No se encontraron datos válidos en el CSV.')).message
-            });
-            return;
-          }
+  function resumirImportacion(parsed, formato) {
+    if (!parsed.records?.length) {
+      const texto = formato === 'CSV' ? 'No se encontraron datos válidos en el CSV.' : 'No se encontraron datos válidos en el Excel.';
+      return { ok: false, error: (buildImportError ? buildImportError(texto) : new Error(texto)).message };
+    }
 
-          const spanResult = applySpanValidation(consumos, avisarVertidoPublicado(parsed), {
-            isDatadisMonthly: parsed.isDatadisMonthly || false
-          });
-          if (!spanResult.ok) {
-            resolve({ ok: false, error: spanResult.error });
-            return;
-          }
-          consumos = spanResult.consumos;
+    const warnings = avisarVertidoPublicado(parsed);
+    if (parsed.sinVertidoPublicado) {
+      warnings.push('Los meses elegidos no traen ningún dato de excedentes, aunque sí aparece en otras fechas del archivo. La comparativa de este tramo no incluye su compensación.');
+    }
+    const spanResult = applySpanValidation(parsed.records, warnings, { isDatadisMonthly: parsed.isDatadisMonthly });
+    if (!spanResult.ok) return spanResult;
+    const consumos = spanResult.consumos;
+    const resultado = clasificarConsumosPorPeriodo(consumos);
 
-          const resultado = clasificarConsumosPorPeriodo(consumos);
-          if (!resultado.ok) {
-            resolve(resultado);
-            return;
-          }
+    resultado.formato = formato;
+    resultado.spanDays = spanResult.span?.spanDays || resultado.dias;
+    resultado.spanStartYmd = spanResult.span?.startYmd || '';
+    resultado.spanEndYmd = spanResult.span?.endYmd || '';
+    resultado.consumosHorarios = consumos;
+    resultado.warnings = spanResult.warnings;
 
-          resultado.formato = 'CSV';
-          resultado.spanDays = spanResult.span?.spanDays || resultado.dias;
-          resultado.spanStartYmd = spanResult.span?.startYmd || '';
-          resultado.spanEndYmd = spanResult.span?.endYmd || '';
-
-          if (parsed.isDatadisMonthly) {
-            // Registros sintéticos: todos en día 1 de cada mes → diasUnicos.size = nº meses.
-            // Recalcular con días reales de cada mes calendario.
-            const monthKeys = new Set(consumos.map(r => ymLocal(r.fecha)));
-            let totalDias = 0;
-            monthKeys.forEach(key => {
-              const [y, m] = key.split('-').map(Number);
-              totalDias += new Date(y, m, 0).getDate();
-            });
-            resultado.dias = totalDias;
-            resultado.consumosHorarios = null; // no hay traza horaria real
-            resultado.isDatadisMonthly = true;
-          } else {
-            // Adjuntar consumos horarios para PVPC por periodo (se guardan globalmente solo al aplicar)
-            resultado.consumosHorarios = consumos;
-          }
-
-          // Los avisos se pintan dentro de la vista previa (buildImportNoticesHTML).
-          resultado.warnings = spanResult.warnings;
-          resolve(resultado);
-        } catch (error) {
-          resolve({ ok: false, error: error?.message || 'Error al procesar el archivo.' });
-        }
-      };
-      reader.onerror = () => resolve({ ok: false, error: 'Error al leer el archivo' });
-      reader.readAsText(file);
-    });
+    if (parsed.isDatadisMonthly) {
+      // Cada registro sintético cae el día 1. Los cargos diarios cuentan el mes completo.
+      const meses = new Set(consumos.map(r => ymLocal(r.fecha)));
+      resultado.dias = [...meses].reduce((dias, key) => {
+        const [year, month] = key.split('-').map(Number);
+        return dias + new Date(year, month, 0).getDate();
+      }, 0);
+      resultado.consumosHorarios = null;
+      resultado.isDatadisMonthly = true;
+    }
+    return resultado;
   }
 
-  async function procesarXLSXConsumos(file) {
+  async function procesarArchivoConsumos(file, formato, elegirMeses) {
     const sizeError = fileSizeLimitResult(file);
     if (sizeError) return sizeError;
     return new Promise((resolve) => {
       const reader = new FileReader();
       reader.onload = async (e) => {
         try {
-          const buffer = e.target.result;
-          const parsed = await parseXLSXConsumos(buffer);
-          let consumos = parsed.records || [];
-          if (consumos.length === 0) {
-            resolve({
-              ok: false,
-              error: (buildImportError ? buildImportError('No se encontraron datos válidos en el Excel.') : new Error('No se encontraron datos válidos en el Excel.')).message
-            });
-            return;
-          }
-
-          const spanResult = applySpanValidation(consumos, avisarVertidoPublicado(parsed), {
-            isDatadisMonthly: parsed.isDatadisMonthly || false
-          });
-          if (!spanResult.ok) {
-            resolve({ ok: false, error: spanResult.error });
-            return;
-          }
-          consumos = spanResult.consumos;
-
-          const resultado = clasificarConsumosPorPeriodo(consumos);
-          if (!resultado.ok) {
-            resolve(resultado);
-            return;
-          }
-
-          resultado.formato = 'XLSX';
-          resultado.spanDays = spanResult.span?.spanDays || resultado.dias;
-          resultado.spanStartYmd = spanResult.span?.startYmd || '';
-          resultado.spanEndYmd = spanResult.span?.endYmd || '';
-
-          if (parsed.isDatadisMonthly) {
-            const monthKeys = new Set(consumos.map(r => ymLocal(r.fecha)));
-            let totalDias = 0;
-            monthKeys.forEach(key => {
-              const [y, m] = key.split('-').map(Number);
-              totalDias += new Date(y, m, 0).getDate();
-            });
-            resultado.dias = totalDias;
-            resultado.consumosHorarios = null;
-            resultado.isDatadisMonthly = true;
-          } else {
-            resultado.consumosHorarios = consumos;
-          }
-
-          // Los avisos se pintan dentro de la vista previa (buildImportNoticesHTML).
-          resultado.warnings = spanResult.warnings;
-          resolve(resultado);
+          const parsed = formato === 'CSV'
+            ? parseCSVConsumos(e.target.result)
+            : await parseXLSXConsumos(e.target.result);
+          const evaluar = (datos) => resumirImportacion(datos, formato);
+          const seleccion = elegirMeses && window.LF.csvUtils?.crearSeleccionMeses?.(parsed, evaluar);
+          resolve(seleccion
+            ? { ...seleccion.inicial, seleccion, isDatadisMonthly: parsed.isDatadisMonthly }
+            : evaluar(parsed));
         } catch (error) {
           resolve({ ok: false, error: error?.message || 'Error al procesar el archivo.' });
         }
       };
-      reader.onerror = () => resolve({ ok: false, error: 'Error al leer el archivo Excel' });
-      reader.readAsArrayBuffer(file);
+      reader.onerror = () => resolve({
+        ok: false, error: formato === 'CSV' ? 'Error al leer el archivo' : 'Error al leer el archivo Excel'
+      });
+      if (formato === 'CSV') reader.readAsText(file);
+      else reader.readAsArrayBuffer(file);
     });
+  }
+
+  function procesarCSVConsumos(file, elegirMeses = false) {
+    return procesarArchivoConsumos(file, 'CSV', elegirMeses);
+  }
+
+  function procesarXLSXConsumos(file, elegirMeses = false) {
+    return procesarArchivoConsumos(file, 'XLSX', elegirMeses);
   }
 
   // ===== MODAL PREVIEW =====
@@ -609,13 +548,92 @@
   // abiertos se pisan el foco, el bloqueo de scroll y el estado que cada uno aplica.
   let cancelarPreviewAbierta = null;
 
-  function mostrarPreviewCSV(resultado) {
+  function resumenVistaPrevia(resultado, isLightMode) {
+    const discontinuityMessage = buildCoverageDiscontinuityMessage(resultado);
+    const discontinuityHTML = discontinuityMessage
+      ? `<div id="csvDiscontinuityNotice" role="note" style="margin-bottom:16px; padding:12px 14px; border:1px solid var(--warn); border-radius:10px; background:rgba(245,158,11,.10); color:var(--text); font-size:12px; line-height:1.5;"><strong>⚠️ Cobertura discontinua.</strong> ${window.LF.escapeHtml ? window.LF.escapeHtml(discontinuityMessage) : discontinuityMessage}</div>`
+      : '';
+
+    let excedenteHTML = '';
+    if (resultado.tieneExcedentes) {
+      const excBg = isLightMode ? 'rgba(245, 158, 11, 0.15)' : 'rgba(245, 158, 11, 0.12)';
+      const excBorder = isLightMode ? 'rgba(217, 119, 6, 0.4)' : 'rgba(217, 119, 6, 0.3)';
+      excedenteHTML = `
+        <div style="background: ${excBg}; padding: 16px; border-radius: 12px; margin-top: 16px; border: 1px solid ${excBorder};">
+          <div style="font-size: 13px; font-weight: 900; margin-bottom: 12px; color: var(--text); display: flex; align-items: center; gap: 6px;">
+            ☀️ Excedentes solares detectados
+          </div>
+          <div style="display: grid; gap: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 12px; color: var(--muted2);">Total excedentes</span>
+              <span style="font-size: 14px; font-weight: 700; color: var(--warn-text);">${resultado.totalExcedentes} kWh</span>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border);">
+              <div><div style="font-size: 10px; color: var(--muted2); margin-bottom: 2px;">Punta</div><div style="font-size: 12px; font-weight: 700; color: var(--text);">${resultado.excedentesPunta} kWh</div></div>
+              <div><div style="font-size: 10px; color: var(--muted2); margin-bottom: 2px;">Llano</div><div style="font-size: 12px; font-weight: 700; color: var(--text);">${resultado.excedentesLlano} kWh</div></div>
+              <div><div style="font-size: 10px; color: var(--muted2); margin-bottom: 2px;">Valle</div><div style="font-size: 12px; font-weight: 700; color: var(--text);">${resultado.excedentesValle} kWh</div></div>
+            </div>
+            ${resultado.totalAutoconsumo !== '0,00' ? `
+            <div style="padding-top: 8px; border-top: 1px solid var(--border);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 11px; color: var(--muted2);">Autoconsumo directo</span>
+                <span style="font-size: 13px; font-weight: 600; color: var(--text);">${resultado.totalAutoconsumo} kWh</span>
+              </div>
+            </div>
+            ` : ''}
+          </div>
+          <label style="display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); cursor: pointer;">
+            <input type="checkbox" id="csvAplicarExcedentes" checked style="cursor: pointer; width: 18px; height: 18px;">
+            <span style="font-size: 13px; color: var(--text); font-weight: 600;">☀️ Incluir excedentes en el cálculo</span>
+          </label>
+          <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); line-height: 1.5;">
+            ${resultado.formato === 'Datadis'
+              ? '💡 Para la simulación mes a mes, el <a href="/comparador-tarifas-solares.html" style="color: var(--warn-text); font-weight: 700;">Simulador Solar</a> también importa desde Datadis (tus 12 últimos meses completos). Es la herramienta recomendada para autoconsumo.'
+              : '💡 Con este mismo archivo puedes hacer la simulación mes a mes en el <a href="/comparador-tarifas-solares.html" style="color: var(--warn-text); font-weight: 700;">Simulador Solar</a>, la herramienta recomendada para autoconsumo.'}
+          </div>
+        </div>
+      `;
+    }
+
+    return `
+      ${discontinuityHTML}
+      ${buildImportNoticesHTML(resultado.warnings)}
+      <div style="background: ${isLightMode ? 'rgba(15, 23, 42, 0.06)' : 'rgba(255, 255, 255, 0.06)'}; padding: 16px; border-radius: 12px; margin-bottom: 16px; border: 1px solid var(--border);">
+        <div style="display: grid; gap: 12px;">
+          <div>
+            <div style="font-size: 12px; color: var(--muted); margin-bottom: 4px;">Periodo analizado</div>
+            <div style="font-size: 16px; font-weight: 700; color: var(--text);">${resultado.dias} ${resultado.dias === 1 ? 'día' : 'días'} (${resultado.formato})</div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
+            <div><div style="font-size: 11px; color: var(--muted); margin-bottom: 4px;">Punta</div><div style="font-size: 14px; font-weight: 700; color: var(--text);">${resultado.punta} kWh</div><div style="font-size: 10px; color: var(--muted);">${resultado.porcentajes.punta}%</div></div>
+            <div><div style="font-size: 11px; color: var(--muted); margin-bottom: 4px;">Llano</div><div style="font-size: 14px; font-weight: 700; color: var(--text);">${resultado.llano} kWh</div><div style="font-size: 10px; color: var(--muted);">${resultado.porcentajes.llano}%</div></div>
+            <div><div style="font-size: 11px; color: var(--muted); margin-bottom: 4px;">Valle</div><div style="font-size: 14px; font-weight: 700; color: var(--text);">${resultado.valle} kWh</div><div style="font-size: 10px; color: var(--muted);">${resultado.porcentajes.valle}%</div></div>
+          </div>
+          <div style="padding-top: 12px; border-top: 1px solid var(--border);">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 12px; color: var(--muted);">Total consumo</span>
+              <span style="font-size: 15px; font-weight: 700; color: var(--text);">${resultado.totalKwh} kWh</span>
+            </div>
+          </div>
+          ${(resultado.datosReales + resultado.datosEstimados) > 0 ? `<div style="font-size: 10px; color: var(--muted); padding-top: 8px; border-top: 1px solid var(--border);">
+            ${resultado.datosReales} lecturas reales • ${resultado.datosEstimados} estimadas${(resultado.horasTotales - resultado.datosReales - resultado.datosEstimados) > 0 ? ` • ${resultado.horasTotales - resultado.datosReales - resultado.datosEstimados} sin indicar` : ''}
+          </div>` : ''}
+        </div>
+      </div>
+      ${excedenteHTML}
+    `;
+  }
+
+  function mostrarPreviewCSV(resultado, devolverFoco = document.activeElement) {
     window.LF = window.LF || {};
     if (cancelarPreviewAbierta) cancelarPreviewAbierta();
 
     // ⭐ PVPC PERIODO: con curva horaria real, por defecto usa precios del período importado.
     const __prevPvpcPeriodo = window.LF.pvpcPeriodoCSV === true;
-    const __hasHourlyCurve = Array.isArray(resultado.consumosHorarios) && resultado.consumosHorarios.length > 0;
+    const seleccion = resultado.seleccion;
+    const __hasHourlyCurve = seleccion
+      ? !resultado.isDatadisMonthly
+      : Array.isArray(resultado.consumosHorarios) && resultado.consumosHorarios.length > 0;
     const __pvpcPeriodoDefault = __hasHourlyCurve && !resultado.isDatadisMonthly;
     const __pvpcPeriodoCheckedAttr = __pvpcPeriodoDefault ? 'checked' : '';
 
@@ -628,7 +646,6 @@
     modal.tabIndex = -1;
 
     // Accesibilidad: restaurar foco + focus trap
-    const __csvPrevFocusEl = document.activeElement;
     let __csvFocusTrapCleanup = null;
 
     const __csvFocusableSelector = [
@@ -725,52 +742,7 @@
     const content = document.createElement('div');
     content.className = 'modal-content card';
     content.style.maxWidth = '520px';
-
-    const discontinuityMessage = buildCoverageDiscontinuityMessage(resultado);
-    const discontinuityHTML = discontinuityMessage
-      ? `<div id="csvDiscontinuityNotice" role="note" style="margin-bottom:16px; padding:12px 14px; border:1px solid var(--warn); border-radius:10px; background:rgba(245,158,11,.10); color:var(--text); font-size:12px; line-height:1.5;"><strong>⚠️ Cobertura discontinua.</strong> ${window.LF.escapeHtml ? window.LF.escapeHtml(discontinuityMessage) : discontinuityMessage}</div>`
-      : '';
-
-    let excedenteHTML = '';
-    if (resultado.tieneExcedentes) {
-      const excBg = isLightMode ? 'rgba(245, 158, 11, 0.15)' : 'rgba(245, 158, 11, 0.12)';
-      const excBorder = isLightMode ? 'rgba(217, 119, 6, 0.4)' : 'rgba(217, 119, 6, 0.3)';
-      excedenteHTML = `
-        <div style="background: ${excBg}; padding: 16px; border-radius: 12px; margin-top: 16px; border: 1px solid ${excBorder};">
-          <div style="font-size: 13px; font-weight: 900; margin-bottom: 12px; color: var(--text); display: flex; align-items: center; gap: 6px;">
-            ☀️ Excedentes solares detectados
-          </div>
-          <div style="display: grid; gap: 8px;">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 12px; color: var(--muted2);">Total excedentes</span>
-              <span style="font-size: 14px; font-weight: 700; color: var(--warn-text);">${resultado.totalExcedentes} kWh</span>
-            </div>
-            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border);">
-              <div><div style="font-size: 10px; color: var(--muted2); margin-bottom: 2px;">Punta</div><div style="font-size: 12px; font-weight: 700; color: var(--text);">${resultado.excedentesPunta} kWh</div></div>
-              <div><div style="font-size: 10px; color: var(--muted2); margin-bottom: 2px;">Llano</div><div style="font-size: 12px; font-weight: 700; color: var(--text);">${resultado.excedentesLlano} kWh</div></div>
-              <div><div style="font-size: 10px; color: var(--muted2); margin-bottom: 2px;">Valle</div><div style="font-size: 12px; font-weight: 700; color: var(--text);">${resultado.excedentesValle} kWh</div></div>
-            </div>
-            ${resultado.totalAutoconsumo !== '0,00' ? `
-            <div style="padding-top: 8px; border-top: 1px solid var(--border);">
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <span style="font-size: 11px; color: var(--muted2);">Autoconsumo directo</span>
-                <span style="font-size: 13px; font-weight: 600; color: var(--text);">${resultado.totalAutoconsumo} kWh</span>
-              </div>
-            </div>
-            ` : ''}
-          </div>
-          <label style="display: flex; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); cursor: pointer;">
-            <input type="checkbox" id="csvAplicarExcedentes" checked style="cursor: pointer; width: 18px; height: 18px;">
-            <span style="font-size: 13px; color: var(--text); font-weight: 600;">☀️ Incluir excedentes en el cálculo</span>
-          </label>
-          <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); line-height: 1.5;">
-            ${resultado.formato === 'Datadis'
-              ? '💡 Para la simulación mes a mes, el <a href="/comparador-tarifas-solares.html" style="color: var(--warn-text); font-weight: 700;">Simulador Solar</a> también importa desde Datadis (tus 12 últimos meses completos). Es la herramienta recomendada para autoconsumo.'
-              : '💡 Con este mismo archivo puedes hacer la simulación mes a mes en el <a href="/comparador-tarifas-solares.html" style="color: var(--warn-text); font-weight: 700;">Simulador Solar</a>, la herramienta recomendada para autoconsumo.'}
-          </div>
-        </div>
-      `;
-    }
+    if (seleccion) content.classList.add('lf-csv-preview');
 
     // El titulo reserva el hueco de la X (absoluta, 14 px + 40 px) y se alinea con ella: sin
     // eso la X pisaba el recuadro de avisos. La etiqueta "Hora a hora" puede bajar de linea:
@@ -778,35 +750,14 @@
     content.innerHTML = `
       <button class="modal-x" id="btnCerrarCSVX" type="button" aria-label="Cerrar">✕</button>
       <h3 id="lfCsvPreviewTitle" style="margin: 14px 0 16px 0; padding-right: 52px; min-height: 40px; display: flex; align-items: center; font-size: 18px; font-weight: 900; color: var(--text);">
-        📊 Consumos detectados${resultado.tieneExcedentes ? ' ☀️' : ''}
+        📊 Consumos detectados${!seleccion && resultado.tieneExcedentes ? ' ☀️' : ''}
       </h3>
-      ${discontinuityHTML}
-      ${buildImportNoticesHTML(resultado.warnings)}
-      <div style="background: ${isLightMode ? 'rgba(15, 23, 42, 0.06)' : 'rgba(255, 255, 255, 0.06)'}; padding: 16px; border-radius: 12px; margin-bottom: 16px; border: 1px solid var(--border);">
-        <div style="display: grid; gap: 12px;">
-          <div>
-            <div style="font-size: 12px; color: var(--muted); margin-bottom: 4px;">Periodo analizado</div>
-            <div style="font-size: 16px; font-weight: 700; color: var(--text);">${resultado.dias} días (${resultado.formato})</div>
-          </div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; padding-top: 12px; border-top: 1px solid var(--border);">
-            <div><div style="font-size: 11px; color: var(--muted); margin-bottom: 4px;">Punta</div><div style="font-size: 14px; font-weight: 700; color: var(--text);">${resultado.punta} kWh</div><div style="font-size: 10px; color: var(--muted);">${resultado.porcentajes.punta}%</div></div>
-            <div><div style="font-size: 11px; color: var(--muted); margin-bottom: 4px;">Llano</div><div style="font-size: 14px; font-weight: 700; color: var(--text);">${resultado.llano} kWh</div><div style="font-size: 10px; color: var(--muted);">${resultado.porcentajes.llano}%</div></div>
-            <div><div style="font-size: 11px; color: var(--muted); margin-bottom: 4px;">Valle</div><div style="font-size: 14px; font-weight: 700; color: var(--text);">${resultado.valle} kWh</div><div style="font-size: 10px; color: var(--muted);">${resultado.porcentajes.valle}%</div></div>
-          </div>
-          <div style="padding-top: 12px; border-top: 1px solid var(--border);">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 12px; color: var(--muted);">Total consumo</span>
-              <span style="font-size: 15px; font-weight: 700; color: var(--text);">${resultado.totalKwh} kWh</span>
-            </div>
-          </div>
-          ${(resultado.datosReales + resultado.datosEstimados) > 0 ? `<div style="font-size: 10px; color: var(--muted); padding-top: 8px; border-top: 1px solid var(--border);">
-            ${resultado.datosReales} lecturas reales • ${resultado.datosEstimados} estimadas${(resultado.horasTotales - resultado.datosReales - resultado.datosEstimados) > 0 ? ` • ${resultado.horasTotales - resultado.datosReales - resultado.datosEstimados} sin indicar` : ''}
-          </div>` : ''}
-        </div>
-      </div>
-      ${excedenteHTML}
+      <div class="lf-csv-preview-scroll">
+        <div data-csv-range-host></div>
+        <div data-csv-preview-details>${!seleccion && resultado.ok ? resumenVistaPrevia(resultado, isLightMode) : ''}</div>
 
-      <div style="margin-top: 16px; padding: 14px 16px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; ${resultado.isDatadisMonthly ? 'opacity: 0.5;' : ''}">
+
+      <div data-csv-pvpc-config style="margin-top: 16px; padding: 14px 16px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; ${resultado.isDatadisMonthly ? 'opacity: 0.5;' : ''}">
         <label style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; ${resultado.isDatadisMonthly ? 'cursor: not-allowed;' : 'cursor: pointer;'} user-select: none;">
           <input type="checkbox" id="csvPvpcPeriodo" ${__pvpcPeriodoCheckedAttr} ${resultado.isDatadisMonthly ? 'disabled' : ''} style="${resultado.isDatadisMonthly ? 'cursor: not-allowed;' : 'cursor: pointer;'} width: 18px; height: 18px; accent-color: #6366f1;">
           <span style="font-size: 14px; color: var(--text); font-weight: 600; flex: 1;">📅 PVPC con precios del período</span>
@@ -819,7 +770,8 @@
         </p>
       </div>
 
-      <div style="margin-top: 20px;">
+      </div>
+      <div class="lf-csv-preview-actions" style="margin-top: 20px;">
         <button id="btnAplicarCSV" class="btn primary" type="button" style="width: 100%;"><span id="btnAplicarTexto">✓ Aplicar consumos</span></button>
       </div>
     `;
@@ -844,9 +796,7 @@
       modal.remove();
 
       // Restaurar foco al elemento previo
-      if (__csvPrevFocusEl && __csvPrevFocusEl.focus) {
-        __csvPrevFocusEl.focus();
-      }
+      devolverFoco?.focus?.({ preventScroll: true });
     };
 
     // Cerrar sin aplicar (X/Escape/backdrop) => no cambia el estado PVPC del periodo
@@ -871,18 +821,47 @@
     const btnAplicar = content.querySelector('#btnAplicarCSV');
     const btnAplicarTexto = content.querySelector('#btnAplicarTexto');
 
-    if (resultado.tieneExcedentes) {
-      const checkboxExcedentes = content.querySelector('#csvAplicarExcedentes');
-      if (checkboxExcedentes && btnAplicarTexto) {
-        btnAplicarTexto.textContent = checkboxExcedentes.checked ? '✓ Aplicar con excedentes' : '✓ Aplicar solo consumos';
-        checkboxExcedentes.addEventListener('change', () => {
-          btnAplicarTexto.textContent = checkboxExcedentes.checked ? '✓ Aplicar con excedentes' : '✓ Aplicar solo consumos';
-        });
-      }
+    const resumen = content.querySelector('[data-csv-preview-details]');
+    const pvpcConfig = content.querySelector('[data-csv-pvpc-config]');
+    let incluirExcedentes = true;
+    const actualizarBoton = () => {
+      if (!btnAplicarTexto) return;
+      btnAplicarTexto.textContent = !resultado.tieneExcedentes
+        ? '✓ Aplicar consumos'
+        : incluirExcedentes ? '✓ Aplicar con excedentes' : '✓ Aplicar solo consumos';
+    };
+    resumen?.addEventListener('change', (event) => {
+      if (event.target.id !== 'csvAplicarExcedentes') return;
+      incluirExcedentes = event.target.checked;
+      actualizarBoton();
+    });
+
+    if (seleccion) {
+      const { montarSeleccionMeses, rangoFechasTexto } = window.LF.csvUtils;
+      montarSeleccionMeses(content.querySelector('[data-csv-range-host]'), seleccion, (siguiente) => {
+        btnAplicar.disabled = !siguiente.ok;
+        if (pvpcConfig) pvpcConfig.hidden = !siguiente.ok;
+        resultado = siguiente;
+        if (!siguiente.ok) {
+          resumen.textContent = '';
+          return '';
+        }
+        // El cambio de meses no modifica las opciones elegidas ni los campos de la calculadora.
+        // El selector ya muestra las fechas del tramo. Evitar repetirlas en el aviso técnico.
+        const warnings = siguiente.warnings.filter((aviso) => !aviso.startsWith('✓ CSV procesado:') && !aviso.startsWith('✓ Resumen mensual:'));
+        resumen.innerHTML = resumenVistaPrevia({ ...siguiente, warnings }, isLightMode);
+        const checkbox = resumen.querySelector('#csvAplicarExcedentes');
+        if (checkbox) checkbox.checked = incluirExcedentes;
+        actualizarBoton();
+        return `Datos ${rangoFechasTexto(resultado.spanStartYmd, resultado.spanEndYmd)}.`;
+      });
+    } else {
+      actualizarBoton();
     }
 
     if (btnAplicar) {
       btnAplicar.addEventListener('click', () => {
+        if (btnAplicar.disabled) return;
         const diasInput = document.getElementById('dias');
         const puntaInput = document.getElementById('cPunta');
         const llanoInput = document.getElementById('cLlano');
@@ -1060,7 +1039,7 @@
         if (!file) return;
 
         btnCSV.disabled = true;
-        btnCSV.innerHTML = '⏳ Procesando...';
+        btnCSV.setAttribute('aria-busy', 'true');
         // Un aviso de un archivo anterior no debe quedarse junto al resultado del nuevo.
         dismissImportError();
 
@@ -1069,14 +1048,14 @@
           const extension = file.name.split('.').pop().toLowerCase();
 
           if (extension === 'csv') {
-            resultado = await procesarCSVConsumos(file);
+            resultado = await procesarCSVConsumos(file, true);
           } else if (extension === 'xlsx' || extension === 'xls') {
-            resultado = await procesarXLSXConsumos(file);
+            resultado = await procesarXLSXConsumos(file, true);
           } else {
             throw new Error('Formato no soportado. Solo CSV y Excel (.xlsx, .xls)');
           }
 
-          if (!resultado.ok) {
+          if (!resultado.ok && !resultado.seleccion) {
             // Privacidad: a analítica solo viaja un código de error normalizado, nunca
             // el mensaje (puede interpolar contenido del archivo del usuario).
             const errorCode = typeof csvErrorCodeForTracking === 'function'
@@ -1084,25 +1063,20 @@
             trackCsvEvent('csv-import-error', ['home', trackSafeExt(file.name), errorCode], 'Error al procesar CSV/XLSX en home');
             trackCsvFormatSignature(file, errorCode);
             showImportError(file, resultado.error || 'Error al procesar el archivo', errorCode);
-            btnCSV.disabled = false;
-            btnCSV.innerHTML = '<span>📊</span><span class="btn-text">Importar CSV</span>';
-            fileInput.value = '';
             return;
           }
 
           trackCsvEvent('csv-import-preview', ['home', trackSafeExt(file.name)], 'Preview CSV/XLSX listo en home');
-          mostrarPreviewCSV(resultado);
-          btnCSV.disabled = false;
-          btnCSV.innerHTML = '<span>📊</span><span class="btn-text">Importar CSV</span>';
-          fileInput.value = '';
+          mostrarPreviewCSV(resultado, btnCSV);
         } catch (error) {
           const errorCode = typeof csvErrorCodeForTracking === 'function'
             ? csvErrorCodeForTracking(error && error.message) : 'otro';
           trackCsvEvent('csv-import-error', ['home', trackSafeExt(file.name), errorCode], 'Error al procesar CSV/XLSX en home');
           trackCsvFormatSignature(file, errorCode);
           showImportError(file, error.message || 'Error al procesar el archivo', errorCode);
+        } finally {
           btnCSV.disabled = false;
-          btnCSV.innerHTML = '<span>📊</span><span class="btn-text">Importar CSV</span>';
+          btnCSV.removeAttribute('aria-busy');
           fileInput.value = '';
         }
       });

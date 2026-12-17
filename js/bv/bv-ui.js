@@ -392,12 +392,14 @@ document.addEventListener('DOMContentLoaded', () => {
   // - el autosave de la tabla manual espera 800 ms tras el ultimo input.
   // Todos se controlan en la frontera que PUBLICA/reemplaza estado, no en los consumidores.
   let fileImportGeneration = 0;
+  let cancelarSeleccionCsv = null;
   let backupImportGeneration = 0;
   let manualSaveTimer = null;
   let resultRenderGeneration = 0;
 
   function invalidatePendingFileImport() {
     fileImportGeneration += 1;
+    cancelarSeleccionCsv?.();
   }
 
   function invalidatePendingBackupImport() {
@@ -2769,6 +2771,78 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  function afterNextPaint() {
+    return new Promise((resolve) => {
+      const fallback = setTimeout(resolve, 100);
+      window.requestAnimationFrame?.(() => setTimeout(() => {
+        clearTimeout(fallback);
+        resolve();
+      }, 0));
+    });
+  }
+
+  function elegirPeriodoCsv(seleccion) {
+    const { montarSeleccionMeses, rangoFechasTexto, ymdLocal } = window.LF.csvUtils;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'lf-csv-period-dialog';
+    dialog.setAttribute('aria-labelledby', 'bv-csv-periodo-titulo');
+    dialog.innerHTML = `
+      <h2 id="bv-csv-periodo-titulo">Importar consumos</h2>
+      <div data-csv-range-host></div>
+      <div class="lf-csv-period-actions">
+        <button type="button" class="btn" data-csv-cancelar>Cancelar</button>
+        <button type="button" class="btn primary" data-csv-aplicar>Aplicar periodo</button>
+      </div>`;
+    const aplicar = dialog.querySelector('[data-csv-aplicar]');
+    const cancelar = dialog.querySelector('[data-csv-cancelar]');
+    const focoAnterior = document.activeElement;
+    let resultado;
+    montarSeleccionMeses(dialog.querySelector('[data-csv-range-host]'), seleccion, (siguiente) => {
+      resultado = siguiente;
+      aplicar.disabled = !siguiente.ok;
+      if (!siguiente.ok) return '';
+      const { start, end, months, stitch, isDatadisMonthly } = siguiente.meta;
+      if (stitch) return `${months} meses. Se combinan los dos tramos del mes partido.`;
+      let hasta = end;
+      if (isDatadisMonthly) {
+        const [year, month] = end.split('-').map(Number);
+        hasta = ymdLocal(new Date(year, month, 0));
+      }
+      return `Se importarán datos ${rangoFechasTexto(start, hasta)}.`;
+    });
+
+    document.body.appendChild(dialog);
+    dialog.showModal();
+    const lock = window.LF?.modalScrollLock;
+    const token = lock?.lock('solar-csv');
+    return new Promise((resolve) => {
+      const cerrar = () => {
+        if (cancelarSeleccionCsv !== cerrar) return;
+        cancelarSeleccionCsv = null;
+        dialog.close();
+        dialog.remove();
+        if (token) lock.unlock(token);
+        focoAnterior?.focus?.({ preventScroll: true });
+        resolve(null);
+      };
+      cancelarSeleccionCsv = cerrar;
+      cancelar.addEventListener('click', cerrar);
+      dialog.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        if (!dialog.hasAttribute('aria-busy')) cerrar();
+      });
+      dialog.addEventListener('close', cerrar, { once: true });
+      aplicar.addEventListener('click', () => {
+        if (!resultado?.ok || aplicar.disabled) return;
+        dialog.setAttribute('aria-busy', 'true');
+        aplicar.disabled = true;
+        cancelar.disabled = true;
+        dialog.querySelectorAll('select').forEach((campo) => { campo.disabled = true; });
+        resolve({ resultado, cerrar });
+      });
+    });
+  }
+
   // `opciones.avisos`: textos que se muestran junto a los del importador (lf-datadis.js explica de
   // donde vienen los datos). Devuelve true solo si la importacion quedo publicada.
   async function handleFile(file, opciones = {}) {
@@ -2779,7 +2853,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // La seleccion aun NO es estado publicado: el fichero actual sigue siendo el anterior hasta
     // que este parseo termine bien. El contador impide que una importacion vieja haga commit
     // despues de otra seleccion, un reset, quitar archivo o restaurar un respaldo.
-    const importGeneration = ++fileImportGeneration;
+    invalidatePendingFileImport();
+    const importGeneration = fileImportGeneration;
     // Un aviso de un archivo anterior no debe quedarse junto al resultado del nuevo.
     dismissBvImportError();
 
@@ -2824,6 +2899,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // ÚLTIMA ACTUALIZACIÓN: 30/01/2026
     // ===========================================================
     // Procesar automáticamente para rellenar el grid manual
+    let cerrarPeriodo;
     try {
       if (typeof window.BVSim.importFile !== 'function') {
         showToast('El importador no terminó de cargarse. Recarga la página para subir el archivo.', 'err');
@@ -2832,8 +2908,20 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       // Obtener zona seleccionada ANTES de importar para clasificar periodos correctamente
       const zonaVal = zonaFiscalInput ? zonaFiscalInput.value : 'Península';
-      const result = await window.BVSim.importFile(file, zonaVal);
+      const elegirMeses = opciones.elegirMeses && typeof window.HTMLDialogElement?.prototype.showModal === 'function';
+      let result = elegirMeses
+        ? await window.BVSim.importFile(file, zonaVal, true)
+        : await window.BVSim.importFile(file, zonaVal);
       if (importGeneration !== fileImportGeneration) return false;
+      if (result?.seleccion) {
+        const periodo = await elegirPeriodoCsv(result.seleccion);
+        if (!periodo) return false;
+        cerrarPeriodo = periodo.cerrar;
+        // El diálogo confirma el clic y conserva el foco mientras se rellena la tabla.
+        await afterNextPaint();
+        if (importGeneration !== fileImportGeneration) return false;
+        result = periodo.resultado;
+      }
       if (result && result.ok && Array.isArray(opciones.avisos) && opciones.avisos.length) {
         result.warnings = opciones.avisos.concat(Array.isArray(result.warnings) ? result.warnings : []);
       }
@@ -2897,6 +2985,8 @@ document.addEventListener('DOMContentLoaded', () => {
       trackBvCsvFormatSignature(file, extension, errorCode);
       showBvImportError(file, 'Error al procesar el archivo CSV', errorCode);
       return false;
+    } finally {
+      cerrarPeriodo?.();
     }
   }
 
@@ -2917,8 +3007,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   fileInput.addEventListener('change', (e) => {
     if (e.target.files.length) {
-      handleFile(e.target.files[0]);
-      setTimeout(() => { fileInput.value = ''; }, 100);
+      const archivo = e.target.files[0];
+      fileInput.value = '';
+      handleFile(archivo, { elegirMeses: true });
     }
   });
 
@@ -3210,13 +3301,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // Deja que se vea la respuesta del botón antes de cambiar el layout de la
       // página. Si no hay frame (pestaña oculta), continúa con el respaldo a 100 ms.
-      await new Promise((resolve) => {
-        const fallback = setTimeout(resolve, 100);
-        window.requestAnimationFrame?.(() => setTimeout(() => {
-          clearTimeout(fallback);
-          resolve();
-        }, 0));
-      });
+      await afterNextPaint();
       startSimulationOutput();
 
       // Validar que haya al menos 1 mes con datos. Se comprueba AQUI (no antes del wait de

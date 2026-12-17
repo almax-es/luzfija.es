@@ -136,7 +136,7 @@ Correct framing:
 Commercial tariffs:
 - source file: `/tarifas.json`
 - contains market-offer data used by the comparator
-- current documented size: 122 tariffs; dataset updated 2026-12-13
+- current documented size: 122 tariffs; dataset updated 2026-12-17
 
 PVPC:
 - local datasets under `/data/pvpc/`
@@ -157,6 +157,7 @@ Methodology highlights:
 - tariff calculations happen client-side
 - PVPC is computed from local versioned datasets, not a live ESIOS call from the browser
 - hourly CSV/XLSX import classifies consumption by date and billing period
+- the main comparator and solar simulator let users select a contiguous range from the months and years in a CSV/XLSX file before applying it. The main comparator can use PVPC prices for the selected dates. The solar simulator requires consecutive months and applies its usual surplus coverage rules to the selected range.
 - PDF extraction combines text parsing, CNMC QR detection, jsQR image scanning, and optional OCR
 
 ## Privacy model

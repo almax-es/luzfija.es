@@ -52,6 +52,51 @@ describe('Vertido sin publicar al final del fichero (i-DE)', () => {
   let csvUtils;
   beforeAll(() => { csvUtils = window.LF.csvUtils; });
 
+  it('recorta la curva en ambos importadores y conserva las 25 horas del cambio de octubre', async () => {
+    const file = archivo(ficheroIde({ incluirHora25: true, vertido: publicadoHasta('2026/10/31') }));
+    const home = await window.LF.procesarCSVConsumos(file, true);
+    const solar = await window.BVSim.importFile(file, 'Península', true);
+    const h = home.seleccion.evaluar('2026-10', '2026-10');
+    const s = solar.seleccion.evaluar('2026-10', '2026-10');
+    expect(h).toMatchObject({ ok: true, dias: 31, spanDays: 31, horasTotales: 745, spanEndYmd: '2026-10-31' });
+    expect(s).toMatchObject({ ok: true, meta: { rows: 745, months: 1, start: '2026-10-01', end: '2026-10-31' } });
+    expect(s.records.map(({ hora }) => hora)).toEqual(h.consumosHorarios.map(({ hora }) => hora));
+    expect(h.warnings.join(' ')).not.toMatch(/no trae|celdas vacías/);
+  });
+
+  it('advierte del vertido si queda fuera del tramo e impide simularlo como cero en solar', async () => {
+    const file = archivo(ficheroIde({ vertido: vertidoHastaSeptiembre }));
+    const home = await window.LF.procesarCSVConsumos(file, true);
+    const solar = await window.BVSim.importFile(file, 'Península', true);
+    expect(home.seleccion.evaluar('2026-10', '2026-10')).toMatchObject({
+      ok: true, dias: 31, tieneExcedentes: false,
+      warnings: expect.arrayContaining([expect.stringContaining('no incluye su compensación')])
+    });
+    expect(solar.seleccion.evaluar('2026-10', '2026-10')).toMatchObject({
+      ok: false, error: expect.stringContaining('no trae datos de excedentes')
+    });
+    expect(solar.seleccion.evaluar('2026-04', '2026-05')).toMatchObject({ ok: true, meta: { months: 2 } });
+    expect(solar.seleccion.evaluar('2026-01', '2026-11')).toBe(solar.seleccion.inicial);
+  });
+
+  it('ofrece los meses del archivo histórico con su año y respeta el 29 de febrero', async () => {
+    const lineas = ['CUPS;Fecha;Hora;AE_kWh;AS_kWh'];
+    for (const [fecha, kwh] of [['31/12/2023', 1], ['01/01/2024', 2], ['29/02/2024', 3]]) {
+      for (let hora = 1; hora <= 24; hora++) lineas.push(`ES1;${fecha};${hora};${kwh};0`);
+    }
+    const file = archivo(lineas.join('\n'));
+    const home = await window.LF.procesarCSVConsumos(file, true);
+    const solar = await window.BVSim.importFile(file, 'Península', true);
+    expect(home.seleccion.meses).toEqual(['2023-12', '2024-01', '2024-02']);
+    expect(solar.seleccion.meses).toEqual(home.seleccion.meses);
+    expect(home.seleccion.evaluar('2024-01', '2024-02')).toMatchObject({
+      ok: true, dias: 2, spanDays: 60, spanStartYmd: '2024-01-01', spanEndYmd: '2024-02-29', totalKwh: '120,00'
+    });
+    expect(solar.seleccion.evaluar('2024-02', '2024-02')).toMatchObject({
+      ok: true, meta: { start: '2024-02-29', end: '2024-02-29', rows: 24, months: 1 }
+    });
+  });
+
   it('El parser devuelve la cobertura del vertido dia a dia y el analisis encuentra el tramo final', () => {
     const { rows, separator, headerRowIndex } = csvUtils.parseCSVToRows(ficheroIde({ vertido: vertidoHastaSeptiembre }));
     const parsed = csvUtils.parseEnergyTableRows(rows, { headerRowIndex, separator });
