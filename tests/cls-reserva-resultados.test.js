@@ -962,7 +962,18 @@ function bootApp(overrides = {}) {
 }
 
 describe('calculate() y la reserva de espacio (lf-app.js)', () => {
+  let nativeFrame;
+
+  beforeEach(() => {
+    // jsdom comparte el temporizador de frames y estilos. Si un test descarta un
+    // temporizador falso pendiente al restaurar el reloj, el siguiente puede quedarse sin frames.
+    nativeFrame = window.requestAnimationFrame;
+    window.requestAnimationFrame = (callback) =>
+      window.setTimeout(() => callback(window.performance.now()), 16);
+  });
+
   afterEach(() => {
+    window.requestAnimationFrame = nativeFrame;
     document.body.innerHTML = '';
     delete window.LF;
     delete window.calculate;

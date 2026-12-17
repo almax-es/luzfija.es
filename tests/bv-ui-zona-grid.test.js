@@ -198,6 +198,11 @@ function bootSolarUi() {
     return id;
   });
 
+  // El reloj del test también controla los frames del selector y los cancela al desmontar.
+  // El planificador de jsdom puede quedar pendiente al descartar los temporizadores falsos.
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) =>
+    window.setTimeout(() => callback(window.performance.now()), 16));
+
   const nativeDocumentAddEventListener = document.addEventListener.bind(document);
   documentAddEventListenerSpy = vi.spyOn(document, 'addEventListener').mockImplementation((type, listener, options) => {
     nativeDocumentAddEventListener(type, listener, options);
