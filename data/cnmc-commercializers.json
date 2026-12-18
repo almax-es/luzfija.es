@@ -2,7 +2,7 @@
   "_meta": {
     "schema": 1,
     "source": "https://sede.cnmc.gob.es/listado/censo/2",
-    "syncedAt": "2026-12-17",
+    "syncedAt": "2026-12-18",
     "count": 959,
     "sourceRows": 962,
     "duplicateCodes": [
@@ -845,7 +845,7 @@
       "website": "https://atpenergia.com/"
     },
     "R2-1059": {
-      "name": "SAHKOA SMART ENERGY, S.L.",
+      "name": "MET SERVICIOS ENERGETICOS, S.L.",
       "phone": "900 732 858",
       "website": "http://www.sahkoa.es/"
     },
