@@ -1,0 +1,231 @@
+name: Tests
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        # Lo envian pvpc.yml y cnmc-commercializers.yml con el commit que acaban de publicar.
+        # Vacio en un lanzamiento manual desde la web.
+        description: 'Commit que el despliegue debe incluir (opcional)'
+        required: false
+        default: ''
+        type: string
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+permissions:
+  contents: read
+
+
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.resolve.outputs.sha }}
+    # Un push o dispatch posterior cancela los tests aun en curso de la misma rama: sin esto, un
+    # run antiguo cuyos tests terminan despues del nuevo desplegaria detras y dejaria produccion
+    # en un commit y un CACHE_VERSION anteriores. Solo afecta a este job: un despliegue ya
+    # iniciado no se cancela (su grupo es github-pages-*, sin cancel-in-progress).
+    concurrency:
+      group: tests-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      # En workflow_dispatch NO se usa github.sha. El 10/12/2026 GitHub resolvio `ref: main` de
+      # un dispatch lanzado 3 s despues del push de pvpc.yml al commit ANTERIOR: el run probo y
+      # desplego en verde datos de la vispera y el commit con los precios de manana se quedo sin
+      # publicar. Con `ref: refs/heads/main` el checkout trae la punta real de la rama al
+      # arrancar el job, y build_pages despliega exactamente ese commit (needs.test.outputs.sha).
+      # En push y pull_request, ref vacio = comportamiento por defecto (github.sha).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.ref || '' }}
+
+      - name: Resolver el commit que se prueba y se despliega
+        id: resolve
+        env:
+          EXPECTED_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.expected_sha || '' }}
+        run: bash scripts/resolve-deploy-sha.sh
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.0'
+          cache: 'npm'
+          
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Setup Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15'
+          check-latest: true
+
+      - name: Test data producers and freshness guard (sin red)
+        # pvpc.yml los ejecuta cada noche antes de descargar; aqui se ven en cada push, antes de
+        # que un cambio en los productores llegue a la ejecucion nocturna.
+        run: |
+          python scripts/test_auto_fill.py
+          python scripts/check_data_freshness.py --self-test
+
+      - name: Security Audit (production HIGH/CRITICAL)
+        # Solo audita dependencias de produccion. Un advisory HIGH/CRITICAL
+        # bloquea el job y, por tanto, el despliegue hasta resolverlo o documentar
+        # de forma explicita una excepcion temporal en este workflow.
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Run Tests
+        run: npm test
+
+      - name: Run Tests en otra zona horaria
+        # El runner corre en UTC y los equipos de desarrollo en Europe/Madrid: ninguno de los
+        # dos ve una fecha civil que se desplaza de dia en un navegador con desfase negativo
+        # (ronda 41, 17/09/2026: dos fixtures de import-robust fallaban solo asi).
+        env:
+          TZ: America/Los_Angeles
+        run: npx vitest run
+
+      - name: Verify synchronized repo state
+        run: |
+          if ! git diff --quiet || ! git diff --cached --quiet; then
+            echo "::error::npm test modified tracked files. Run npm test locally and commit the resulting changes."
+            git status --short
+            echo "Changed tracked files:"
+            git diff --name-only
+            git diff --stat
+            exit 1
+          fi
+
+          UNTRACKED="$(git ls-files --others --exclude-standard)"
+          if [ -n "$UNTRACKED" ]; then
+            echo "::error::Unexpected untracked files generated during CI:"
+            echo "$UNTRACKED"
+            exit 1
+          fi
+
+  build_pages:
+    needs: test
+    if: ${{ needs.test.result == 'success' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref_name == 'main' || github.ref_name == 'master') }}
+    runs-on: ubuntu-latest
+    steps:
+      # Exactamente el commit que ha pasado los tests, no github.sha (ver el job test).
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.test.outputs.sha }}
+
+      - name: Verificar que se construye el commit probado
+        env:
+          TESTED_SHA: ${{ needs.test.outputs.sha }}
+        run: |
+          ACTUAL_SHA="$(git rev-parse HEAD)"
+          if [ -z "$TESTED_SHA" ] || [ "$ACTUAL_SHA" != "$TESTED_SHA" ]; then
+            echo "::error::build_pages ha obtenido $ACTUAL_SHA, pero los tests se ejecutaron sobre '${TESTED_SHA}'."
+            exit 1
+          fi
+
+      - name: Setup Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Construir artefacto publico
+        run: |
+          rm -rf _site
+          mkdir _site
+          rsync -a \
+            --exclude='_site/' \
+            --exclude='.*' \
+            --exclude='tests/' \
+            --exclude='scripts/' \
+            --exclude='node_modules/' \
+            --exclude='logs/' \
+            --exclude='*.md' \
+            --exclude='vendor/goatcounter/count.upstream.js' \
+            --exclude='vendor/goatcounter/count.local.patch' \
+            --exclude='package.json' \
+            --exclude='package-lock.json' \
+            --exclude='eslint.config.mjs' \
+            --exclude='vitest.config.mjs' \
+            ./ _site/
+
+          # Excepciones publicas deliberadas: contrato de Pages, well-known y
+          # licencia del contenido. LICENSE no tiene extension y ya entra por rsync.
+          cp -a .nojekyll .well-known _site/
+          cp -a CONTENT-LICENSE.md _site/
+
+          # Contrato minimo del sitio y guard contra documentacion interna.
+          test -f _site/index.html
+          test -f _site/sw.js
+          test -f _site/llms.txt
+          test -f _site/llms-full.txt
+          test -f _site/.nojekyll
+          test -f _site/.well-known/assetlinks.json
+          if find _site -type f -name '*.md' ! -name 'CONTENT-LICENSE.md' -print -quit | grep -q .; then
+            echo "::error::El artefacto publico contiene Markdown interno inesperado"
+            find _site -type f -name '*.md' -print
+            exit 1
+          fi
+
+          # La linea base de vendor y su parche golden son material de referencia
+          # para reaplicar los parches locales al actualizar: no se sirven nunca.
+          # Se comprueban por ruta explicita, no por patron global, para no ocultar
+          # en silencio un futuro fichero legitimo con un sufijo parecido.
+          if [ -e _site/vendor/goatcounter/count.upstream.js ] || [ -e _site/vendor/goatcounter/count.local.patch ]; then
+            echo "::error::El artefacto publico contiene material de referencia de vendor"
+            ls -la _site/vendor/goatcounter/
+            exit 1
+          fi
+          test -f _site/vendor/goatcounter/count.js
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: '_site'
+          # Sin esto la accion empaqueta con `--exclude=.[^/]*` y descarta .well-known y
+          # .nojekyll aunque el paso anterior los haya copiado a _site: assetlinks.json
+          # daba 404 en produccion (medido el 29/09/2026). El rsync ya excluye cualquier
+          # otro fichero con punto, asi que solo entran esos dos.
+          include-hidden-files: true
+
+      # El `test -f _site/.well-known/...` de arriba solo prueba el directorio ANTES de
+      # empaquetar. Este guard lista el tar que realmente se sube a Pages.
+      - name: Verificar que el artefacto empaquetado conserva .well-known
+        run: |
+          if ! tar -tf "$RUNNER_TEMP/artifact.tar" | grep -Eq '^(\./)?\.well-known/assetlinks\.json$'; then
+            echo "::error::El artefacto empaquetado no contiene .well-known/assetlinks.json (la app Android TWA dejaria de verificarse)"
+            exit 1
+          fi
+
+  deploy_pages:
+    needs: build_pages
+    if: ${{ needs.build_pages.result == 'success' }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: github-pages-${{ github.ref }}
+      cancel-in-progress: false
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      # NO anadir `with: timeout:` aqui. actions/deploy-pages lo recorta al maximo de
+      # 600000 ms (10 min) y avisa con "timeout value is greater than the allowed
+      # maximum". Probado el 06/08/2026 con 1800000: se ignoro y el job volvio a morir
+      # a los 10m10s. Cuando Pages tarda mas de 10 minutos en publicar no hay ajuste
+      # posible: el run sale rojo aunque el sitio acabe publicandose (ese dia el commit
+      # ff637fd figuraba como `failure` y era el que servia produccion). Verificar la
+      # publicacion real con el `updatedAt` de https://luzfija.es/tarifas.json.
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
