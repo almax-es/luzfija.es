@@ -164,6 +164,8 @@ describe('Guide regulatory guardrails', () => {
     expect(guide).toContain('instalaciones de almacenamiento próximas y asociadas a las de consumo, estén o no hibridadas');
     expect(guide).toContain('en los términos que establezca el desarrollo reglamentario');
     expect(guide).toContain('Esto no implica por sí solo que cualquier batería independiente tenga derecho a compensación de excedentes o a una deducción fiscal');
+    expect(guide).toContain('RD 1063/2026');
+    expect(guide).toContain('esta solo producirá efectos cuando entre en vigor la norma reglamentaria que concrete sus condiciones');
   });
   // RD 88/2026 art. 34.8: los tramos de 0,1 kW exigen no pasar de 15 kW y contador con
   // discriminacion horaria y telegestion (contador inteligente).

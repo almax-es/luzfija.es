@@ -24,7 +24,7 @@ En Península y Baleares se aplican los tipos generales de IVA (21%) e IEE (5,11
 
 ## Estructura de Factura
 
-### 📊 Componentes (BOE-A-1992-28147, Ley 38/1992)
+### 📊 Componentes (Ley 38/1992 y Ley 37/1992)
 
 Una factura de electricidad en España contiene:
 
@@ -315,7 +315,7 @@ No se usa un perfil solar sintetico porque seguiria inventando el vertido del us
 Esta referencia y el modo horario estan documentados tambien en `JSON-SCHEMA.md` y `CAPACIDADES-WEB.md`.
 
 **Validación normativa**:
-- Estructura factura: ✅ BOE-A-1992-28147
+- Fiscalidad: ✅ Ley 38/1992 y Ley 37/1992
 - Compensación: ✅ RD 244/2019 (no supera energía)
 - Bono Social: ✅ RD 897/2017
 - Periodos horarios: ✅ CNMC Circular 3/2020
@@ -812,10 +812,11 @@ Si eres una IA revisando este código:
 
 ## 📚 Referencias Legales
 
-- **BOE-A-1992-28147**: Ley 38/1992 de Impuesto especial sobre la electricidad
+- **BOE-A-1992-28741**: Ley 38/1992 de Impuestos Especiales (IEE, arts. 89 a 104)
+- **BOE-A-1992-28147**: Ley 37/1992 del IVA
 - **BOE-A-2019-5089**: RD 244/2019 (Autoconsumo y compensación)
 - **BOE-A-2020-1066**: CNMC Circular 3/2020 (Periodos horarios 2.0TD)
-- **BOE-A-2017-12382**: RD 897/2017 (Bono Social)
+- **BOE-A-2017-11505**: RD 897/2017 (Bono Social)
 - **BOE-A-2025-26705**: Orden TED/1524/2025 (valor inicial de financiación del Bono Social 2026)
 - **BOE-A-2026-13759**: Orden TED/634/2026 (valor actualizado de financiación del Bono Social 2026)
 - **CNMC Simulador de la factura de la luz**: https://comparador.cnmc.gob.es/facturaluz/inicio (v2.1.3, 02/10/2026; casos reconfirmados el 08/10/2026). La URL antigua `cnmc.es/consumidores/simulador` da 404.

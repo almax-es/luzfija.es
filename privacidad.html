@@ -178,7 +178,7 @@ html.light-mode{--accent-text:#5B21B6;--ok-text:#166534;--warn-text:#92400E;--da
   <li><strong>Datos extraídos de facturas (PDF):</strong> El procesamiento es 100% local. El PDF, su texto y los datos identificativos y del suministro (Titular, DNI, IBAN, CUPS completo) <strong>NO se guardan</strong> en ninguna base de datos ni de forma persistente en tu navegador; se usan para el cálculo y se descartan. Si pulsas Aplicar, solo se guardan localmente los valores numéricos que se copian a la calculadora (potencias, días y consumos). Si además marcas la casilla para importar los precios del QR como «Mi tarifa», se guardan también localmente esos precios de energía y potencia, adaptados al modelo del comparador: en contratos con un solo precio de energía, ese precio se aplica internamente a los tres periodos.</li>
   <li><strong>Datos de ficheros CSV/XLSX:</strong> se procesan en local. El campo CUPS puede reconocerse como cabecera para detectar formato, pero sus valores no se guardan ni se renderizan; la interfaz usa agregados numéricos derivados (consumos, días, porcentajes e importes).</li>
   <li><strong>Importación directa desde Datadis (opcional):</strong> si pulsas «Importar de Datadis» (en el comparador) o «Importar desde Datadis» (en el simulador de tarifas solares), tu navegador se conecta directamente con datadis.es. Tu usuario, tu contraseña, el token de sesión y tus consumos <strong>no pasan por ningún servidor de LuzFija.es</strong> y no se guardan en tu navegador. Ambas herramientas permiten elegir un periodo de hasta 365 días; el solar propone por defecto los 12 últimos meses completos. Más abajo, en el apartado 7, se explica con detalle.</li>
-  <li><strong>Si un archivo no se puede importar:</strong> la web te ofrece mandarnos una muestra para arreglarlo. La muestra (las primeras líneas, con CUPS, DNI/NIE, IBAN, emails, teléfonos y direcciones ocultos) se prepara en tu navegador y se te enseña en un cuadro que puedes revisar y editar. Solo nos llega si tú decides enviarla: el botón abre tu propio programa de correo con el texto ya escrito, dirigido a hola@luzfija.es, y el archivo nunca sale de tu dispositivo por sí solo. Lo que nos envíes por correo se usa únicamente para analizar ese formato y responderte.</li>
+  <li><strong>Si un archivo no se puede importar:</strong> la web te ofrece mandarnos una muestra para arreglarlo. La muestra (las primeras líneas, en las que se ocultan los CUPS, DNI/NIE, IBAN, emails, teléfonos y direcciones que se detectan) se prepara en tu navegador. Puede quedar algún dato no reconocido, como un nombre suelto; por eso se te muestra para que puedas revisarla y editarla antes de enviarla. Solo nos llega si tú decides enviarla: el botón abre tu propio programa de correo con el texto ya escrito, dirigido a hola@luzfija.es, y el archivo nunca sale de tu dispositivo por sí solo. Lo que nos envíes por correo se usa únicamente para analizar ese formato y responderte.</li>
   <li><strong>Datos en tu dispositivo</strong> (preferencias/estado/caché) mediante almacenamiento del navegador (localStorage y caché del Service Worker).</li>
 </ul>
 </div>
@@ -216,6 +216,7 @@ html.light-mode{--accent-text:#5B21B6;--ok-text:#166534;--warn-text:#92400E;--da
   </p>
 <p><strong>Finalidad:</strong> prestar la funcionalidad solicitada (estimación PVPC como referencia).</p>
 <p><strong>Base jurídica:</strong> ejecución de la prestación solicitada (cálculo en local).</p>
+<p><strong>Compartir configuración:</strong> si usas esta función en el comparador o el simulador solar, los ajustes que elijas se incorporan a la dirección del enlace. Puedes incluir voluntariamente consumos y excedentes, el saldo de batería virtual, los datos del bono social en la home o los precios de tu tarifa en el simulador. Cualquier persona que reciba el enlace podrá acceder a esos valores. Al abrirlo, la dirección completa llega al alojamiento web y puede quedar registrada en sus registros técnicos, en el historial del navegador o en el servicio que elijas para compartirla. Los parámetros de la configuración compartida no se envían a GoatCounter. La finalidad y base jurídica son prestar la función de compartir que solicitas.</p>
 <h3>3) Tipografías (autoalojadas)</h3>
 <p>
     Esta web sirve la tipografía desde el propio dominio (archivos autoalojados). No se realizan peticiones a Google Fonts ni se comparten datos técnicos con Google por este concepto.
@@ -225,7 +226,7 @@ html.light-mode{--accent-text:#5B21B6;--ok-text:#166534;--warn-text:#92400E;--da
 <h3>4) Analítica web (GoatCounter)</h3>
 <p>
     Usamos <a href="https://www.goatcounter.com" rel="noopener noreferrer" target="_blank">GoatCounter</a> para analítica de tráfico. El script de medición se sirve autoalojado desde este dominio y los eventos se envían al endpoint de GoatCounter en <code>luzfija.goatcounter.com</code>.
-    GoatCounter no utiliza cookies y, según su documentación, no almacena direcciones IP ni identificadores persistentes.
+    GoatCounter no utiliza cookies ni guarda las direcciones IP o la cabecera completa del navegador en su base de datos. Según su documentación, para distinguir visitas repetidas puede conservar en memoria la IP y el agente de usuario, asociados al sitio, durante un máximo de ocho horas. Según las opciones de medición activadas, puede generar estadísticas de navegador, sistema operativo, país, idioma y ancho de pantalla. Su servicio está gestionado desde Irlanda y los datos se alojan en Finlandia y Alemania.
     Más información:
     <a href="https://www.goatcounter.com/help/privacy" rel="noopener noreferrer" target="_blank">política de privacidad de GoatCounter</a>.
   </p>
@@ -233,7 +234,7 @@ html.light-mode{--accent-text:#5B21B6;--ok-text:#166534;--warn-text:#92400E;--da
 <p>
     Cuando la política de seguridad de contenido (CSP) del navegador bloquea la carga de un recurso externo, registramos además el <strong>dominio</strong> de ese recurso (por ejemplo <code>ejemplo.com</code>), sin ruta, parámetros ni ningún otro componente de la dirección, y recortado a los dos últimos niveles del nombre. Sirve para distinguir un error nuestro de un bloqueo provocado por una extensión o un programa instalado en tu dispositivo. Es un dato sobre el recurso bloqueado, no sobre ti.
   </p>
-<p><strong>Base jurídica:</strong> interés legítimo (análisis de tráfico anónimo).</p>
+<p><strong>Base jurídica:</strong> interés legítimo (medición de audiencia y diagnóstico técnico para mantener y mejorar las herramientas, con estadísticas agregadas).</p>
 <p style="margin-top:16px;">
     Si prefieres no participar en la medición de audiencia, puedes
     <a href="#" id="opt-out-analytics" style="color:var(--accent-text); font-weight:600; text-decoration:underline;">desactivar GoatCounter</a>.
@@ -258,7 +259,7 @@ html.light-mode{--accent-text:#5B21B6;--ok-text:#166534;--warn-text:#92400E;--da
 <p><strong>Participación y funcionamiento de la cuenta.</strong> Usamos tus datos para gestionar tu cuenta, permitirte participar en la comunidad y atender las consultas relacionadas con ella. La base jurídica es la ejecución de la relación de uso del foro (art. 6.1.b del RGPD).</p>
 <p><strong>Moderación, seguridad y recuperación del foro.</strong> Tratamos los datos necesarios para prevenir abusos, resolver incidencias y mantener disponible el foro. La base jurídica es el interés legítimo en proteger a los participantes y preservar el servicio (art. 6.1.f del RGPD).</p>
 <p>
-    FreeFlarum aloja los datos del foro. El software y el alojamiento pueden tratar datos técnicos como la dirección IP, las peticiones realizadas al servidor y la información necesaria para mantener tu sesión. El foro utiliza cookies de sesión para su funcionamiento. Más información en la <a href="https://docs.freeflarum.com/en/legal/privacy-policy/" target="_blank" rel="noopener noreferrer">política de privacidad de FreeFlarum</a>.
+    FreeFlarum aloja los datos del foro. El software y el alojamiento pueden tratar datos técnicos como la dirección IP, las peticiones realizadas al servidor y la información necesaria para mantener tu sesión. El foro utiliza cookies de sesión para su funcionamiento. Según FreeFlarum, sus registros técnicos se conservan como máximo un año. Más información en la <a href="https://docs.freeflarum.com/en/legal/privacy-policy/" target="_blank" rel="noopener noreferrer">política de privacidad de FreeFlarum</a>.
   </p>
 <p>
     Para evitar el spam y los registros abusivos, el foro guarda la dirección IP desde la que creas tu cuenta y comprueba el contenido de los mensajes de cuentas nuevas. El filtro avisa a la moderación para que revise los mensajes que detecta como posibles abusos. No consultamos ni enviamos datos a StopForumSpam. Los datos de seguridad se conservan el tiempo necesario para prevenir y resolver abusos, también según los criterios de conservación del alojamiento.
@@ -322,8 +323,8 @@ html.light-mode{--accent-text:#5B21B6;--ok-text:#166534;--warn-text:#92400E;--da
 <summary>Conservación de datos</summary>
 <div class="accordion-content">
 <ul style="margin:12px 0;">
-<li><strong>Datos tratados por terceros:</strong> se conservan según las políticas y plazos de cada proveedor (GitHub, GoatCounter y, para el correo, ImprovMX, Brevo y Google).</li>
-<li><strong>Datos en tu dispositivo:</strong> permanecen hasta que los borres desde tu navegador (localStorage/caché).</li>
+<li><strong>Datos tratados por terceros:</strong> se conservan según las políticas y plazos de cada proveedor (GitHub, GoatCounter, FreeFlarum y, para el correo, ImprovMX, Brevo y Google). Los plazos propios del foro se explican en el apartado 5 bis.</li>
+<li><strong>Datos en tu dispositivo:</strong> las preferencias y datos guardados permanecen hasta que los borres desde tu navegador (localStorage/caché); el almacenamiento temporal tiene los plazos descritos en el apartado 6.</li>
 <li><strong>Emails:</strong> se conservan para atender la consulta y sus posibles seguimientos, y se suprimen como máximo 3 años después del último mensaje de esa consulta. Puedes pedir su supresión antes escribiendo a <a href="mailto:hola@luzfija.es">hola@luzfija.es</a>.</li>
 </ul>
 </div>
@@ -354,7 +355,7 @@ html.light-mode{--accent-text:#5B21B6;--ok-text:#166534;--warn-text:#92400E;--da
 <summary>Cambios en esta política</summary>
 <div class="accordion-content">
 <p>Esta política puede actualizarse para reflejar cambios técnicos o normativos.</p>
-<p style="color:var(--muted); font-size:14px;"><em>Última actualización: 18 de diciembre de 2026</em></p>
+<p style="color:var(--muted); font-size:14px;"><em>Última actualización: 19 de diciembre de 2026</em></p>
 <hr style="margin:40px 0; border:none; border-top:1px solid var(--border);"/>
 <p style="text-align:center; margin:30px 0;">
 <a href="/aviso-legal.html" style="color:var(--accent-text); margin:0 12px;">← Aviso legal</a>

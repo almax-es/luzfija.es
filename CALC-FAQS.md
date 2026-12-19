@@ -102,11 +102,7 @@ Hasta el 08/10/2026 este ejemplo citaba otro caso (fijo 8,94 €, energía 47,46
 
 **Respuesta**: Sí. Pero solo si hay facturación de otros conceptos.
 
-**Normativa** (Ley 38/1992, Art. 6):
-```
-"La base imponible del impuesto estará constituida por el importe total
-de todas las contraprestaciones" (potencia, energía, etc.)
-```
+**Normativa** (Ley 38/1992, art. 97, y Ley 37/1992, arts. 78 y 79): la base del impuesto eléctrico se determina conforme a la base del IVA que correspondería al suministro, excluyendo el propio IEE; incluye los términos de potencia y energía facturados.
 
 **Implementación** (`lf-config.js — desglosarIEE`, del que `calcularIEE` devuelve `importe`; simplificado, el código real normaliza los argumentos con `Number.isFinite`):
 ```javascript
