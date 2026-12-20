@@ -211,7 +211,7 @@
       "cLlano": 0.142,
       "cValle": 0.142,
       "p1": 0.12,
-      "p2": 0.12,
+      "p2": 0.1,
       "web": "https://octopusenergy.es/unicaja#tarifas",
       "tipo": "1P",
       "incluyeServiciosAjuste": true,
@@ -561,13 +561,13 @@
       "requiereFV": false
     },
     {
-      "nombre": "Nexus Estable",
+      "nombre": "Octopus Relax",
       "cPunta": 0.149,
       "cLlano": 0.149,
       "cValle": 0.149,
-      "p1": 0.112899,
-      "p2": 0.112899,
-      "web": "https://www.nexusenergia.com/hogar/tarifas-luz/",
+      "p1": 0.12,
+      "p2": 0.1,
+      "web": "https://octopusenergy.es/precios",
       "tipo": "1P",
       "incluyeServiciosAjuste": true,
       "incluyeFinanciacionBonoSocial": false,
@@ -582,13 +582,13 @@
       "requiereFV": false
     },
     {
-      "nombre": "Octopus Relax",
+      "nombre": "Nexus Estable",
       "cPunta": 0.149,
       "cLlano": 0.149,
       "cValle": 0.149,
-      "p1": 0.12,
-      "p2": 0.12,
-      "web": "https://octopusenergy.es/precios",
+      "p1": 0.112899,
+      "p2": 0.112899,
+      "web": "https://www.nexusenergia.com/hogar/tarifas-luz/",
       "tipo": "1P",
       "incluyeServiciosAjuste": true,
       "incluyeFinanciacionBonoSocial": false,
@@ -1453,7 +1453,7 @@
       "cLlano": 0.142,
       "cValle": 0.137,
       "p1": 0.12,
-      "p2": 0.12,
+      "p2": 0.1,
       "web": "https://octopusenergy.es/unicaja#tarifas",
       "tipo": "3P",
       "incluyeServiciosAjuste": true,
@@ -1474,7 +1474,7 @@
       "cLlano": 0.149,
       "cValle": 0.144,
       "p1": 0.12,
-      "p2": 0.12,
+      "p2": 0.1,
       "web": "https://octopusenergy.es/precios",
       "tipo": "3P",
       "incluyeServiciosAjuste": true,
@@ -2112,7 +2112,7 @@
       "cLlano": 0.177,
       "cValle": 0.146,
       "p1": 0.12,
-      "p2": 0.12,
+      "p2": 0.1,
       "web": "https://octopusenergy.es/precios/tarifa-solar",
       "tipo": "3P",
       "incluyeServiciosAjuste": true,
@@ -2606,7 +2606,7 @@
       "cLlano": 0.348,
       "cValle": 0.134,
       "p1": 0.12,
-      "p2": 0.1,
+      "p2": 0.08,
       "web": "https://octopusenergy.es/precios/tarifa-ev",
       "tipo": "3P",
       "incluyeServiciosAjuste": true,
@@ -2622,5 +2622,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2026-12-20T10:27:30.319Z"
+  "updatedAt": "2026-12-20T10:58:49.099Z"
 }
