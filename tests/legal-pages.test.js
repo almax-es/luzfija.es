@@ -87,4 +87,27 @@ describe('Legal pages', () => {
     expect(match).toBeTruthy();
     expect(parseSpanishLongDate(match[1])).toBe(getExpectedDate(LEGAL_NOTICE_REL_PATH));
   });
+
+  it('muestra la fecha real de los datos ESIOS al consultar la fuente, también si difieren por zona', async () => {
+    const html = fs.readFileSync(path.join(REPO_ROOT, 'index.html'), 'utf8');
+    const dom = new JSDOM(html, { runScripts: 'outside-only' });
+    const { window } = dom;
+    const requested = [];
+    window.LF = { csvUtils: { fetchJsonWithTimeout: async (url) => {
+      requested.push(url);
+      const data = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, url.slice(1)), 'utf8'));
+      data.generated_at_utc = data.geo_id === 8742 ? '2026-12-18T23:00:00+00:00' : '2026-12-19T23:00:00+00:00';
+      return { response: { ok: data.geo_id !== 8745 }, data };
+    } } };
+    window.eval(fs.readFileSync(path.join(REPO_ROOT, 'js/lf-esios-updates.js'), 'utf8'));
+    expect(requested).toEqual([]);
+    const details = window.document.querySelector('[data-esios-updates]');
+    details.open = true;
+    await new Promise(resolve => window.setTimeout(resolve, 20));
+    expect(requested).toHaveLength(11);
+    expect(details.querySelector('[data-esios-source="pvpc"]').textContent).toContain('Canarias: 19/12/2026');
+    expect(details.querySelector('[data-esios-source="surplus"]').textContent).toContain('Melilla: Fecha no disponible');
+    expect(details.querySelector('[data-esios-source="ssaa"]').textContent).toBe('20/12/2026');
+    window.close();
+  });
 });

@@ -107,6 +107,7 @@ BODY (todos con defer, en orden de documento)
   js/lf-app.js                    [consume en eval APIs de los modulos lf-*]
   js/index-extra.js               modal PVPC, autonomo
   js/aecc-banner.js
+  js/lf-esios-updates.js           fechas de fuentes, consulta perezosa
 
 DOMContentLoaded (orden de listeners registrados)
   error-bootstrap  applyFailedScriptFallbacks(); no-op si ningun <script> fallo
@@ -137,7 +138,7 @@ BODY (sin defer, durante el parseo)
   -> bv/bv-ui-helpers.js -> bv/bv-ui.js -> lf-datadis.js
 
 BODY (con defer, despues de todo lo anterior)
-  lf-sw-update.js -> shell-lite.js
+  lf-sw-update.js -> shell-lite.js -> lf-esios-updates.js
 
 DOMContentLoaded
   bv-ui.js registra su listener durante el parseo, asi que corre PRIMERO.
@@ -166,10 +167,11 @@ BODY
   vendor/chartjs/chart.umd.js (sin defer)
   lf-config.js, lf-csv-utils.js, lf-csv-report.js, lf-surplus-prices.js,
   pvpc-stats-engine.js, pvpc-stats-csv.js, pvpc-stats-ui.js (sin defer)
+  lf-esios-updates.js (defer)
 
 Orden REAL de ejecucion
   tracking -> chart -> lf-config -> lf-csv-utils -> lf-csv-report -> lf-surplus-prices -> pvpc-stats-engine
-  -> pvpc-stats-csv -> pvpc-stats-ui -> [cola defer] lf-sw-update -> shell-lite
+  -> pvpc-stats-csv -> pvpc-stats-ui -> [cola defer] lf-sw-update -> shell-lite -> lf-esios-updates
 ```
 
 Aqui `fonts.css` va antes que `styles.css`, al reves que en las otras dos
