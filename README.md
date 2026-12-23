@@ -40,7 +40,7 @@ Las versiones anteriores del repositorio pudieron publicarse bajo otros término
   - 1 en otras rutas de compatibilidad.
 - 46 modulos JavaScript en `js/` (incluye `js/bv/`).
 - 40.827 lineas JS aproximadas.
-- 120 tarifas en `tarifas.json`.
+- 119 tarifas en `tarifas.json`.
 - Suite de tests Vitest con 161 archivos y 3201 casos.
 
 ## Que Incluye La Web (Inventario Completo)

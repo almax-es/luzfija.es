@@ -2063,27 +2063,6 @@
       "maxConsumoAnual": 4000.0
     },
     {
-      "nombre": "Fortuluz A Contraluz 3P",
-      "cPunta": 0.231,
-      "cLlano": 0.182,
-      "cValle": 0.138,
-      "p1": 0.103,
-      "p2": 0.029,
-      "web": "https://fortuluz.es/ofertas/a-contraluz",
-      "tipo": "3P",
-      "incluyeServiciosAjuste": true,
-      "incluyeFinanciacionBonoSocial": false,
-      "fv": {
-        "exc": 0.0,
-        "tipo": "NO COMPENSA",
-        "tope": "—",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false
-    },
-    {
       "nombre": "Bonpreu Solar 3P",
       "cPunta": 0.238234,
       "cLlano": 0.159585,
@@ -2622,5 +2601,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2026-12-23T07:47:02.366Z"
+  "updatedAt": "2026-12-23T11:04:45.771Z"
 }
