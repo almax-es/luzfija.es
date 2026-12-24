@@ -1109,6 +1109,27 @@
       "requiereFV": true
     },
     {
+      "nombre": "Bassols Hogar Solar 24 horas",
+      "cPunta": 0.181,
+      "cLlano": 0.181,
+      "cValle": 0.181,
+      "p1": 0.127,
+      "p2": 0.127,
+      "web": "https://bassolsenergia.com/es/monedero-solar/",
+      "tipo": "1P",
+      "incluyeServiciosAjuste": true,
+      "incluyeFinanciacionBonoSocial": false,
+      "fv": {
+        "exc": 0.064,
+        "tipo": "SIMPLE + BV",
+        "tope": "ENERGIA",
+        "bv": true,
+        "reglaBV": "BV MES ANTERIOR",
+        "precioBV": 0.0
+      },
+      "requiereFV": true
+    },
+    {
       "nombre": "Atulado Milenial",
       "cPunta": 0.181775,
       "cLlano": 0.181775,
@@ -1129,27 +1150,6 @@
         "precioBV": 0.0
       },
       "requiereFV": false
-    },
-    {
-      "nombre": "Bassols Hogar Solar 24 horas",
-      "cPunta": 0.182,
-      "cLlano": 0.182,
-      "cValle": 0.182,
-      "p1": 0.127,
-      "p2": 0.127,
-      "web": "https://bassolsenergia.com/es/monedero-solar/",
-      "tipo": "1P",
-      "incluyeServiciosAjuste": true,
-      "incluyeFinanciacionBonoSocial": false,
-      "fv": {
-        "exc": 0.064,
-        "tipo": "SIMPLE + BV",
-        "tope": "ENERGIA",
-        "bv": true,
-        "reglaBV": "BV MES ANTERIOR",
-        "precioBV": 0.0
-      },
-      "requiereFV": true
     },
     {
       "nombre": "Lumisa Simple 24h",
@@ -2601,5 +2601,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2026-12-24T09:06:07.769Z"
+  "updatedAt": "2026-12-24T13:07:41.726Z"
 }
