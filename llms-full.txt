@@ -137,7 +137,7 @@ Correct framing:
 Commercial tariffs:
 - source file: `/tarifas.json`
 - contains market-offer data used by the comparator
-- current documented size: 119 tariffs; dataset updated 2026-12-23
+- current documented size: 119 tariffs; dataset updated 2026-12-24
 
 PVPC:
 - local datasets under `/data/pvpc/`
