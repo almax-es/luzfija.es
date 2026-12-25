@@ -8408,3 +8408,27 @@ en dos vueltas; frases cerradas tras tres rondas cruzadas (Claude, Codex y ChatG
   dos desplegables en WebKit con el sistema en claro. Sin verificar en un iPhone real.
 - Queda fuera: el salto previo de ~0,07 a 320 px al volver de Excedentes a PVPC con la lista bajada
   (0,081 en la version anterior con los mismos pasos).
+
+
+<a id="revision-legal-normativa-bono-social-dsa-25-12-2026"></a>
+### Revision Legal Y Normativa Externa: Bono Social, Foro Y DSA (25/12/2026)
+
+Informe de ChatGPT sobre `e90ee38`, sin acceso al servidor ni ejecucion de tests. Contrastado con el BOE,
+el repo y el servidor del foro. **1 hallazgo real, aplicado, y 1 nota interna caducada.**
+
+**Aplicado:**
+- **Bono social.** El RDL 49/2026 prorroga 42,5%/57,5% y la garantia de suministro hasta el 31/01/2027; la
+  guia seguia diciendo 31/12/2026. Detalle en `MANTENIMIENTO-NORMATIVO.md`.
+- **Contador de visitas del foro.** La politica publica era correcta; lo caducado era
+  `MANTENIMIENTO-NORMATIVO.md`, que no recogia la reactivacion anonima del 21/12.
+
+**No se cambia:**
+- **Retencion de IP a 90 dias.** Hay una tarea diaria en el servidor que la aplica, comprobada.
+- **Consentimiento como base juridica del correo.** Decision del promotor del 26/11/2026. El interes legitimo
+  tambien seria valido, pero exige ponderacion y derecho de oposicion; no hay incumplimiento.
+- **LSSI (domicilio y NIF).** Falso positivo conocido (ronda 71).
+- **Puntos de contacto y motivacion del DSA (arts. 11, 12 y 17).** El Reglamento (UE) 2022/2065 usa la misma
+  definicion que la LSSI: servicio prestado "normalmente a cambio de una remuneracion" (art. 3.a y considerando
+  5, por remision a la Directiva 2015/1535). Sin ingresos, mismo criterio que la ronda 71. Aun asi, las normas
+  del foro ya dan un correo de contacto, via de aviso sin cuenta, motivos y revision.
+- **Peajes, cargos y financiacion de 2027.** Sin norma definitiva a 25/12/2026; ya estaba anotado.

@@ -128,7 +128,7 @@ describe('Escenarios de Negocio (Integración Fiscal y Bono Social)', () => {
     const res = calcPvpcBonoSocial(metaBase, inputs, global.window.LF_CONFIG);
 
     expect(res.descuentoEur).toBeGreaterThan(0);
-    // Verificar que el % aplicado es aprox 42,5% (vulnerable, RDL 7/2026 vigente durante 2026)
+    // Verificar que el % aplicado es aprox 42,5% (vulnerable, RDL 7/2026 y 49/2026, hasta 31/01/2027)
     // Base descontable aprox: Fijo + Variable + Financiación = 10 + 50 + 1 = 61
     // Descuento esperado: 61 * 0.425 = ~25.93
     expect(res.descuentoEur).toBeCloseTo(25.93, 1);
@@ -146,7 +146,7 @@ describe('Escenarios de Negocio (Integración Fiscal y Bono Social)', () => {
     const res = calcPvpcBonoSocial(metaBase, inputs, global.window.LF_CONFIG);
 
     // Debe ser mayor que el vulnerable
-    // Base 61 * 0.575 = ~35.08 (severo, RDL 7/2026 vigente durante 2026)
+    // Base 61 * 0.575 = ~35.08 (severo, RDL 7/2026 y 49/2026, hasta 31/01/2027)
     expect(res.descuentoEur).toBeGreaterThan(30);
     expect(res.descuentoEur).toBeCloseTo(35.08, 1);
   });

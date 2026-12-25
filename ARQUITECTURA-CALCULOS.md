@@ -44,7 +44,7 @@ Una factura de electricidad en España contiene:
 │ - prorrateo a días                         │
 ├─────────────────────────────────────────────┤
 │ DESCUENTO BONO SOCIAL (si aplica)          │
-│ - 42,5% o 57,5% sobre base limitada (RDL 7/2026, vigente durante 2026) │
+│ - 42,5% o 57,5% sobre base limitada (RDL 7 y 49/2026, hasta 31/01/2027) │
 ├─────────────────────────────────────────────┤
 │ IMPUESTO ELÉCTRICO (IEE)                    │
 │ - 5,11269632% (regimen general desde 01/06/2026) │
@@ -103,7 +103,7 @@ const kwhBonificable = Math.min(consumoTotal, limiteAnualKWh / 365 * dias);
 const ratioBonificable = consumoTotal > 0 ? kwhBonificable / consumoTotal : 0;
 const baseVariableBonificable = energia * ratioBonificable;
 const baseDescuento = potencia + financiacion + baseVariableBonificable;
-const descuentoBS = baseDescuento * (bonoSocialOn ? 0.425 : 0); // 42,5% vulnerable (RDL 7/2026, vigente durante 2026)
+const descuentoBS = baseDescuento * (bonoSocialOn ? 0.425 : 0); // 42,5% vulnerable (RDL 7/2026 y 49/2026, hasta el 31/01/2027)
 
 // PASO 5: BASE PARA IMPUESTOS
 const sumaBase = potencia + energiaConSsaa + financiacion - descuentoBS;
@@ -224,7 +224,7 @@ Financiación: 0,58 €
 Subtotal antes descuento: 43,66 €
 
 Energía bonificable: 1.587 / 365 × 31 = 134,79 kWh de 221 → 60,99 %
-Descuento BS: 42,5% × (9,36 + 0,58 + 60,99% × 33,72) = -12,96 € (RDL 7/2026, vigente durante 2026)
+Descuento BS: 42,5% × (9,36 + 0,58 + 60,99% × 33,72) = -12,96 € (RDL 7/2026 y 49/2026, hasta el 31/01/2027)
 ─────────────────
 Base para IEE: 30,70 € ✅
 
@@ -459,11 +459,11 @@ const totalReal = totalBaseConCosteBV - (hasBV ? excedenteSobranteEur : 0);
 
 ### 📜 Normativa (RD 897/2017)
 
-**Tipos de Bono Social vigentes a 23/07/2026 (RDL 7/2026, con carácter excepcional para 2026)**:
+**Tipos de Bono Social vigentes a 25/12/2026 (RDL 7/2026 y RDL 49/2026, con carácter excepcional hasta el 31/01/2027)**:
 - Vulnerable: **42,5%** descuento
 - Severo: **57,5%** descuento
 
-**Nota**: Tras la caída del RDL 2/2026 el 26/02/2026 volvió temporalmente el régimen base del RD 897/2017, pero el RDL 7/2026 restauró para todo 2026 el 42,5%/57,5% y ordenó regularizar las facturas afectadas.
+**Nota**: Tras la caída del RDL 2/2026 el 26/02/2026 volvió temporalmente el régimen base del RD 897/2017, pero el RDL 7/2026 restauró para todo 2026 el 42,5%/57,5% y ordenó regularizar las facturas afectadas. El RDL 49/2026 (BOE-A-2026-26787, art. 17) lo prorroga hasta el 31/01/2027; después, salvo nueva prórroga, 35%/50%.
 
 **Límite anual bonificable** (depende de la composición de la unidad de convivencia, no del tipo
 vulnerable/severo; la home ofrece los cuatro y usa 1.587 por defecto, `DEFAULTS.bonoSocialLimite`):
@@ -487,7 +487,7 @@ const ratioBonificable = consumoKwh > 0 ? (kwhBonificable / consumoKwh) : 0;
 const baseVariableBonif = terminoVariable * ratioBonificable;
 const baseDescuento = terminoFijoTotal + financiacionBono + baseVariableBonif;
 
-// 3. Aplicar descuento (porcentaje via C.getBonoSocialDiscountRate: 0.425 o 0.575, RDL 7/2026 vigente durante 2026)
+// 3. Aplicar descuento (porcentaje via C.getBonoSocialDiscountRate: 0.425 o 0.575, RDL 7/2026 y 49/2026, hasta el 31/01/2027)
 const descuentoEur = (bonoSocialOn && baseDescuento > 0) ? round2(baseDescuento * porcentaje) : 0;
 
 // 4. ⭐ BASE PARA IMPUESTOS (CON DESCUENTO YA RESTADO)
@@ -654,7 +654,7 @@ Inputs:
 - Potencia: 3,5 kW
 - Consumo: 221 kWh (64 P1, 54 P2, 103 P3)
 - Días: 31
-- Bono Social: Vulnerable (42,5%, RDL 7/2026, vigente durante 2026), 1.587 kWh/año
+- Bono Social: Vulnerable (42,5%, RDL 7/2026 y 49/2026, hasta el 31/01/2027), 1.587 kWh/año
 
 CNMC v2.1.3 (08/10/2026):
 - Término fijo 9,36 € · Término variable 33,72 € · Financiación 0,58 €

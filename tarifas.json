@@ -80,7 +80,7 @@
       "p2": 0.093,
       "web": "https://www.loviluz.com/luz.html",
       "tipo": "1P",
-      "requisitos": "Consumo ≤ 5.000 kWh/año.",
+      "requisitos": "Consumo ≤ 5.000 kWh/año. No incluye Servicios de Ajuste.",
       "incluyeServiciosAjuste": false,
       "incluyeFinanciacionBonoSocial": false,
       "fv": {
@@ -599,6 +599,28 @@
         "bv": false,
         "reglaBV": "NO APLICA",
         "precioBV": 0.0
+      },
+      "requiereFV": false
+    },
+    {
+      "nombre": "CEA Estable 24h",
+      "cPunta": 0.1495,
+      "cLlano": 0.1495,
+      "cValle": 0.1495,
+      "p1": 0.094567,
+      "p2": 0.094567,
+      "web": "https://www.electricadealginet.com/tarifas-20td/",
+      "tipo": "1P",
+      "requisitos": "Hay que hacerse socio: aportación de 30,05 €, reembolsable al cambiar de compañía.",
+      "incluyeServiciosAjuste": true,
+      "incluyeFinanciacionBonoSocial": false,
+      "fv": {
+        "exc": 0.068795,
+        "tipo": "SIMPLE + BV",
+        "tope": "ENERGIA",
+        "bv": true,
+        "reglaBV": "BV MES ANTERIOR",
+        "precioBV": 1.65
       },
       "requiereFV": false
     },
@@ -1520,6 +1542,7 @@
       "p2": 0.099,
       "web": "https://chippio.es/tarifa-presente",
       "tipo": "3P",
+      "requisitos": "Revisión de precios trimestral.",
       "incluyeServiciosAjuste": true,
       "incluyeFinanciacionBonoSocial": false,
       "fv": {
@@ -2085,6 +2108,28 @@
       "requiereFV": true
     },
     {
+      "nombre": "CEA Estable 3P",
+      "cPunta": 0.238731,
+      "cLlano": 0.162173,
+      "cValle": 0.129794,
+      "p1": 0.10193,
+      "p2": 0.030755,
+      "web": "https://www.electricadealginet.com/tarifas-20td/",
+      "tipo": "3P",
+      "requisitos": "Hay que hacerse socio: aportación de 30,05 €, reembolsable al cambiar de compañía.",
+      "incluyeServiciosAjuste": true,
+      "incluyeFinanciacionBonoSocial": false,
+      "fv": {
+        "exc": 0.068795,
+        "tipo": "SIMPLE + BV",
+        "tope": "ENERGIA",
+        "bv": true,
+        "reglaBV": "BV MES ANTERIOR",
+        "precioBV": 1.65
+      },
+      "requiereFV": false
+    },
+    {
       "nombre": "Nufri Con Horarios 3P",
       "cPunta": 0.242814,
       "cLlano": 0.157962,
@@ -2601,5 +2646,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2026-12-25T14:39:36.278Z"
+  "updatedAt": "2026-12-25T15:28:45.003Z"
 }

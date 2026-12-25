@@ -347,6 +347,7 @@ estes auditando; no hace falta leerlo entero.
 - [Curvas En kWh Estropeadas Por Excel (08/12/2026)](AUDITORIA-REGISTRO.md#curvas-kwh-estropeadas-excel-08-12-2026)
 - [Dispatch De `tests.yml` Asociado Al Commit Anterior (10/12/2026)](AUDITORIA-REGISTRO.md#dispatch-tests-commit-anterior-10-12-2026)
 - [Modal De Precios Por Hora: Excedentes, Frases Y CLS De Apertura (11/12/2026)](AUDITORIA-REGISTRO.md#modal-precios-por-hora-excedentes-frases-cls-11-12-2026)
+- [Revision Legal Y Normativa Externa: Bono Social, Foro Y DSA (25/12/2026)](AUDITORIA-REGISTRO.md#revision-legal-normativa-bono-social-dsa-25-12-2026)
 <!-- REGISTRO-INDICE:FIN -->
 
 ## Hallazgos Que Si Serian Relevantes

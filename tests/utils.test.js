@@ -392,7 +392,7 @@ describe('Utilidades Base (lf-utils.js)', () => {
       // Base descuento: Fijo(10) + Margen(0 en test) + Bono(1) + Variable(20 ya que 300kWh > limite_periodo)
       // Nota: limitePeriodo = (10000/365)*30 = 821 kWh. Como 300 < 821, bonifica los 20€ enteros.
       // Total Base Descuento = 10 + 1 + 20 = 31€
-      // Descuento = 31 * 0.425 = 13.18€ (vulnerable, RDL 7/2026 vigente durante 2026)
+      // Descuento = 31 * 0.425 = 13.18€ (vulnerable, RDL 7/2026 y 49/2026, hasta 31/01/2027)
       expect(res.descuentoEur).toBe(13.18);
     });
 

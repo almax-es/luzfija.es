@@ -12,7 +12,7 @@
  * Salvaguardas de IVA e IEE comprobadas el 16/11/2026.
  *
  * Referencias legales:
- * - Bono social: RD 897/2017 + RDL 7/2026 (financiación: 9,011295 EUR/CUPS/año vigente desde 01/07/2026)
+ * - Bono social: RD 897/2017 + RDL 7/2026 y 49/2026 (financiación: 9,011295 EUR/CUPS/año vigente desde 01/07/2026)
  * - IEE: Ley 38/1992, art. 99, y RDL 7/2026, 18/2026 y 25/2026.
  * - IVA: Ley 37/1992 y RDL 7/2026, 10/2026, 18/2026 y 25/2026.
  *   En Península y Baleares se aplican IVA (21%) e IEE (5,11269632%) de agosto a diciembre de 2026.
@@ -186,14 +186,14 @@
 
     // ═══════════════════════════════════════════════════════════════════
     // BONO SOCIAL (descuento + financiación)
-    // Descuentos 2026: RDL 7/2026 | Financiación: 9,011295 EUR/CUPS/año (vigente desde 01/07/2026)
+    // Descuentos hasta 31/01/2027: RDL 7/2026 y RDL 49/2026 | Financiación: 9,011295 EUR/CUPS/año (vigente desde 01/07/2026)
     // ═══════════════════════════════════════════════════════════════════
     bonoSocial: {
       eurosAnuales: 9.011295,  // €/año
       descuentos2026: {
         vulnerable: 0.425,
         severo: 0.575,
-        referencia: 'RDL 7/2026'
+        referencia: 'RDL 7/2026 y RDL 49/2026'
       },
       descripcion: 'Financiación bono social 2026'
     },
@@ -628,7 +628,7 @@
 
     /**
      * Obtiene el porcentaje vigente del bono social eléctrico.
-     * A 12/04/2026 rige el descuento excepcional del RDL 7/2026 para todo 2026.
+     * Hasta el 31/01/2027 rige el descuento excepcional del RDL 7/2026 (prorrogado por el RDL 49/2026).
      * @param {string} tipo - 'vulnerable' o 'severo'
      * @returns {number} Tipo de descuento en formato decimal
      */
