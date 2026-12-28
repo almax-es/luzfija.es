@@ -1238,9 +1238,9 @@
     },
     {
       "nombre": "Bassols Hogar 24 horas",
-      "cPunta": 0.195,
-      "cLlano": 0.195,
-      "cValle": 0.195,
+      "cPunta": 0.194,
+      "cLlano": 0.194,
+      "cValle": 0.194,
       "p1": 0.099,
       "p2": 0.099,
       "web": "https://bassolsenergia.com/es/tarifas-de-luz/hogar-24-horas/",
@@ -2196,8 +2196,8 @@
     },
     {
       "nombre": "Bassols Hogar Solar 3P",
-      "cPunta": 0.252,
-      "cLlano": 0.181,
+      "cPunta": 0.251,
+      "cLlano": 0.18,
       "cValle": 0.147,
       "p1": 0.122,
       "p2": 0.094,
@@ -2217,8 +2217,8 @@
     },
     {
       "nombre": "Bassols Hogar Ahorro 3P",
-      "cPunta": 0.252,
-      "cLlano": 0.181,
+      "cPunta": 0.251,
+      "cLlano": 0.18,
       "cValle": 0.147,
       "p1": 0.122,
       "p2": 0.094,
@@ -2646,5 +2646,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2026-12-27T20:37:34.485Z"
+  "updatedAt": "2026-12-28T08:41:24.089Z"
 }
