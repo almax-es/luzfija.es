@@ -136,6 +136,20 @@ describe('Guide regulatory guardrails', () => {
     expect(guide).toContain('la lista no caduca al acabar 2026');
   });
 
+  // RD 88/2026 art. 55.2 y 55.3: la reclamacion telefonica es valida y da derecho a justificante.
+  it('does not dismiss phone complaints nor equate awards with administrative rulings', () => {
+    const guide = readGuideText('guias/como-reclamar-a-comercializadora-distribuidora.html');
+    expect(guide).toContain('Por teléfono también vale, pero pide el número de referencia y un justificante');
+    expect(guide).not.toContain('Nunca reclames');
+    expect(guide).not.toContain('resolución de Industria son de obligado cumplimiento');
+  });
+
+  // Circular 3/2020 CNMC art. 7.3: el viernes de 22 a 24 h es llano, no valle.
+  it('does not present Friday night as valley before midnight', () => {
+    const guide = readGuideText('guias/como-adaptar-tus-horarios-para-pagar-menos-luz.html');
+    expect(guide).toContain('viernes por la noche, que no es valle hasta las 00:00');
+  });
+
   // Circular 3/2020 CNMC art. 7.3: no todos los festivos nacionales son valle.
   it('qualifies national holidays as valley periods in summaries and home', () => {
     const periods = readGuideText('guias/que-es-p1-p2-y-p3-en-tu-factura.html');
