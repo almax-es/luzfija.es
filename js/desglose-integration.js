@@ -446,8 +446,8 @@
 
       // Precios de potencia (€/kW·día) - valores regulados PVPC
       const _pvpcPot = window.LF_CONFIG?.peajesPotenciaPVPC ?? {};
-      precioP1 = _pvpcPot.p1 ?? 0.075901;  // Peaje P1 punta
-      precioP2 = _pvpcPot.p2 ?? 0.001987;  // Peaje P2 valle
+      precioP1 = _pvpcPot.p1 ?? 0.074656;  // Peaje P1 punta
+      precioP2 = _pvpcPot.p2 ?? 0.001921;  // Peaje P2 valle
       lfDbg('✅ Precios potencia PVPC:', { precioP1, precioP2 });
     }
 

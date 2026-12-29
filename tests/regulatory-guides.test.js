@@ -21,29 +21,32 @@ function readGuideText(relPath) {
 }
 
 describe('Guide regulatory guardrails', () => {
-  // RDL 25/2026 (BOE-A-2026-20265, 30/09/2026): octubre sin rebaja; arts. 18-21 dejan una
-  // salvaguarda para noviembre (IPC de electricidad de septiembre) y diciembre (IPC de
-  // octubre): IVA 10% e IEE 0,5% solo si la variacion anual supera el 15%.
-  // INE, tabla 76128 (14/10/2026): IPC de electricidad de septiembre 11,4% -> noviembre sin rebaja.
-  // INE, tabla 76128 (13/11/2026): IPC de electricidad de octubre 11,1% -> diciembre sin rebaja.
-  it('documents October to December at the general rates and the unactivated safeguard', () => {
+  // Tipos generales desde el 01/06/2026, tambien en 2027. RDL 25/2026 (arts. 18-21): su salvaguarda
+  // de noviembre y diciembre no se activo (INE, tabla 76128: septiembre 11,4% y octubre 11,1%).
+  it('documents the general rates at the start of 2027 and the unactivated safeguard', () => {
     const facturaGuide = readGuideText('guias/como-leer-tu-factura-de-la-luz-paso-a-paso.html');
 
-    expect(facturaGuide).toContain('el IVA de la luz es el general del 21% y lo sigue siendo en octubre');
-    expect(facturaGuide).toContain('el RDL 25/2026 (BOE de 30/09/2026) no prevé rebaja para octubre');
-    expect(facturaGuide).toContain('supera el 15% en septiembre (para noviembre) o en octubre (para diciembre)');
-    expect(facturaGuide).toContain('subió un 11,4%, por debajo del 15%, así que en noviembre siguen el IVA del 21%');
-    expect(facturaGuide).toContain('subió un 11,1%, también por debajo del 15%, así que en diciembre siguen el IVA del 21%');
-    expect(facturaGuide).toContain('En octubre, noviembre y diciembre de 2026 es del 5,11269632%');
-    expect(facturaGuide).toContain('De agosto a diciembre de 2026, el tipo es del 21%.');
-    expect(facturaGuide).not.toContain('Diciembre depende del IPC de octubre');
-    expect(facturaGuide).not.toContain('en diciembre solo bajaría al 0,5%');
-    expect(facturaGuide).not.toContain('21% de agosto a noviembre de 2026; en diciembre');
-    expect(facturaGuide).not.toContain('21% de agosto a octubre de 2026');
-    expect(facturaGuide).not.toContain('En agosto de 2026 esa variación fue del 9,2%');
+    expect(facturaGuide).toContain('En 2027 se empieza con el tipo general del 21%');
+    expect(facturaGuide).toContain('no llegó a activarse');
+    expect(facturaGuide).toContain('subió un 11,4% en septiembre y un 11,1% en octubre');
+    expect(facturaGuide).toContain('también al empezar 2027, es del 5,11269632%');
+    expect(facturaGuide).toContain('Desde el 1 de junio de 2026, el tipo es del 21%.');
+    expect(facturaGuide).not.toContain('De agosto a diciembre de 2026, el tipo es del 21%');
+    expect(facturaGuide).not.toContain('así que en diciembre siguen');
     expect(facturaGuide).not.toContain('mientras no se publique una prórroga');
-    expect(facturaGuide).not.toContain('21% en agosto y septiembre de 2026)');
-    expect(facturaGuide).not.toContain('pendiente de la condición legal de IPC para septiembre');
+  });
+
+  // DA 58 y DA 62 LIRPF: solo 2026, sin prorroga. Se mantienen explicadas para la renta de 2026.
+  it('presents the 2026 IRPF deductions as closed for new installations and purchases', () => {
+    const solar = readGuideText('guias/autoconsumo-y-placas-solares-lo-basico.html');
+    const recarga = readGuideText('guias/instalar-punto-recarga-garaje-comunitario.html');
+    const coche = readGuideText('guias/coche-electrico-que-tarifa-elegir-y-como-cargar-barato.html');
+    expect(solar).toContain('una instalación que termine en 2027 no da derecho a ella');
+    expect(solar).toContain('declaración de la renta de 2026, que se presenta en 2027');
+    expect(solar).not.toContain('en 2026 puedes deducirte');
+    expect(recarga).toContain('un cargador que instales en 2027 no da derecho a ella');
+    expect(coche).toContain('terminó el 31/12/2026 y no está prorrogada');
+    expect(coche).not.toContain('sigue vigente la deducción estatal');
   });
 
   // RD 897/2017 art. 6.3: el descuento se aplica a todos los terminos del PVPC.
@@ -118,15 +121,15 @@ describe('Guide regulatory guardrails', () => {
   // la matriculacion directa conserva el literal "antes de" del apartado 2.d.
   it('distinguishes the two vehicle IRPF deadlines', () => {
     const guide = readGuideText('guias/coche-electrico-que-tarifa-elegir-y-como-cargar-barato.html');
-    expect(guide).toContain('matricular el coche antes del 31/12/2026');
-    expect(guide).toContain('pagar a cuenta al vendedor al menos el 25% del valor de adquisición hasta el 31/12/2026, incluido');
+    expect(guide).toContain('matriculado el coche antes del 31/12/2026');
+    expect(guide).toContain('pagado a cuenta al vendedor al menos el 25% del valor de adquisición hasta el 31/12/2026, incluido');
     expect(guide).not.toContain('25% del precio antes de esa fecha');
   });
 
   // RD 609/2026 art. 5.4: agotar el credito abre lista de espera, sin derecho a la ayuda.
   it('explains the Auto+ waiting list without promising an award', () => {
     const guide = readGuideText('guias/coche-electrico-que-tarifa-elegir-y-como-cargar-barato.html');
-    expect(guide).toContain('puedes seguir presentando solicitudes hasta el cierre del plazo');
+    expect(guide).toContain('ya no admite solicitudes nuevas');
     expect(guide).toContain('lista de espera por orden de presentación');
     expect(guide).toContain('Entrar en esa lista no da derecho a cobrar la ayuda');
   });

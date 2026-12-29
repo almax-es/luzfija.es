@@ -126,10 +126,10 @@
       const diasAnioPotencia = _pvpcPot.diasAnio ?? 365;
       const margenAnual = _pvpcPot.anualMargen ?? (_pvpcPot.margen ?? 0.008529) * diasAnioPotencia;
       const rawPotP1 = d.isPVPC
-        ? roundMoneyProducts([[safeNum(datos.potenciaP1), _pvpcPot.p1 ?? 0.075901, diasCalc]])
+        ? roundMoneyProducts([[safeNum(datos.potenciaP1), _pvpcPot.p1 ?? 0.074656, diasCalc]])
         : roundMoneyProducts([[safeNum(datos.potenciaP1), diasCalc, safeNum(datos.precioP1)]]);
       const rawPotP2 = d.isPVPC
-        ? roundMoneyProducts([[safeNum(datos.potenciaP2), _pvpcPot.p2 ?? 0.001987, diasCalc]])
+        ? roundMoneyProducts([[safeNum(datos.potenciaP2), _pvpcPot.p2 ?? 0.001921, diasCalc]])
         : roundMoneyProducts([[safeNum(datos.potenciaP2), diasCalc, safeNum(datos.precioP2)]]);
       const [potP1Disp, potP2Disp] = reconcileToTarget(d.pot, [rawPotP1, rawPotP2]);
 

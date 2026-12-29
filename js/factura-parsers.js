@@ -72,8 +72,8 @@
 
       // HEURÍSTICA, no regla normativa: la resolución fija la unidad (€/kW·año) pero
       // no un mínimo. Un precio de potencia punta por debajo de 1 €/kW·año no es
-      // verosímil hoy, porque solo los peajes y cargos regulados de P1 suman ~27,70
-      // €/kW·año en 2026; por eso esa unidad se considera no verificable, no falsa.
+      // verosímil hoy, porque solo los peajes y cargos regulados de P1 suman ~27,25
+      // €/kW·año en 2027; por eso esa unidad se considera no verificable, no falsa.
       // P2 no sirve de prueba: su parte regulada sí puede quedar por debajo de 1.
       const QR_POTENCIA_ANUAL_MINIMA_EUR = 1;
 

@@ -4,7 +4,7 @@
 **Estado**: ✅ Validado contra normativa CNMC/BOE
 **Referencia CNMC** v2.1.3 (02/10/2026, con casos reconfirmados el 08/10/2026).
 
-En Península y Baleares se aplican los tipos generales de IVA (21%) e IEE (5,11269632%) de agosto a diciembre de 2026. Los IPC anuales de electricidad de junio (6,0%) y julio (8,4%) quedaron por debajo del umbral del 15% del RDL 18/2026 para agosto y septiembre. El RDL 25/2026 contemplaba una rebaja en noviembre y diciembre si se superaba ese mismo umbral, pero los IPC de referencia de septiembre (11,4%) y octubre (11,1%) quedaron por debajo. Véase [el registro normativo](MANTENIMIENTO-NORMATIVO.md).
+En Península y Baleares se aplican los tipos generales de IVA (21%) e IEE (5,11269632%) desde el 01/06/2026, también en 2027. Los IPC anuales de electricidad de junio (6,0%) y julio (8,4%) quedaron por debajo del umbral del 15% del RDL 18/2026 para agosto y septiembre. El RDL 25/2026 contemplaba una rebaja en noviembre y diciembre si se superaba ese mismo umbral, pero los IPC de referencia de septiembre (11,4%) y octubre (11,1%) quedaron por debajo. Véase [el registro normativo](MANTENIMIENTO-NORMATIVO.md).
 
 **Nota de alcance**: Este documento cubre el motor de cálculo. Para inventario funcional completo de la web (todas las páginas y flujos), ver `CAPACIDADES-WEB.md`.
 
@@ -31,8 +31,8 @@ Una factura de electricidad en España contiene:
 ```
 ┌─────────────────────────────────────────────┐
 │ TÉRMINO POTENCIA (PVPC: €/kW·año prorrateado)│
-│ - P1: kW × 27,704413 €/kW·año × días/365   │
-│ - P2: kW × 0,725423 €/kW·año × días/365    │
+│ - P1: kW × 27,249420 €/kW·año × días/365   │
+│ - P2: kW × 0,701063 €/kW·año × días/365    │
 ├─────────────────────────────────────────────┤
 │ TÉRMINO ENERGÍA (€/kWh por periodo)         │
 │ - P1: 100 kWh × 0,2223 €/kWh               │
@@ -201,14 +201,14 @@ Los otros dos consumidores de este patrón ya lo hacían bien y conviene no "uni
 `js/lf-surplus-prices.js` y `js/pvpc-stats-csv.js` calculan su precio medio con la suma horaria
 cruda y reservan la suma normalizada para el KPI monetario.
 
-### Potencia PVPC 2026: conservar magnitudes anuales
+### Potencia PVPC 2027: conservar magnitudes anuales
 
-Los componentes oficiales de potencia 2.0TD de 2026 se publican en €/kW·año. El motor conserva
-`anualP1 = 27,704413`, `anualP2 = 0,725423` y `anualMargen = 3,113`, y para 2026 prorratea por
+Los componentes oficiales de potencia 2.0TD de 2027 se publican en €/kW·año. El motor conserva
+`anualP1 = 27,249420`, `anualP2 = 0,701063` y `anualMargen = 3,113`, y para 2027 prorratea por
 `días/365` con numerador/divisor decimal exacto, sin redondear primero el cociente diario ni
 materializar el producto intermedio como `Number`. Los campos `p1`, `p2` y
 `margen` diarios siguen existiendo por compatibilidad y se derivan de esas magnitudes anuales.
-`diasAnio = 365` pertenece a la configuración 2026: no debe generalizarse a años bisiestos ni a
+`diasAnio = 365` pertenece a la configuración 2027: no debe generalizarse a años bisiestos ni a
 periodos históricos que crucen ejercicios con términos regulados distintos sin segmentarlos.
 
 ### ✅ Validación: Caso CNMC (221 kWh con Bono Social)
@@ -817,8 +817,10 @@ Si eres una IA revisando este código:
 - **BOE-A-2019-5089**: RD 244/2019 (Autoconsumo y compensación)
 - **BOE-A-2020-1066**: CNMC Circular 3/2020 (Periodos horarios 2.0TD)
 - **BOE-A-2017-11505**: RD 897/2017 (Bono Social)
+- **BOE-A-2026-27471**: Resolución CNMC de 23/12/2026 (peajes de transporte y distribución 2027)
+- **BOE-A-2026-27419**: Orden TED/1395/2026 (cargos del sistema eléctrico 2027)
 - **BOE-A-2025-26705**: Orden TED/1524/2025 (valor inicial de financiación del Bono Social 2026)
-- **BOE-A-2026-13759**: Orden TED/634/2026 (valor actualizado de financiación del Bono Social 2026)
+- **BOE-A-2026-13759**: Orden TED/634/2026 (financiación del Bono Social vigente desde el 01/07/2026)
 - **CNMC Simulador de la factura de la luz**: https://comparador.cnmc.gob.es/facturaluz/inicio (v2.1.3, 02/10/2026; casos reconfirmados el 08/10/2026). La URL antigua `cnmc.es/consumidores/simulador` da 404.
 
 ---

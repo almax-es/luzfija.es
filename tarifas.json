@@ -2198,7 +2198,7 @@
       "nombre": "Bassols Hogar Solar 3P",
       "cPunta": 0.251,
       "cLlano": 0.18,
-      "cValle": 0.147,
+      "cValle": 0.146,
       "p1": 0.122,
       "p2": 0.094,
       "web": "https://bassolsenergia.com/es/monedero-solar/",
@@ -2219,7 +2219,7 @@
       "nombre": "Bassols Hogar Ahorro 3P",
       "cPunta": 0.251,
       "cLlano": 0.18,
-      "cValle": 0.147,
+      "cValle": 0.146,
       "p1": 0.122,
       "p2": 0.094,
       "web": "https://bassolsenergia.com/es/tarifas-de-luz/hogar-ahorro/",
@@ -2646,5 +2646,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2026-12-28T20:04:28.622Z"
+  "updatedAt": "2026-12-29T14:44:10.139Z"
 }

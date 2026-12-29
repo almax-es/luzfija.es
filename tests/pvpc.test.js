@@ -358,7 +358,7 @@ describe('PVPC Engine (js/pvpc.js)', () => {
     vi.useRealTimers();
   });
 
-  it('prorratea la potencia PVPC 2026 desde los importes anuales oficiales sin redondeo diario previo', async () => {
+  it('prorratea la potencia PVPC 2027 desde los importes anuales oficiales sin redondeo diario previo', async () => {
     vi.setSystemTime(new Date('2026-01-08T12:00:00Z'));
     global.fetch.mockResolvedValue({
       ok: true,
@@ -377,11 +377,15 @@ describe('PVPC Engine (js/pvpc.js)', () => {
     });
 
     expect(result).toBeDefined();
-    expect(result.terminoFijo).toBeCloseTo(0.7243766432876712, 12);
+    expect(result.terminoFijo).toBeCloseTo(0.7121629915068493, 12);
     expect(result.costeMargenPot).toBeCloseTo(0.07931753424657534, 12);
-    expect(result.totalFactura).toBe(1.09);
-    expect(window.LF_CONFIG.peajesPotenciaPVPC.p1).toBeCloseTo(27.704413 / 365, 15);
-    expect(window.LF_CONFIG.peajesPotenciaPVPC.p2).toBeCloseTo(0.725423 / 365, 15);
+    expect(result.totalFactura).toBe(1.06);
+    // Peajes (BOE-A-2026-27471) + cargos (BOE-A-2026-27419), aplicables desde el 01/01/2027.
+    expect(window.LF_CONFIG.peajesPotenciaPVPC.p1).toBeCloseTo((23.054645 + 4.194775) / 365, 15);
+    expect(window.LF_CONFIG.peajesPotenciaPVPC.p2).toBeCloseTo((0.431288 + 0.269775) / 365, 15);
+    expect(window.LF_CONFIG.peajesCargosEnergia.P1).toBeCloseTo(0.030961 + 0.061581, 12);
+    expect(window.LF_CONFIG.peajesCargosEnergia.P2).toBeCloseTo(0.015197 + 0.012316, 12);
+    expect(window.LF_CONFIG.peajesCargosEnergia.P3).toBeCloseTo(0.000071 + 0.003079, 12);
     expect(window.LF_CONFIG.peajesPotenciaPVPC.margen).toBeCloseTo(3.113 / 365, 15);
     vi.useRealTimers();
   });

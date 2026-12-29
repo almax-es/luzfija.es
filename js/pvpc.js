@@ -639,7 +639,7 @@
         const mmdd = String(ymd || '').slice(5, 10);
         return window.LF?.csvUtils?.esFestivoNacionalMmdd?.(mmdd) === true;
       };
-const PEAJES_POT_DIA = window.LF_CONFIG?.peajesPotenciaPVPC ?? { diasAnio: 365, anualP1: 0.075901 * 365, anualP2: 0.001987 * 365, anualMargen: 0.008529 * 365, p1: 0.075901, p2: 0.001987, margen: 0.008529 };
+const PEAJES_POT_DIA = window.LF_CONFIG?.peajesPotenciaPVPC ?? { diasAnio: 365, anualP1: 0.074656 * 365, anualP2: 0.001921 * 365, anualMargen: 0.008529 * 365, p1: 0.074656, p2: 0.001921, margen: 0.008529 };
 
       // GeoId para precios horarios (REE/ESIOS). En el UI Ceuta/Melilla viene combinado;
       // usamos el geo_id de Ceuta (8744). Si por cualquier razón faltase, hacemos fallback a 8745.
@@ -913,7 +913,7 @@ const PEAJES_POT_DIA = window.LF_CONFIG?.peajesPotenciaPVPC ?? { diasAnio: 365, 
         pvpcErrorShown = false;
         
         // TÉRMINO FIJO (peajes + cargos de potencia). La regulación publica
-        // importes anuales; para la configuración 2026 se prorratean por días/365
+        // importes anuales; para la configuración 2027 se prorratean por días/365
         // sin redondear previamente a un literal diario de seis decimales.
         const diasAnioPot = Number(PEAJES_POT_DIA.diasAnio) || 365;
         const anualP1 = Number.isFinite(Number(PEAJES_POT_DIA.anualP1)) ? Number(PEAJES_POT_DIA.anualP1) : (Number(PEAJES_POT_DIA.p1) * diasAnioPot);

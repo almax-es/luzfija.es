@@ -83,14 +83,14 @@ describe('Desglose de Factura (desglose-factura.js)', () => {
       precioP1: window.LF_CONFIG.peajesPotenciaPVPC.p1,
       precioP2: window.LF_CONFIG.peajesPotenciaPVPC.p2,
       metaPvpc: {
-        terminoFijo: 8.18,
+        terminoFijo: 8.04,
         costeMargenPot: 0.90,
         terminoVariable: 48.58,
         bonoSocial: 0.74,
-        impuestoElectrico: 2.99,
+        impuestoElectrico: 2.98,
         equipoMedida: 0.80,
-        iva: 13.06,
-        totalFactura: 75.25
+        iva: 13.03,
+        totalFactura: 75.07
       }
     };
     Desglose.init();
@@ -100,15 +100,15 @@ describe('Desglose de Factura (desglose-factura.js)', () => {
     const secciones = [...body.querySelectorAll('.desglose-seccion')];
     const potencia = secciones.find((seccion) => seccion.querySelector('h3')?.textContent.includes('POTENCIA'));
     const otros = secciones.find((seccion) => seccion.querySelector('h3')?.textContent.includes('OTROS CONCEPTOS'));
-    expect(potencia.querySelector('.desglose-importe-header').textContent).toContain('9,08');
-    expect(importeParaConcepto(potencia, 'Peajes y cargos de potencia')).toBe(8.18);
-    expect(importeParaConcepto(potencia, '→ P1 (Punta)')).toBe(7.97);
-    expect(importeParaConcepto(potencia, '→ P2 (Valle)')).toBe(0.21);
+    expect(potencia.querySelector('.desglose-importe-header').textContent).toContain('8,94');
+    expect(importeParaConcepto(potencia, 'Peajes y cargos de potencia')).toBe(8.04);
+    expect(importeParaConcepto(potencia, '→ P1 (Punta)')).toBe(7.84);
+    expect(importeParaConcepto(potencia, '→ P2 (Valle)')).toBe(0.20);
     expect(importeParaConcepto(potencia, 'Margen de comercialización fijo')).toBe(0.90);
     expect(potencia.textContent).toContain('kW en punta × 3,113 €/kW·año');
-    expect(otros.querySelector('.desglose-importe-header').textContent).toContain('4,53');
+    expect(otros.querySelector('.desglose-importe-header').textContent).toContain('4,52');
     expect(body.textContent.match(/Margen de comercialización fijo/g)).toHaveLength(1);
-    expect(body.textContent).toContain('75,25');
+    expect(body.textContent).toContain('75,07');
   });
 
   it('Debe calcular correctamente un desglose BÁSICO (Península) con el régimen actual', () => {
@@ -396,11 +396,11 @@ describe('Desglose de Factura (desglose-factura.js)', () => {
     Desglose.renderizar(desglose, datos);
 
     const bodyText = Desglose.modal.querySelector('.desglose-body').textContent;
-    expect(desglose.credit1).toBeCloseTo(25.86, 2);
-    expect(desglose.excedenteNoCompensableEur).toBeCloseTo(3.28, 2);
-    expect(desglose.excedenteSobranteEur).toBeCloseTo(3.28, 2);
-    expect(desglose.bvSaldoFin).toBeCloseTo(3.28, 2);
-    expect(desglose.totalRanking).toBeCloseTo(desglose.totalBase - 3.28, 2);
+    expect(desglose.credit1).toBeCloseTo(26.24, 2);
+    expect(desglose.excedenteNoCompensableEur).toBeCloseTo(2.90, 2);
+    expect(desglose.excedenteSobranteEur).toBeCloseTo(2.90, 2);
+    expect(desglose.bvSaldoFin).toBeCloseTo(2.90, 2);
+    expect(desglose.totalRanking).toBeCloseTo(desglose.totalBase - 2.90, 2);
     expect(bodyText).toContain('pasan a tu Batería Virtual');
     expect(bodyText).toContain('A batería virtual');
   });

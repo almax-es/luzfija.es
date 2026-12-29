@@ -1189,11 +1189,11 @@ describe('Motor de Cálculo (lf-calc.js)', () => {
 
       const res = window.LF.state.rows[0];
 
-      expect(res.fvCredit1).toBeCloseTo(25.86, 2);
-      expect(res.fvExcedenteNoCompensable).toBeCloseTo(3.28, 2);
-      expect(res.fvExcedenteSobrante).toBeCloseTo(3.28, 2);
-      expect(res.fvBvSaldoFin).toBeCloseTo(3.28, 2);
-      expect(res.totalNum).toBeCloseTo(res.fvTotalFinal - 3.28, 2);
+      expect(res.fvCredit1).toBeCloseTo(26.24, 2);
+      expect(res.fvExcedenteNoCompensable).toBeCloseTo(2.90, 2);
+      expect(res.fvExcedenteSobrante).toBeCloseTo(2.90, 2);
+      expect(res.fvBvSaldoFin).toBeCloseTo(2.90, 2);
+      expect(res.totalNum).toBeCloseTo(res.fvTotalFinal - 2.90, 2);
     });
 
     it('ENERGIA_PARCIAL con BV acumula todo el sobrante no usado aunque supere peajes/cargos', async () => {
@@ -1228,11 +1228,11 @@ describe('Motor de Cálculo (lf-calc.js)', () => {
 
       const res = window.LF.state.rows[0];
 
-      expect(res.fvCredit1).toBeCloseTo(25.86, 2);
-      expect(res.fvExcedenteNoCompensable).toBeCloseTo(7.23, 2);
-      expect(res.fvExcedenteSobrante).toBeCloseTo(14.14, 2);
-      expect(res.fvBvSaldoFin).toBeCloseTo(14.14, 2);
-      expect(res.totalNum).toBeCloseTo(res.fvTotalFinal - 14.14, 2);
+      expect(res.fvCredit1).toBeCloseTo(26.24, 2);
+      expect(res.fvExcedenteNoCompensable).toBeCloseTo(6.85, 2);
+      expect(res.fvExcedenteSobrante).toBeCloseTo(13.76, 2);
+      expect(res.fvBvSaldoFin).toBeCloseTo(13.76, 2);
+      expect(res.totalNum).toBeCloseTo(res.fvTotalFinal - 13.76, 2);
     });
 
     it('Debe manejar Días = 0 usando valor por defecto (30 días)', async () => {

@@ -9,16 +9,15 @@
  * lf-config.js - Configuración centralizada de valores regulados
  * 
  * Este archivo contiene todos los valores que pueden cambiar por legislación.
- * Salvaguardas de IVA e IEE comprobadas el 16/11/2026.
+ * Salvaguardas de IVA e IEE comprobadas el 29/12/2026.
  *
  * Referencias legales:
  * - Bono social: RD 897/2017 + RDL 7/2026 y 49/2026 (financiación: 9,011295 EUR/CUPS/año vigente desde 01/07/2026)
  * - IEE: Ley 38/1992, art. 99, y RDL 7/2026, 18/2026 y 25/2026.
  * - IVA: Ley 37/1992 y RDL 7/2026, 10/2026, 18/2026 y 25/2026.
- *   En Península y Baleares se aplican IVA (21%) e IEE (5,11269632%) de agosto a diciembre de 2026.
- *   El RDL 25/2026 solo contempla rebajas en noviembre y diciembre. Los IPC anuales de electricidad
- *   (subclase 04.5.1.0) de septiembre (11,4%) y octubre (11,1%), que deciden esos dos meses,
- *   quedaron por debajo del umbral del 15% de los arts. 18 a 21 del RDL 25/2026.
+ *   En Península y Baleares se aplican los tipos generales de IVA (21%) e IEE (5,11269632%) desde el
+ *   01/06/2026, también en 2027. Las rebajas condicionadas al IPC de los RDL 18/2026 y 25/2026 no se
+ *   activaron en ningún mes y su última ventana fue diciembre de 2026.
  * - IGIC: texto refundido del Decreto Legislativo canario 1/2025 (BOC-j-2025-90249; deroga los arts. 51, 52 y 54
  *   de la Ley 4/2012): 0% vivienda ≤10kW (art. 33.Uno.22.º), 3% otros (art. 34.Uno.a), redaccion del
  *   Decreto-ley 3/2026, BOE-A-2026-12302) y 7% contador (tipo general, art. 32.1).
@@ -167,8 +166,8 @@
     // ═══════════════════════════════════════════════════════════════════
     // VERSIÓN Y FECHA DEL ÚLTIMO CAMBIO DE VALORES
     // ═══════════════════════════════════════════════════════════════════
-    version: '2026.08',
-    ultimaActualizacion: '2026-08-19',
+    version: '2027.01',
+    ultimaActualizacion: '2026-12-29',
 
     // ═══════════════════════════════════════════════════════════════════
     // CONSTANTES DE VALIDACIÓN COMPARTIDAS
@@ -195,7 +194,7 @@
         severo: 0.575,
         referencia: 'RDL 7/2026 y RDL 49/2026'
       },
-      descripcion: 'Financiación bono social 2026'
+      descripcion: 'Financiación bono social (Orden TED/634/2026)'
     },
 
     // ═══════════════════════════════════════════════════════════════════
@@ -219,38 +218,38 @@
 
     // ═══════════════════════════════════════════════════════════════════
     // PEAJES Y CARGOS DE ENERGÍA — Tarifa 2.0TD (€/kWh por periodo)
-    // Peajes: Resolución CNMC 18/12/2025 (BOE-A-2025-26348), Circular 3/2020
-    // Cargos: Orden TED/1524/2025 (BOE-A-2025-26705)
-    // Vigentes desde 1 de enero de 2026
+    // Peajes: Resolución CNMC 23/12/2026 (BOE-A-2026-27471), Circular 3/2020
+    // Cargos: Orden TED/1395/2026 (BOE-A-2026-27419), segmento tarifario 1
+    // Vigentes desde 1 de enero de 2027
     // ═══════════════════════════════════════════════════════════════════
     peajesCargosEnergia: {
       // Peajes transporte+distribución + Cargos del sistema (sumados)
-      P1: 0.097553,   // Punta:  peaje 0.033261 + cargo 0.064292
-      P2: 0.029267,   // Llano:  peaje 0.016409 + cargo 0.012858
-      P3: 0.003292,   // Valle:  peaje 0.000077 + cargo 0.003215
-      descripcion: 'Peajes + cargos energía 2.0TD 2026'
+      P1: 0.092542,   // Punta:  peaje 0.030961 + cargo 0.061581
+      P2: 0.027513,   // Llano:  peaje 0.015197 + cargo 0.012316
+      P3: 0.003150,   // Valle:  peaje 0.000071 + cargo 0.003079
+      descripcion: 'Peajes + cargos energía 2.0TD 2027'
     },
 
     // ═══════════════════════════════════════════════════════════════════
     // PEAJES + CARGOS DE POTENCIA PVPC — Tarifa 2.0TD
-    // La regulación publica estos componentes en €/kW·año. En 2026 se
+    // La regulación publica estos componentes en €/kW·año. En 2027 se
     // prorratean por días/365 sin redondear antes a un literal diario.
-    // P1: peaje 23,324952 + cargo 4,379461 = 27,704413 €/kW·año.
-    // P2: peaje 0,443770 + cargo 0,281653 = 0,725423 €/kW·año.
+    // P1: peaje 23,054645 + cargo 4,194775 = 27,249420 €/kW·año.
+    // P2: peaje 0,431288 + cargo 0,269775 = 0,701063 €/kW·año.
     // CCF: 3,113 €/kW·año (ETU/1948/2016; continuidad TED/1484/2021).
     // Los campos diarios se mantienen por compatibilidad, derivados a precisión
-    // completa. `diasAnio` pertenece a la configuración 2026; no es una regla
+    // completa. `diasAnio` pertenece a la configuración 2027; no es una regla
     // universal para años bisiestos.
     // ═══════════════════════════════════════════════════════════════════
     peajesPotenciaPVPC: {
       diasAnio: 365,
-      anualP1: 27.704413,
-      anualP2: 0.725423,
+      anualP1: 27.249420,
+      anualP2: 0.701063,
       anualMargen: 3.113,
-      p1: 27.704413 / 365,
-      p2: 0.725423 / 365,
+      p1: 27.249420 / 365,
+      p2: 0.701063 / 365,
       margen: 3.113 / 365,
-      descripcion: 'Peajes + cargos de potencia PVPC 2.0TD 2026'
+      descripcion: 'Peajes + cargos de potencia PVPC 2.0TD 2027'
     },
 
     // ═══════════════════════════════════════════════════════════════════
