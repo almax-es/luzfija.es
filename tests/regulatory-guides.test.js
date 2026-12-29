@@ -192,6 +192,16 @@ describe('Guide regulatory guardrails', () => {
     expect(servicios).not.toContain('un extra que te colaron');
   });
 
+  // getHourlyProfile promedia todos los dias; no hay filtro de laborables en la pagina.
+  it('describes the hourly profile and the bill estimate without overclaiming', () => {
+    const observatorio = readGuideText('estadisticas/index.html');
+    expect(observatorio).toContain('¿El perfil horario incluye fines de semana y festivos?');
+    expect(observatorio).not.toContain('criterio calendario básico');
+    const calculadora = readGuideText('calcular-factura-luz.html');
+    expect(calculadora).not.toContain('estimaciones muy precisas');
+    expect(calculadora).not.toContain('IVA/IGIC)');
+  });
+
   // Circular 3/2020 CNMC art. 7.3: el viernes de 22 a 24 h es llano, no valle.
   it('does not present Friday night as valley before midnight', () => {
     const guide = readGuideText('guias/como-adaptar-tus-horarios-para-pagar-menos-luz.html');

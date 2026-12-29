@@ -3,7 +3,7 @@
   <meta charset="utf-8"/>
 
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://luzfija.goatcounter.com; connect-src 'self' https://luzfija.goatcounter.com; worker-src 'self' blob:; form-action 'self';">
-<script src="/js/frame-guard.js?v=20261229-181757"></script>
+<script src="/js/frame-guard.js?v=20261229-184555"></script>
 <script>
 try {
   if (typeof window.currentYear !== 'number') window.currentYear = new Date().getFullYear();
@@ -37,8 +37,8 @@ try {
   }, true);
 })();
 </script>
-<script src="/js/config.js?v=20261229-181757"></script>
-<script src="/js/theme.js?v=20261229-181757"></script>
+<script src="/js/config.js?v=20261229-184555"></script>
+<script src="/js/theme.js?v=20261229-184555"></script>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <meta content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" name="robots"/>
   <link href="/manifest.webmanifest" rel="manifest"/>
@@ -96,9 +96,9 @@ try {
       "Estimación de PVPC con precios horarios",
       "Importación automática de CSV (Datadis, distribuidoras)",
       "Entrada manual de consumos por periodos",
-      "Cálculo de todos los impuestos (IEE, IVA/IGIC)",
+      "Cálculo de todos los impuestos (IEE, IVA, IGIC o IPSI)",
       "Procesamiento local: sin registro, datos de cálculo en tu navegador",
-      "Soporte Península, Canarias, Ceuta y Melilla",
+      "Soporte Península, Baleares, Canarias, Ceuta y Melilla",
       "Comparación automática de comercializadoras incluidas",
       "Exportación e importación de configuraciones"
     ],
@@ -168,7 +168,7 @@ try {
       {
         "@type": "HowToStep",
         "name": "Selecciona tu zona fiscal",
-        "text": "Elige si vives en Península, Canarias, Ceuta o Melilla para aplicar los impuestos correctos (IVA/IGIC).",
+        "text": "Elige si vives en Península o Baleares, en Canarias, o en Ceuta o Melilla para aplicar el impuesto correcto (IVA, IGIC o IPSI).",
         "position": 3
       },
       {
@@ -207,7 +207,7 @@ try {
       "name": "¿El simulador incluye impuestos?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Sí, el cálculo incluye los impuestos vigentes: el impuesto eléctrico y el impuesto indirecto según zona fiscal (IVA, IGIC o IPSI). Además incorpora otros conceptos de la factura que no son impuestos, como el alquiler del contador y los peajes de acceso. El resultado es una estimación muy cercana a tu factura real."
+        "text": "Sí, el cálculo incluye los impuestos vigentes: el impuesto eléctrico y el impuesto indirecto según zona fiscal (IVA, IGIC o IPSI). Además incorpora otros conceptos de la factura que no son impuestos, como el alquiler del contador y los peajes de acceso. El resultado es una estimación: cuanto más se parezcan los datos que pongas a los de tu factura, más se acercará."
       }
     },
     {
@@ -305,10 +305,10 @@ try {
 
 
 
-  <link href="/styles.css?v=20261229-181757" rel="stylesheet"/>
+  <link href="/styles.css?v=20261229-184555" rel="stylesheet"/>
   <meta name="color-scheme" content="dark light"/>
   <link rel="preload" href="/fonts/outfit-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/fonts.css?v=20261229-181757">
+  <link rel="stylesheet" href="/fonts.css?v=20261229-184555">
 
     <meta name="theme-color" content="#8B5CF6">
 <style>
@@ -400,8 +400,8 @@ html.light-mode{--accent-text:#5B21B6;--ok-text:#166534;--warn-text:#92400E;--da
 
     <details class="u-s-fe65e09">
       <summary class="u-s-21be150">¿Los cálculos son precisos?</summary>
-      <p class="u-mt-16px">Usamos las mismas fórmulas que las comercializadoras. Los resultados son estimaciones muy precisas,
-      pero ten en cuenta que los precios de las tarifas pueden cambiar (las actualizamos regularmente).</p>
+      <p class="u-mt-16px">Aplicamos los conceptos y los impuestos de una factura normal a los datos que pongas. Es una estimación:
+      tu factura puede variar algo por los días facturados, los redondeos o las condiciones de tu contrato, y los precios de las tarifas pueden cambiar (los actualizamos regularmente).</p>
     </details>
 
   <section class="faq-section" id="faq">
@@ -416,7 +416,7 @@ html.light-mode{--accent-text:#5B21B6;--ok-text:#166534;--warn-text:#92400E;--da
   </details>
   <details class="faq-item">
     <summary>¿El simulador incluye impuestos?</summary>
-    <p>Sí, el cálculo incluye los impuestos vigentes: el impuesto eléctrico y el impuesto indirecto según zona fiscal (IVA, IGIC o IPSI). Además incorpora otros conceptos de la factura que no son impuestos, como el alquiler del contador y los peajes de acceso. El resultado es una estimación muy cercana a tu factura real.</p>
+    <p>Sí, el cálculo incluye los impuestos vigentes: el impuesto eléctrico y el impuesto indirecto según zona fiscal (IVA, IGIC o IPSI). Además incorpora otros conceptos de la factura que no son impuestos, como el alquiler del contador y los peajes de acceso. El resultado es una estimación: cuanto más se parezcan los datos que pongas a los de tu factura, más se acercará.</p>
   </details>
   <details class="faq-item">
     <summary>¿Es gratis usar la calculadora?</summary>
@@ -430,7 +430,7 @@ html.light-mode{--accent-text:#5B21B6;--ok-text:#166534;--warn-text:#92400E;--da
 </article>
 
 </div>
-<script defer="" src="/js/tracking.js?v=20261229-181757"></script>
+<script defer="" src="/js/tracking.js?v=20261229-184555"></script>
 
 <!-- INTERNAL LINKS SECTION -->
 <section class="u-s-6089d3d">
