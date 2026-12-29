@@ -180,6 +180,18 @@ describe('Guide regulatory guardrails', () => {
     }
   });
 
+  // RD 88/2026 art. 38 (doce meses entre cambios de potencia), art. 28.3 (la excepcion es solo
+  // para precio fijo) y art. 18.7 (la empresa acredita la solicitud del servicio).
+  it('keeps the power-change interval, the indexed-contract exit right and the proof-of-request rule', () => {
+    expect(readGuideText('guias/que-potencia-contratar-segun-tu-casa-y-tus-habitos.html')).toContain('hace menos de 12 meses');
+    const indexadas = readGuideText('guias/tarifas-indexadas-pool-cuota-cuando-interesan-y-cuando-no.html');
+    expect(indexadas).toContain('puedes dejar el suministro cuando quieras sin penalización');
+    expect(indexadas).not.toContain('300+ kWh/mes');
+    const servicios = readGuideText('guias/servicios-extra-y-mantenimiento-como-detectarlos-y-quitarlos.html');
+    expect(servicios).toContain('si no puede acreditarlo, no puede cobrártelo');
+    expect(servicios).not.toContain('un extra que te colaron');
+  });
+
   // Circular 3/2020 CNMC art. 7.3: el viernes de 22 a 24 h es llano, no valle.
   it('does not present Friday night as valley before midnight', () => {
     const guide = readGuideText('guias/como-adaptar-tus-horarios-para-pagar-menos-luz.html');
