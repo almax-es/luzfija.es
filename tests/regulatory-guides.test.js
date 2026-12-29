@@ -132,6 +132,8 @@ describe('Guide regulatory guardrails', () => {
     expect(guide).toContain('ya no admite solicitudes nuevas');
     expect(guide).toContain('lista de espera por orden de presentación');
     expect(guide).toContain('Entrar en esa lista no da derecho a cobrar la ayuda');
+    // El credito de las dos convocatorias de 2026 es incorporable: la lista no caduca el 31/12.
+    expect(guide).toContain('la lista no caduca al acabar 2026');
   });
 
   // Circular 3/2020 CNMC art. 7.3: no todos los festivos nacionales son valle.
