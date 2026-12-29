@@ -7429,6 +7429,9 @@ Orden ITC/3860/2007), FAQ del MITECO y guia para consumidores de la CNMC (enero 
 - **Frase sin base legal: "la distribuidora debe permitir descargar en CSV y Excel".** Ni el RD 88/2026 ni la
   Orden ITC/3860/2007 fijan formato (barrido de "csv", "excel", "formato"). Los arts. 6.y y 8.4 RD 88/2026 dan
   acceso gratuito, descarga y prohiben condicionar el acceso. Reescrita en la guia de consumo horario.
+  **RECTIFICADO el 29/12/2026:** el barrido solo miro esas dos normas. El formato SI esta fijado en el P.O. 10.11,
+  apartado 5.3.2 (BOE-A-2025-6693, vigente): CSV y Excel, historico minimo de 24 meses y alta previa del consumidor.
+  Y el art. 8.4 RD 88/2026 trata de la base de datos de puntos de suministro, no de la curva horaria.
 - **DA 58 LIRPF incompleta para la compra.** La guia del coche electrico solo decia "15 %". Anadidos base maxima
   20.000 EUR con gastos y descuento de ayudas, las dos vias (matricular antes del 31/12/2026 o pago a cuenta del
   25 % con dos ejercicios para completar), categorias M1/L6e/L7e/L3e-L5e, modelo subvencionable y precio maximo

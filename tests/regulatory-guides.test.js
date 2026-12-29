@@ -144,6 +144,26 @@ describe('Guide regulatory guardrails', () => {
     expect(guide).not.toContain('resolución de Industria son de obligado cumplimiento');
   });
 
+  // P.O. 10.11, 5.3.2 y 5.3.3 (BOE-A-2025-6693): CSV y Excel obligatorios y 24 meses de historico.
+  it('states the right to download the hourly curve in CSV and Excel', () => {
+    const guide = readGuideText('guias/como-ver-tu-consumo-horario-real-el-del-contador-no-el-estimado.html');
+    expect(guide).toContain('debe dejarte descargar la curva horaria en CSV y Excel');
+    expect(guide).not.toContain('La norma no fija el formato');
+  });
+
+  // RD 88/2026 art. 51.3: cambio sin consentimiento = reponer el contrato anterior, no una baja.
+  it('explains the right to be restored after an unauthorised switch', () => {
+    const guide = readGuideText('guias/estafas-y-llamadas-comerciales-como-detectarlas-y-que-hacer.html');
+    expect(guide).toContain('devolverte a tu comercializadora anterior con el mismo contrato que tenías');
+    expect(guide).not.toContain('Solicito baja inmediata');
+  });
+
+  // RD 897/2017 art. 9.1: el bono social se pide, no se activa por cumplir los requisitos.
+  it('does not call a missing discount an error before the bono social is granted', () => {
+    const guide = readGuideText('guias/errores-tipicos-en-la-factura-de-la-luz.html');
+    expect(guide).toContain('El bono social no se activa solo por cumplir los requisitos');
+  });
+
   // Circular 3/2020 CNMC art. 7.3: el viernes de 22 a 24 h es llano, no valle.
   it('does not present Friday night as valley before midnight', () => {
     const guide = readGuideText('guias/como-adaptar-tus-horarios-para-pagar-menos-luz.html');
