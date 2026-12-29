@@ -164,6 +164,22 @@ describe('Guide regulatory guardrails', () => {
     expect(guide).toContain('El bono social no se activa solo por cumplir los requisitos');
   });
 
+  // Art. 553-36.3 CCCat, ITC-BT-52 y DF 1a del RDL 49/2026.
+  it('does not present a new supply as the only garage option nor hide the Catalan two-month limit', () => {
+    const guide = readGuideText('guias/instalar-punto-recarga-garaje-comunitario.html');
+    expect(guide).toContain('no se hace efectiva en dos meses');
+    expect(guide).toContain('Opción C: Instalación común del garaje');
+    expect(guide).toContain('se ha ampliado hasta el 31/01/2027');
+  });
+
+  // El art. 8.4 del RD 88/2026 trata de la base de puntos de suministro, no de la curva horaria.
+  it('does not cite art. 8.4 of RD 88/2026 for hourly consumption data', () => {
+    for (const file of ['guias/lectura-real-vs-estimada-como-evitar-sustos-y-facturones.html', 'guias/como-ver-tu-consumo-horario-real-el-del-contador-no-el-estimado.html']) {
+      expect(readGuideText(file)).not.toContain('8.4 del');
+      expect(readGuideText(file)).toContain('procedimiento de operación 10.11');
+    }
+  });
+
   // Circular 3/2020 CNMC art. 7.3: el viernes de 22 a 24 h es llano, no valle.
   it('does not present Friday night as valley before midnight', () => {
     const guide = readGuideText('guias/como-adaptar-tus-horarios-para-pagar-menos-luz.html');
