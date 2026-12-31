@@ -206,6 +206,27 @@
       "requiereFV": false
     },
     {
+      "nombre": "Fenie Fijo Energético",
+      "cPunta": 0.139901,
+      "cLlano": 0.139901,
+      "cValle": 0.139901,
+      "p1": 0.113042,
+      "p2": 0.113042,
+      "web": "https://www.fenieenergia.es/es/hogar/tarifas-de-luz/fijo-energetico-1p",
+      "tipo": "1P",
+      "incluyeServiciosAjuste": true,
+      "incluyeFinanciacionBonoSocial": false,
+      "fv": {
+        "exc": 0.0,
+        "tipo": "NO COMPENSA",
+        "tope": "—",
+        "bv": false,
+        "reglaBV": "NO APLICA",
+        "precioBV": 0.0
+      },
+      "requiereFV": false
+    },
+    {
       "nombre": "Octopus Unicaja",
       "cPunta": 0.142,
       "cLlano": 0.142,
@@ -402,6 +423,28 @@
       },
       "requiereFV": false,
       "maxConsumoAnual": 10000.0
+    },
+    {
+      "nombre": "Bonpreu Hagámoslo Fácil",
+      "cPunta": 0.148048,
+      "cLlano": 0.148048,
+      "cValle": 0.148048,
+      "p1": 0.091904,
+      "p2": 0.093084,
+      "web": "https://www.bonpreuesclat.cat/es/web/bonpreu/planes-energia-bonpreu",
+      "tipo": "1P",
+      "requisitos": "Revisión de precios trimestral. No incluye Servicios de Ajuste.",
+      "incluyeServiciosAjuste": false,
+      "incluyeFinanciacionBonoSocial": false,
+      "fv": {
+        "exc": 0.0,
+        "tipo": "NO COMPENSA",
+        "tope": "—",
+        "bv": false,
+        "reglaBV": "NO APLICA",
+        "precioBV": 0.0
+      },
+      "requiereFV": false
     },
     {
       "nombre": "Masmovil Tarifa de Luz",
@@ -625,28 +668,6 @@
       "requiereFV": false
     },
     {
-      "nombre": "Bonpreu Hagámoslo Fácil",
-      "cPunta": 0.149937,
-      "cLlano": 0.149937,
-      "cValle": 0.149937,
-      "p1": 0.093151,
-      "p2": 0.093151,
-      "web": "https://www.bonpreuesclat.cat/es/web/bonpreu/planes-energia-bonpreu",
-      "tipo": "1P",
-      "requisitos": "Revisión de precios trimestral. No incluye Servicios de Ajuste.",
-      "incluyeServiciosAjuste": false,
-      "incluyeFinanciacionBonoSocial": false,
-      "fv": {
-        "exc": 0.0,
-        "tipo": "NO COMPENSA",
-        "tope": "—",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false
-    },
-    {
       "nombre": "DISA Tranquilidad",
       "cPunta": 0.14995,
       "cLlano": 0.14995,
@@ -654,27 +675,6 @@
       "p1": 0.109461,
       "p2": 0.099961,
       "web": "https://ahorracondisaelectricidad.com/",
-      "tipo": "1P",
-      "incluyeServiciosAjuste": true,
-      "incluyeFinanciacionBonoSocial": false,
-      "fv": {
-        "exc": 0.0,
-        "tipo": "NO COMPENSA",
-        "tope": "—",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false
-    },
-    {
-      "nombre": "Fenie Fijo Energético",
-      "cPunta": 0.154926,
-      "cLlano": 0.154926,
-      "cValle": 0.154926,
-      "p1": 0.113699,
-      "p2": 0.113699,
-      "web": "https://www.fenieenergia.es/es/hogar/tarifas-de-luz/fijo-energetico-1p",
       "tipo": "1P",
       "incluyeServiciosAjuste": true,
       "incluyeFinanciacionBonoSocial": false,
@@ -1407,6 +1407,27 @@
       "requiereFV": false
     },
     {
+      "nombre": "Fenie Fijo Uniprecio",
+      "cPunta": 0.221901,
+      "cLlano": 0.221901,
+      "cValle": 0.221901,
+      "p1": 0.074656,
+      "p2": 0.001921,
+      "web": "https://www.fenieenergia.es/es/hogar/tarifas-de-luz/fijo-uniprecio",
+      "tipo": "1P",
+      "incluyeServiciosAjuste": true,
+      "incluyeFinanciacionBonoSocial": false,
+      "fv": {
+        "exc": 0.0,
+        "tipo": "NO COMPENSA",
+        "tope": "—",
+        "bv": false,
+        "reglaBV": "NO APLICA",
+        "precioBV": 0.0
+      },
+      "requiereFV": false
+    },
+    {
       "nombre": "CHC Plan Ahorro Solar",
       "cPunta": 0.23,
       "cLlano": 0.23,
@@ -1435,27 +1456,6 @@
       "p1": 0.088,
       "p2": 0.029,
       "web": "https://estabanell.com/es/energia/sin-horarios/",
-      "tipo": "1P",
-      "incluyeServiciosAjuste": true,
-      "incluyeFinanciacionBonoSocial": false,
-      "fv": {
-        "exc": 0.0,
-        "tipo": "NO COMPENSA",
-        "tope": "—",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false
-    },
-    {
-      "nombre": "Fenie Fijo Uniprecio",
-      "cPunta": 0.236926,
-      "cLlano": 0.236926,
-      "cValle": 0.236926,
-      "p1": 0.075903,
-      "p2": 0.001987,
-      "web": "https://www.fenieenergia.es/es/hogar/tarifas-de-luz/fijo-uniprecio",
       "tipo": "1P",
       "incluyeServiciosAjuste": true,
       "incluyeFinanciacionBonoSocial": false,
@@ -1754,6 +1754,27 @@
       "potenciaMinExclusivaKw": 10.0
     },
     {
+      "nombre": "Fenie Fijo Energético 3P",
+      "cPunta": 0.206652,
+      "cLlano": 0.128721,
+      "cValle": 0.104057,
+      "p1": 0.113042,
+      "p2": 0.113042,
+      "web": "https://www.fenieenergia.es/es/hogar/tarifas-de-luz/fijo-energetico-3p",
+      "tipo": "3P",
+      "incluyeServiciosAjuste": true,
+      "incluyeFinanciacionBonoSocial": false,
+      "fv": {
+        "exc": 0.0,
+        "tipo": "NO COMPENSA",
+        "tope": "—",
+        "bv": false,
+        "reglaBV": "NO APLICA",
+        "precioBV": 0.0
+      },
+      "requiereFV": false
+    },
+    {
       "nombre": "Enersa Confort 3P",
       "cPunta": 0.207,
       "cLlano": 0.159,
@@ -1909,6 +1930,28 @@
       "maxConsumoAnual": 10000.0
     },
     {
+      "nombre": "Bonpreu Noche y Día 3P",
+      "cPunta": 0.218192,
+      "cLlano": 0.14502,
+      "cValle": 0.11681,
+      "p1": 0.091904,
+      "p2": 0.093084,
+      "web": "https://www.bonpreuesclat.cat/es/web/bonpreu/planes-energia-bonpreu",
+      "tipo": "3P",
+      "requisitos": "Revisión de precios trimestral. No incluye Servicios de Ajuste.",
+      "incluyeServiciosAjuste": false,
+      "incluyeFinanciacionBonoSocial": false,
+      "fv": {
+        "exc": 0.0,
+        "tipo": "NO COMPENSA",
+        "tope": "—",
+        "bv": false,
+        "reglaBV": "NO APLICA",
+        "precioBV": 0.0
+      },
+      "requiereFV": false
+    },
+    {
       "nombre": "Nexus Eficiente 3P",
       "cPunta": 0.2189,
       "cLlano": 0.1661,
@@ -1949,28 +1992,6 @@
         "precioBV": 0.0
       },
       "requiereFV": true
-    },
-    {
-      "nombre": "Bonpreu Noche y Día 3P",
-      "cPunta": 0.223203,
-      "cLlano": 0.146774,
-      "cValle": 0.116952,
-      "p1": 0.093151,
-      "p2": 0.093151,
-      "web": "https://www.bonpreuesclat.cat/es/web/bonpreu/planes-energia-bonpreu",
-      "tipo": "3P",
-      "requisitos": "Revisión de precios trimestral. No incluye Servicios de Ajuste.",
-      "incluyeServiciosAjuste": false,
-      "incluyeFinanciacionBonoSocial": false,
-      "fv": {
-        "exc": 0.0,
-        "tipo": "NO COMPENSA",
-        "tope": "—",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false
     },
     {
       "nombre": "TE A Tu Aire Programa Tu Ahorro 4000 3P",
@@ -2020,27 +2041,6 @@
       "maxConsumoAnual": 8000.0
     },
     {
-      "nombre": "Fenie Fijo Energético 3P",
-      "cPunta": 0.224884,
-      "cLlano": 0.143616,
-      "cValle": 0.117322,
-      "p1": 0.113699,
-      "p2": 0.113699,
-      "web": "https://www.fenieenergia.es/es/hogar/tarifas-de-luz/fijo-energetico-3p",
-      "tipo": "3P",
-      "incluyeServiciosAjuste": true,
-      "incluyeFinanciacionBonoSocial": false,
-      "fv": {
-        "exc": 0.0,
-        "tipo": "NO COMPENSA",
-        "tope": "—",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false
-    },
-    {
       "nombre": "Lumisa 3P",
       "cPunta": 0.22888,
       "cLlano": 0.18888,
@@ -2087,11 +2087,11 @@
     },
     {
       "nombre": "Bonpreu Solar 3P",
-      "cPunta": 0.238234,
-      "cLlano": 0.159585,
-      "cValle": 0.114892,
-      "p1": 0.093151,
-      "p2": 0.093151,
+      "cPunta": 0.233223,
+      "cLlano": 0.157831,
+      "cValle": 0.11475,
+      "p1": 0.091904,
+      "p2": 0.093084,
       "web": "https://www.bonpreuesclat.cat/es/web/bonpreu/planes-energia-bonpreu",
       "tipo": "3P",
       "requisitos": "Revisión de precios trimestral. No incluye Servicios de Ajuste.",
@@ -2453,6 +2453,27 @@
       "requiereFV": false
     },
     {
+      "nombre": "Fenie Fijo 3P",
+      "cPunta": 0.288652,
+      "cLlano": 0.210721,
+      "cValle": 0.186057,
+      "p1": 0.074656,
+      "p2": 0.001921,
+      "web": "https://www.fenieenergia.es/es/hogar/tarifas-de-luz/fijo-3-periodos",
+      "tipo": "3P",
+      "incluyeServiciosAjuste": true,
+      "incluyeFinanciacionBonoSocial": false,
+      "fv": {
+        "exc": 0.0,
+        "tipo": "NO COMPENSA",
+        "tope": "—",
+        "bv": false,
+        "reglaBV": "NO APLICA",
+        "precioBV": 0.0
+      },
+      "requiereFV": false
+    },
+    {
       "nombre": "Nufri Universal Con Horarios 3P",
       "cPunta": 0.288857,
       "cLlano": 0.204004,
@@ -2583,27 +2604,6 @@
       "potenciaMinExclusivaKw": 5.0
     },
     {
-      "nombre": "Fenie Fijo 3P",
-      "cPunta": 0.306884,
-      "cLlano": 0.225616,
-      "cValle": 0.199322,
-      "p1": 0.075903,
-      "p2": 0.001987,
-      "web": "https://www.fenieenergia.es/es/hogar/tarifas-de-luz/fijo-3-periodos",
-      "tipo": "3P",
-      "incluyeServiciosAjuste": true,
-      "incluyeFinanciacionBonoSocial": false,
-      "fv": {
-        "exc": 0.0,
-        "tipo": "NO COMPENSA",
-        "tope": "—",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false
-    },
-    {
       "nombre": "Contigo Tarifa Horas 3P",
       "cPunta": 0.347425,
       "cLlano": 0.263615,
@@ -2646,5 +2646,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2026-12-30T16:43:42.635Z"
+  "updatedAt": "2026-12-31T09:47:46.389Z"
 }
