@@ -227,6 +227,29 @@
       "requiereFV": false
     },
     {
+      "nombre": "Visalia Fija 24h",
+      "cPunta": 0.139989,
+      "cLlano": 0.139989,
+      "cValle": 0.139989,
+      "p1": 0.076712,
+      "p2": 0.076712,
+      "web": "https://visalia.es/luz/fijo24horas/",
+      "tipo": "1P",
+      "requisitos": "Consumo ≤ 7.000 kWh/año.",
+      "incluyeServiciosAjuste": true,
+      "incluyeFinanciacionBonoSocial": false,
+      "fv": {
+        "exc": 0.03,
+        "tipo": "SIMPLE",
+        "tope": "ENERGIA_PARCIAL",
+        "bv": false,
+        "reglaBV": "NO APLICA",
+        "precioBV": 0.0
+      },
+      "requiereFV": false,
+      "maxConsumoAnual": 7000.0
+    },
+    {
       "nombre": "Octopus Unicaja",
       "cPunta": 0.142,
       "cLlano": 0.142,
@@ -246,29 +269,6 @@
         "precioBV": 0.0
       },
       "requiereFV": false
-    },
-    {
-      "nombre": "Visalia Fija 24h",
-      "cPunta": 0.144757,
-      "cLlano": 0.144757,
-      "cValle": 0.144757,
-      "p1": 0.076712,
-      "p2": 0.076712,
-      "web": "https://visalia.es/luz/fijo24horas/",
-      "tipo": "1P",
-      "requisitos": "Consumo ≤ 7.000 kWh/año.",
-      "incluyeServiciosAjuste": true,
-      "incluyeFinanciacionBonoSocial": false,
-      "fv": {
-        "exc": 0.03,
-        "tipo": "SIMPLE",
-        "tope": "ENERGIA_PARCIAL",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false,
-      "maxConsumoAnual": 7000.0
     },
     {
       "nombre": "BonArea Relax",
@@ -2258,6 +2258,29 @@
       "requiereFV": false
     },
     {
+      "nombre": "Visalia 3P",
+      "cPunta": 0.254601,
+      "cLlano": 0.167061,
+      "cValle": 0.143544,
+      "p1": 0.075903,
+      "p2": 0.001987,
+      "web": "https://visalia.es/luz/luz-3-periodos/",
+      "tipo": "3P",
+      "requisitos": "Consumo ≤ 7.000 kWh/año.",
+      "incluyeServiciosAjuste": true,
+      "incluyeFinanciacionBonoSocial": false,
+      "fv": {
+        "exc": 0.03,
+        "tipo": "SIMPLE",
+        "tope": "ENERGIA_PARCIAL",
+        "bv": false,
+        "reglaBV": "NO APLICA",
+        "precioBV": 0.0
+      },
+      "requiereFV": false,
+      "maxConsumoAnual": 7000.0
+    },
+    {
       "nombre": "Seneo Tarifa 2 Tramos Horarios 3P",
       "cPunta": 0.258,
       "cLlano": 0.187,
@@ -2320,29 +2343,6 @@
         "precioBV": 0.0
       },
       "requiereFV": false
-    },
-    {
-      "nombre": "Visalia 3P",
-      "cPunta": 0.260402,
-      "cLlano": 0.170417,
-      "cValle": 0.142047,
-      "p1": 0.075903,
-      "p2": 0.001987,
-      "web": "https://visalia.es/luz/luz-3-periodos/",
-      "tipo": "3P",
-      "requisitos": "Consumo ≤ 7.000 kWh/año.",
-      "incluyeServiciosAjuste": true,
-      "incluyeFinanciacionBonoSocial": false,
-      "fv": {
-        "exc": 0.03,
-        "tipo": "SIMPLE",
-        "tope": "ENERGIA_PARCIAL",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false,
-      "maxConsumoAnual": 7000.0
     },
     {
       "nombre": "Iner Solar 3P",
@@ -2646,5 +2646,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2026-12-31T15:07:36.105Z"
+  "updatedAt": "2026-12-31T18:37:18.642Z"
 }
