@@ -379,29 +379,6 @@
       "requiereFV": false
     },
     {
-      "nombre": "Visalia Primer mes gratis",
-      "cPunta": 0.147075,
-      "cLlano": 0.147075,
-      "cValle": 0.147075,
-      "p1": 0.090411,
-      "p2": 0.090411,
-      "web": "https://visalia.es/luz/tarifas-flash/",
-      "tipo": "1P",
-      "requisitos": "Permanencia de 12 meses.",
-      "promo": "Primer mes de energía gratis.",
-      "incluyeServiciosAjuste": true,
-      "incluyeFinanciacionBonoSocial": false,
-      "fv": {
-        "exc": 0.03,
-        "tipo": "SIMPLE",
-        "tope": "ENERGIA_PARCIAL",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false
-    },
-    {
       "nombre": "Naturgy por uso",
       "cPunta": 0.148,
       "cLlano": 0.148,
@@ -668,6 +645,29 @@
       "requiereFV": false
     },
     {
+      "nombre": "Visalia Primer mes gratis",
+      "cPunta": 0.149889,
+      "cLlano": 0.149889,
+      "cValle": 0.149889,
+      "p1": 0.090411,
+      "p2": 0.090411,
+      "web": "https://visalia.es/luz/tarifas-flash/",
+      "tipo": "1P",
+      "requisitos": "Permanencia de 12 meses.",
+      "promo": "Primer mes de energía gratis.",
+      "incluyeServiciosAjuste": true,
+      "incluyeFinanciacionBonoSocial": false,
+      "fv": {
+        "exc": 0.03,
+        "tipo": "SIMPLE",
+        "tope": "ENERGIA_PARCIAL",
+        "bv": false,
+        "reglaBV": "NO APLICA",
+        "precioBV": 0.0
+      },
+      "requiereFV": false
+    },
+    {
       "nombre": "DISA Tranquilidad",
       "cPunta": 0.14995,
       "cLlano": 0.14995,
@@ -736,9 +736,9 @@
     },
     {
       "nombre": "Visalia Plan Ahorro 3 meses",
-      "cPunta": 0.159875,
-      "cLlano": 0.159875,
-      "cValle": 0.159875,
+      "cPunta": 0.159889,
+      "cLlano": 0.159889,
+      "cValle": 0.159889,
       "p1": 0.063014,
       "p2": 0.063014,
       "web": "https://visalia.es/luz/tarifas-flash/",
@@ -2646,5 +2646,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2026-12-31T18:37:18.642Z"
+  "updatedAt": "2026-12-31T19:05:40.888Z"
 }
