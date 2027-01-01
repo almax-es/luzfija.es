@@ -14,7 +14,7 @@
       "p2": 0.099976,
       "web": "https://ahorracondisaelectricidad.com/",
       "tipo": "1P",
-      "promo": "50 € de descuento en la primera factura, para contratos firmados hasta el 10/01/2027.",
+      "promo": "50 € de descuento en la primera factura.",
       "incluyeServiciosAjuste": true,
       "incluyeFinanciacionBonoSocial": false,
       "fv": {
@@ -387,7 +387,7 @@
       "p2": 0.083248,
       "web": "https://chcenergia.es/luz/plan-estrella-duo",
       "tipo": "1P",
-      "promo": "50 € de descuento repartidos en 5 facturas consecutivas (10 € sobre el importe total de cada una).",
+      "promo": "15 € de descuento en la primera factura (nuevos clientes, online o por teléfono, con factura electrónica). Si la factura no llega a 15 €, la diferencia no se guarda para la siguiente.",
       "incluyeServiciosAjuste": true,
       "incluyeFinanciacionBonoSocial": false,
       "fv": {
@@ -1895,7 +1895,7 @@
       "p2": 0.099606,
       "web": "https://ahorracondisaelectricidad.com/",
       "tipo": "3P",
-      "promo": "50 € de descuento en la primera factura, para contratos firmados hasta el 10/01/2027.",
+      "promo": "50 € de descuento en la primera factura.",
       "incluyeServiciosAjuste": true,
       "incluyeFinanciacionBonoSocial": false,
       "fv": {
@@ -2600,5 +2600,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2027-01-01T10:04:42.389Z"
+  "updatedAt": "2027-01-01T11:56:35.377Z"
 }
