@@ -1066,6 +1066,27 @@
       "requiereFV": false
     },
     {
+      "nombre": "Bassols Hogar Solar 24 horas",
+      "cPunta": 0.178,
+      "cLlano": 0.178,
+      "cValle": 0.178,
+      "p1": 0.126,
+      "p2": 0.127,
+      "web": "https://bassolsenergia.com/es/monedero-solar/",
+      "tipo": "1P",
+      "incluyeServiciosAjuste": true,
+      "incluyeFinanciacionBonoSocial": false,
+      "fv": {
+        "exc": 0.064,
+        "tipo": "SIMPLE + BV",
+        "tope": "ENERGIA",
+        "bv": true,
+        "reglaBV": "BV MES ANTERIOR",
+        "precioBV": 0.0
+      },
+      "requiereFV": true
+    },
+    {
       "nombre": "Repsol Batería Virtual",
       "cPunta": 0.1799,
       "cLlano": 0.1799,
@@ -1083,27 +1104,6 @@
         "bv": true,
         "reglaBV": "BV MES ANTERIOR",
         "precioBV": 1.99
-      },
-      "requiereFV": true
-    },
-    {
-      "nombre": "Bassols Hogar Solar 24 horas",
-      "cPunta": 0.18,
-      "cLlano": 0.18,
-      "cValle": 0.18,
-      "p1": 0.127,
-      "p2": 0.127,
-      "web": "https://bassolsenergia.com/es/monedero-solar/",
-      "tipo": "1P",
-      "incluyeServiciosAjuste": true,
-      "incluyeFinanciacionBonoSocial": false,
-      "fv": {
-        "exc": 0.064,
-        "tipo": "SIMPLE + BV",
-        "tope": "ENERGIA",
-        "bv": true,
-        "reglaBV": "BV MES ANTERIOR",
-        "precioBV": 0.0
       },
       "requiereFV": true
     },
@@ -1192,6 +1192,27 @@
       "requiereFV": true
     },
     {
+      "nombre": "Bassols Hogar 24 horas",
+      "cPunta": 0.192,
+      "cLlano": 0.192,
+      "cValle": 0.192,
+      "p1": 0.098,
+      "p2": 0.099,
+      "web": "https://bassolsenergia.com/es/tarifas-de-luz/hogar-24-horas/",
+      "tipo": "1P",
+      "incluyeServiciosAjuste": true,
+      "incluyeFinanciacionBonoSocial": false,
+      "fv": {
+        "exc": 0.0,
+        "tipo": "NO COMPENSA",
+        "tope": "—",
+        "bv": false,
+        "reglaBV": "NO APLICA",
+        "precioBV": 0.0
+      },
+      "requiereFV": false
+    },
+    {
       "nombre": "Plenitude Fácil Plus +5kW",
       "cPunta": 0.192999,
       "cLlano": 0.192999,
@@ -1213,27 +1234,6 @@
       },
       "requiereFV": false,
       "potenciaMinExclusivaKw": 5.0
-    },
-    {
-      "nombre": "Bassols Hogar 24 horas",
-      "cPunta": 0.194,
-      "cLlano": 0.194,
-      "cValle": 0.194,
-      "p1": 0.099,
-      "p2": 0.099,
-      "web": "https://bassolsenergia.com/es/tarifas-de-luz/hogar-24-horas/",
-      "tipo": "1P",
-      "incluyeServiciosAjuste": true,
-      "incluyeFinanciacionBonoSocial": false,
-      "fv": {
-        "exc": 0.0,
-        "tipo": "NO COMPENSA",
-        "tope": "—",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false
     },
     {
       "nombre": "Iner Tranquilidad",
@@ -2174,32 +2174,11 @@
       "maxConsumoAnualPorKw": 800.0
     },
     {
-      "nombre": "CHC VE 3P",
-      "cPunta": 0.248745,
-      "cLlano": 0.248745,
-      "cValle": 0.084081,
-      "p1": 0.119589,
-      "p2": 0.111958,
-      "web": "https://chcenergia.es/luz/plan-vehiculo-electrico",
-      "tipo": "3P",
-      "incluyeServiciosAjuste": true,
-      "incluyeFinanciacionBonoSocial": false,
-      "fv": {
-        "exc": 0.04,
-        "tipo": "SIMPLE",
-        "tope": "ENERGIA",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false
-    },
-    {
       "nombre": "Bassols Hogar Solar 3P",
-      "cPunta": 0.251,
-      "cLlano": 0.18,
+      "cPunta": 0.246,
+      "cLlano": 0.178,
       "cValle": 0.146,
-      "p1": 0.122,
+      "p1": 0.12,
       "p2": 0.094,
       "web": "https://bassolsenergia.com/es/monedero-solar/",
       "tipo": "3P",
@@ -2217,10 +2196,10 @@
     },
     {
       "nombre": "Bassols Hogar Ahorro 3P",
-      "cPunta": 0.251,
-      "cLlano": 0.18,
+      "cPunta": 0.246,
+      "cLlano": 0.178,
       "cValle": 0.146,
-      "p1": 0.122,
+      "p1": 0.12,
       "p2": 0.094,
       "web": "https://bassolsenergia.com/es/tarifas-de-luz/hogar-ahorro/",
       "tipo": "3P",
@@ -2230,6 +2209,27 @@
         "exc": 0.0,
         "tipo": "NO COMPENSA",
         "tope": "—",
+        "bv": false,
+        "reglaBV": "NO APLICA",
+        "precioBV": 0.0
+      },
+      "requiereFV": false
+    },
+    {
+      "nombre": "CHC VE 3P",
+      "cPunta": 0.248745,
+      "cLlano": 0.248745,
+      "cValle": 0.084081,
+      "p1": 0.119589,
+      "p2": 0.111958,
+      "web": "https://chcenergia.es/luz/plan-vehiculo-electrico",
+      "tipo": "3P",
+      "incluyeServiciosAjuste": true,
+      "incluyeFinanciacionBonoSocial": false,
+      "fv": {
+        "exc": 0.04,
+        "tipo": "SIMPLE",
+        "tope": "ENERGIA",
         "bv": false,
         "reglaBV": "NO APLICA",
         "precioBV": 0.0
@@ -2600,5 +2600,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2027-01-01T11:58:25.871Z"
+  "updatedAt": "2027-01-01T12:35:21.597Z"
 }
