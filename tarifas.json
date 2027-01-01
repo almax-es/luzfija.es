@@ -1066,27 +1066,6 @@
       "requiereFV": false
     },
     {
-      "nombre": "CHC Plan Ilumina Dúo Promo",
-      "cPunta": 0.179,
-      "cLlano": 0.179,
-      "cValle": 0.179,
-      "p1": 0.078144,
-      "p2": 0.059938,
-      "web": "https://chcenergia.es/luz/plan-ilumina-duo-promo",
-      "tipo": "1P",
-      "incluyeServiciosAjuste": true,
-      "incluyeFinanciacionBonoSocial": false,
-      "fv": {
-        "exc": 0.04,
-        "tipo": "SIMPLE",
-        "tope": "ENERGIA",
-        "bv": false,
-        "reglaBV": "NO APLICA",
-        "precioBV": 0.0
-      },
-      "requiereFV": false
-    },
-    {
       "nombre": "Repsol Batería Virtual",
       "cPunta": 0.1799,
       "cLlano": 0.1799,
@@ -1143,6 +1122,27 @@
         "exc": 0.0,
         "tipo": "NO COMPENSA",
         "tope": "—",
+        "bv": false,
+        "reglaBV": "NO APLICA",
+        "precioBV": 0.0
+      },
+      "requiereFV": false
+    },
+    {
+      "nombre": "CHC Plan Ilumina Dúo Promo",
+      "cPunta": 0.189,
+      "cLlano": 0.189,
+      "cValle": 0.189,
+      "p1": 0.078144,
+      "p2": 0.059938,
+      "web": "https://chcenergia.es/luz/plan-ilumina-duo-promo",
+      "tipo": "1P",
+      "incluyeServiciosAjuste": true,
+      "incluyeFinanciacionBonoSocial": false,
+      "fv": {
+        "exc": 0.04,
+        "tipo": "SIMPLE",
+        "tope": "ENERGIA",
         "bv": false,
         "reglaBV": "NO APLICA",
         "precioBV": 0.0
@@ -2600,5 +2600,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2027-01-01T09:55:51.982Z"
+  "updatedAt": "2027-01-01T10:04:42.389Z"
 }
