@@ -4079,7 +4079,7 @@ ${costeBV > 0 ? `🔋 Cuota BV: ${fEur(costeBV)}\n` : ''}💶 ${taxLabel}: ${fEu
       // resultado de la comprobacion sigue siendo valido y no hace falta repetirla.
       if (staleAtThisPoint) { renderStaleWarning(); return; }
 
-      resultsEl.innerHTML = `<h2 style="text-align:center; font-size:1.8rem; font-weight:900; margin-bottom:2rem; color:var(--text);">Resultados de la Simulación</h2>${saldoSinDestinoMsg}${consumoLimitsMsg}${rankingNote}${winnerHTML}<h3 style="text-align:center; margin-bottom: 24px; margin-top: 40px; color:var(--text);">Ranking completo (${totalTarifasLabel})</h3>${alternativesHTML}`;
+      resultsEl.innerHTML = `<h2 style="text-align:center; font-size:1.8rem; font-weight:900; margin-bottom:2rem; color:var(--text);">Resultados de la Simulación</h2>${saldoSinDestinoMsg}${consumoLimitsMsg}${rankingNote}${winnerHTML}<p style="text-align:center; margin:0; color:var(--muted); font-size:0.9rem;">¿Dudas sobre excedentes o batería virtual? <a href="https://foro.luzfija.es/t/autoconsumo-y-excedentes" class="u-link-accent" target="_blank" rel="noopener">Pregunta&nbsp;en&nbsp;el&nbsp;foro</a></p><h3 style="text-align:center; margin-bottom: 24px; margin-top: 40px; color:var(--text);">Ranking completo (${totalTarifasLabel})</h3>${alternativesHTML}`;
       focusConsumoEstimateToggle();
       // El desglose mensual de cada alternativa se construye al abrirlo por primera vez, con la misma
       // buildTable() de siempre. Construirlos todos de entrada eran ~3,8 MB de HTML y ~41.000 elementos
