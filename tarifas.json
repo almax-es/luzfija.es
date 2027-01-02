@@ -824,6 +824,27 @@
       "potenciaMaxKw": 5.0
     },
     {
+      "nombre": "Contigo Tarifa Fácil",
+      "cPunta": 0.165,
+      "cLlano": 0.165,
+      "cValle": 0.165,
+      "p1": 0.082781,
+      "p2": 0.082781,
+      "web": "https://contigoenergia.com/tarifas/tarifa-de-luz-facil/",
+      "tipo": "1P",
+      "incluyeServiciosAjuste": true,
+      "incluyeFinanciacionBonoSocial": false,
+      "fv": {
+        "exc": 0.06,
+        "tipo": "SIMPLE + BV",
+        "tope": "ENERGIA",
+        "bv": true,
+        "reglaBV": "BV MES ANTERIOR",
+        "precioBV": 0.0
+      },
+      "requiereFV": false
+    },
+    {
       "nombre": "Imagina Base Sin Horas 8000",
       "cPunta": 0.166705,
       "cLlano": 0.166705,
@@ -956,27 +977,6 @@
       },
       "requiereFV": false,
       "maxConsumoAnualPorKw": 800.0
-    },
-    {
-      "nombre": "Contigo Tarifa Fácil",
-      "cPunta": 0.173046,
-      "cLlano": 0.173046,
-      "cValle": 0.173046,
-      "p1": 0.082124,
-      "p2": 0.082124,
-      "web": "https://contigoenergia.com/tarifas/tarifa-de-luz-facil/",
-      "tipo": "1P",
-      "incluyeServiciosAjuste": true,
-      "incluyeFinanciacionBonoSocial": false,
-      "fv": {
-        "exc": 0.06,
-        "tipo": "SIMPLE + BV",
-        "tope": "ENERGIA",
-        "bv": true,
-        "reglaBV": "BV MES ANTERIOR",
-        "precioBV": 0.0
-      },
-      "requiereFV": false
     },
     {
       "nombre": "CHC BV",
@@ -2345,27 +2345,6 @@
       "requiereFV": false
     },
     {
-      "nombre": "Contigo Tarifa Horas 3P",
-      "cPunta": 0.264685,
-      "cLlano": 0.168736,
-      "cValle": 0.144037,
-      "p1": 0.082875,
-      "p2": 0.01014,
-      "web": "https://contigoenergia.com/tarifas/tarifa-luz-horas/",
-      "tipo": "3P",
-      "incluyeServiciosAjuste": true,
-      "incluyeFinanciacionBonoSocial": false,
-      "fv": {
-        "exc": 0.04,
-        "tipo": "SIMPLE + BV",
-        "tope": "ENERGIA",
-        "bv": true,
-        "reglaBV": "BV MES ANTERIOR",
-        "precioBV": 0.0
-      },
-      "requiereFV": false
-    },
-    {
       "nombre": "Iner Solar 3P",
       "cPunta": 0.26484,
       "cLlano": 0.18939,
@@ -2557,6 +2536,27 @@
       "requiereFV": false
     },
     {
+      "nombre": "Contigo Tarifa Horas 3P",
+      "cPunta": 0.31958,
+      "cLlano": 0.240266,
+      "cValle": 0.198057,
+      "p1": 0.082875,
+      "p2": 0.01014,
+      "web": "https://contigoenergia.com/tarifas/tarifa-luz-horas/",
+      "tipo": "3P",
+      "incluyeServiciosAjuste": true,
+      "incluyeFinanciacionBonoSocial": false,
+      "fv": {
+        "exc": 0.06,
+        "tipo": "SIMPLE + BV",
+        "tope": "ENERGIA",
+        "bv": true,
+        "reglaBV": "BV MES ANTERIOR",
+        "precioBV": 0.0
+      },
+      "requiereFV": false
+    },
+    {
       "nombre": "Octopus Go 3P",
       "cPunta": 0.344,
       "cLlano": 0.344,
@@ -2600,5 +2600,5 @@
       "requiereFV": false
     }
   ],
-  "updatedAt": "2027-01-01T12:35:21.597Z"
+  "updatedAt": "2027-01-02T09:07:38.137Z"
 }
